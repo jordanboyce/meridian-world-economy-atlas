@@ -55,7 +55,7 @@ const LENS_OPTIONS: { id: MapLens; label: string; icon: React.ReactNode }[] = [
   { id: 'vulnerability', label: 'Import Risk', icon: <ShieldAlert size={13} /> },
 ];
 
-type ScenarioFilter = 'all' | 'futures' | 'shocks';
+type ScenarioFilter = 'all' | 'futures' | 'bio_food' | 'shocks';
 
 export const ControlDock: React.FC<ControlDockProps> = ({
   lens,
@@ -85,6 +85,7 @@ export const ControlDock: React.FC<ControlDockProps> = ({
 
   const visiblePresets = SCENARIO_PRESETS.filter((p) => {
     if (scenarioFilter === 'futures') return p.category === 'power' || p.category === 'ai';
+    if (scenarioFilter === 'bio_food') return p.category === 'bio' || p.category === 'food';
     if (scenarioFilter === 'shocks') {
       return p.category === 'chokepoint' || p.category === 'resource' || p.category === 'compound';
     }
@@ -143,7 +144,7 @@ export const ControlDock: React.FC<ControlDockProps> = ({
         </div>
       </div>
 
-      {/* Section 2: Scenarios (Supply Shocks + Power & AI Futures) */}
+      {/* Section 2: Scenarios (Supply Shocks + Power, AI, Bio & Food Futures) */}
       <div className="dock-section">
         <div className="section-header">
           <h2 className="section-title">
@@ -161,12 +162,13 @@ export const ControlDock: React.FC<ControlDockProps> = ({
           )}
         </div>
 
-        <div style={{ display: 'flex', gap: 4, marginBottom: 8 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 4, marginBottom: 8 }}>
           {(
             [
-              ['all', 'All (10)'],
-              ['futures', 'Power & AI'],
-              ['shocks', 'Supply Shocks'],
+              ['all', 'All'],
+              ['futures', 'Power/AI'],
+              ['bio_food', 'Bio/Food'],
+              ['shocks', 'Shocks'],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -174,7 +176,7 @@ export const ControlDock: React.FC<ControlDockProps> = ({
               id={`scenario-filter-${key}`}
               type="button"
               className={`toggle-chip ${scenarioFilter === key ? 'active' : ''}`}
-              style={{ flex: 1, justifyContent: 'center' }}
+              style={{ justifyContent: 'center', padding: '4px 4px', fontSize: 10.5 }}
               onClick={() => setScenarioFilter(key)}
             >
               {label}
@@ -185,7 +187,10 @@ export const ControlDock: React.FC<ControlDockProps> = ({
         <div className="preset-list">
           {visiblePresets.map((preset) => {
             const isActive = simConfig.activePresetId === preset.id;
-            const isBreakthrough = preset.category === 'power';
+            const isBreakthrough =
+              preset.category === 'power' ||
+              preset.category === 'food' ||
+              preset.id === 'biotech_longevity_wave';
             return (
               <button
                 key={preset.id}
@@ -207,9 +212,9 @@ export const ControlDock: React.FC<ControlDockProps> = ({
                   <span
                     className="preset-tag"
                     style={
-                      preset.category === 'power'
+                      preset.category === 'power' || preset.category === 'food'
                         ? { background: 'rgba(45, 157, 120, 0.2)', color: '#9ee8cc' }
-                        : preset.category === 'ai'
+                        : preset.category === 'ai' || preset.category === 'bio'
                           ? { background: 'rgba(76, 156, 178, 0.2)', color: '#b4e4f2' }
                           : undefined
                     }

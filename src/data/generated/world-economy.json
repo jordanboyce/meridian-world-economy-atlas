@@ -1,6 +1,6 @@
 {
   "provenance": {
-    "generatedAt": "2026-12-28T16:15:43.361Z",
+    "generatedAt": "2026-12-28T16:35:53.402Z",
     "sources": [
       {
         "name": "World Bank Open Data API v2",
@@ -32,7 +32,10 @@
           "GB.XPD.RSDV.GD.ZS",
           "IT.NET.USER.ZS",
           "EG.FEC.RNEW.ZS",
-          "EG.ELC.ACCS.ZS"
+          "EG.ELC.ACCS.ZS",
+          "SP.POP.65UP.TO.ZS",
+          "SH.XPD.CHEX.GD.ZS",
+          "AG.LND.ARBL.ZS"
         ]
       },
       {
@@ -53,7 +56,7 @@
       {
         "name": "UN Comtrade Public API v1 (HS Chapters)",
         "endpoint": "https://comtradeapi.un.org/public/v1/preview/C/A/HS",
-        "coverage": "594 commodity trade records across 26 major trade hubs",
+        "coverage": "616 commodity trade records across 27 major trade hubs",
         "lastUpdated": "2024 Annual HS",
         "indicators": [
           "10",
@@ -72,13 +75,13 @@
       {
         "name": "USGS Mineral Commodity Summaries (2025), U.S. EIA Chokepoints, Energy Institute & FAO AMIS",
         "endpoint": "https://www.usgs.gov/centers/national-minerals-information-center",
-        "coverage": "7 maritime chokepoints & 10 critical resource reserves/HHI profiles",
+        "coverage": "7 maritime chokepoints & 11 critical resource reserves/HHI profiles",
         "lastUpdated": "2025 Reference Editions"
       }
     ],
     "countryCount": 214,
     "corridorCount": 36,
-    "comtradeRecordsFetched": 594
+    "comtradeRecordsFetched": 616
   },
   "countries": [
     {
@@ -122,7 +125,10 @@
         "rdExpenditurePctGdp": 3.43591,
         "internetUsersPct": 94.69380188,
         "renewableEnergyPct": 10.9,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 18.387224828496,
+        "healthSpendPctGdp": 16.69414902,
+        "arableLandPct": 16.5678869014432
       },
       "dominantSector": "services",
       "stabilityScore": 76,
@@ -270,6 +276,11 @@
           "resourceId": "staple_grains",
           "role": "producer",
           "globalSharePct": 19.5
+        },
+        {
+          "resourceId": "pharma_apis",
+          "role": "processor",
+          "globalSharePct": 18
         }
       ]
     },
@@ -314,7 +325,10 @@
         "rdExpenditurePctGdp": 2.57728,
         "internetUsersPct": 91.8,
         "renewableEnergyPct": 15.2,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 14.9114314271952,
+        "healthSpendPctGdp": 5.94388866,
+        "arableLandPct": 11.5533866413299
       },
       "dominantSector": "manufacturing",
       "stabilityScore": 79,
@@ -463,6 +477,11 @@
           "resourceId": "iron_steel",
           "role": "processor",
           "globalSharePct": 54
+        },
+        {
+          "resourceId": "pharma_apis",
+          "role": "processor",
+          "globalSharePct": 45
         }
       ]
     },
@@ -507,7 +526,10 @@
         "rdExpenditurePctGdp": 3.12866,
         "internetUsersPct": 94.58132765,
         "renewableEnergyPct": 17.6,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 23.7031981458429,
+        "healthSpendPctGdp": 12.26655293,
+        "arableLandPct": 33.3571816959048
       },
       "dominantSector": "manufacturing",
       "stabilityScore": 81,
@@ -626,7 +648,13 @@
         "taiwan_strait": 0.26,
         "danish_straits": 0.22
       },
-      "resourceRoles": []
+      "resourceRoles": [
+        {
+          "resourceId": "pharma_apis",
+          "role": "processor",
+          "globalSharePct": 10
+        }
+      ]
     },
     {
       "iso3": "JPN",
@@ -669,7 +697,10 @@
         "rdExpenditurePctGdp": 3.30651,
         "internetUsersPct": 85.54153081,
         "renewableEnergyPct": 8.8,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 29.9940966737423,
+        "healthSpendPctGdp": 10.73979473,
+        "arableLandPct": 11.037037037037
       },
       "dominantSector": "manufacturing",
       "stabilityScore": 75,
@@ -831,7 +862,10 @@
         "rdExpenditurePctGdp": 2.63629,
         "internetUsersPct": 95.4720993,
         "renewableEnergyPct": 12.2,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 19.7026932546935,
+        "healthSpendPctGdp": 11.133358,
+        "arableLandPct": 25.3148038688877
       },
       "dominantSector": "services",
       "stabilityScore": 74,
@@ -994,7 +1028,10 @@
         "rdExpenditurePctGdp": 0.81699,
         "internetUsersPct": 70,
         "renewableEnergyPct": 34.9,
-        "electricityAccessPct": 99.9
+        "electricityAccessPct": 99.9,
+        "pop65PlusPct": 7.37657146047502,
+        "healthSpendPctGdp": 3.33944035,
+        "arableLandPct": 51.7322027855603
       },
       "dominantSector": "services",
       "stabilityScore": 76,
@@ -1117,6 +1154,11 @@
           "resourceId": "iron_steel",
           "role": "producer",
           "globalSharePct": 11
+        },
+        {
+          "resourceId": "pharma_apis",
+          "role": "processor",
+          "globalSharePct": 40
         }
       ]
     },
@@ -1161,7 +1203,10 @@
         "rdExpenditurePctGdp": 2.17517,
         "internetUsersPct": 89.58614784,
         "renewableEnergyPct": 16.2,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 22.5418906984086,
+        "healthSpendPctGdp": 11.53530598,
+        "arableLandPct": 31.3238612116152
       },
       "dominantSector": "services",
       "stabilityScore": 75,
@@ -1328,7 +1373,10 @@
         "rdExpenditurePctGdp": 0.93165,
         "internetUsersPct": 95.56605136,
         "renewableEnergyPct": 3.5,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 17.7917873832619,
+        "healthSpendPctGdp": 7.04438496,
+        "arableLandPct": 7.42809828740168
       },
       "dominantSector": "extractive",
       "stabilityScore": 73,
@@ -1420,7 +1468,10 @@
         "rdExpenditurePctGdp": 1.37204,
         "internetUsersPct": 90.31610826,
         "renewableEnergyPct": 17.5,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 25.0981380733118,
+        "healthSpendPctGdp": 8.44437313,
+        "arableLandPct": 23.4994251318815
       },
       "dominantSector": "services",
       "stabilityScore": 75,
@@ -1489,7 +1540,10 @@
         "rdExpenditurePctGdp": 1.76806,
         "internetUsersPct": 94.353302,
         "renewableEnergyPct": 23.8,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 20.2603673865917,
+        "healthSpendPctGdp": 11.3095665,
+        "arableLandPct": 4.33101596368064
       },
       "dominantSector": "services",
       "stabilityScore": 73,
@@ -1669,7 +1723,10 @@
         "rdExpenditurePctGdp": 1.19379,
         "internetUsersPct": 84.92315026,
         "renewableEnergyPct": 46.5,
-        "electricityAccessPct": 99.8
+        "electricityAccessPct": 99.8,
+        "pop65PlusPct": 11.4803394567154,
+        "healthSpendPctGdp": 9.73092747,
+        "arableLandPct": 6.65722277923079
       },
       "dominantSector": "services",
       "stabilityScore": 73,
@@ -1840,7 +1897,10 @@
         "rdExpenditurePctGdp": 1.49417,
         "internetUsersPct": 96.30618568,
         "renewableEnergyPct": 19,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 21.64208099744,
+        "healthSpendPctGdp": 9.2206583,
+        "arableLandPct": 22.7827739547276
       },
       "dominantSector": "services",
       "stabilityScore": 74,
@@ -1860,96 +1920,96 @@
       "keyImportsSummary": [
         "Mineral Fuels, Oil & Gas",
         "Vehicles & Automotive",
-        "Electrical Machinery & Semiconductors"
+        "Industrial Machinery & Reactors"
       ],
       "comtradeCommodities": [
         {
           "hsCode": "87",
           "label": "Vehicles & Automotive",
           "category": "manufacturing",
-          "exportsUsd": 65333940466.375,
-          "importsUsd": 49599427838.243,
-          "year": 2023
+          "exportsUsd": 59962548563.846,
+          "importsUsd": 47517264034.483,
+          "year": 2024
         },
         {
           "hsCode": "27",
           "label": "Mineral Fuels, Oil & Gas",
           "category": "energy",
-          "exportsUsd": 27988725641.98,
-          "importsUsd": 68247637124.504,
-          "year": 2023
+          "exportsUsd": 22792695930.385,
+          "importsUsd": 60181647966.72,
+          "year": 2024
         },
         {
           "hsCode": "84",
           "label": "Industrial Machinery & Reactors",
           "category": "manufacturing",
-          "exportsUsd": 28571758603.661,
-          "importsUsd": 39909506136.565,
-          "year": 2023
+          "exportsUsd": 28174473718.178,
+          "importsUsd": 40006182852.456,
+          "year": 2024
         },
         {
           "hsCode": "85",
           "label": "Electrical Machinery & Semiconductors",
           "category": "semiconductors",
-          "exportsUsd": 22072898693.093,
-          "importsUsd": 41582233005.848,
-          "year": 2023
+          "exportsUsd": 21629861167.622,
+          "importsUsd": 39187650167.669,
+          "year": 2024
         },
         {
           "hsCode": "30",
           "label": "Pharmaceuticals",
           "category": "pharma",
-          "exportsUsd": 21860694238.147,
-          "importsUsd": 22431620037.92,
-          "year": 2023
+          "exportsUsd": 18183233086.824,
+          "importsUsd": 22719644764.551,
+          "year": 2024
         },
         {
           "hsCode": "72",
           "label": "Iron & Steel",
           "category": "minerals",
-          "exportsUsd": 8821367039.697,
-          "importsUsd": 12379474473.515,
-          "year": 2023
-        },
-        {
-          "hsCode": "10",
-          "label": "Cereals & Staple Grains",
-          "category": "food",
-          "exportsUsd": 453745090.599,
-          "importsUsd": 6874036749.232,
-          "year": 2023
+          "exportsUsd": 7551093121.558,
+          "importsUsd": 11262623471.975,
+          "year": 2024
         },
         {
           "hsCode": "74",
           "label": "Copper & Articles",
           "category": "minerals",
-          "exportsUsd": 4112828034.204,
-          "importsUsd": 2919859841.665,
-          "year": 2023
+          "exportsUsd": 4397092660.104,
+          "importsUsd": 3471225085.209,
+          "year": 2024
         },
         {
           "hsCode": "26",
           "label": "Metal Ores & Critical Minerals",
           "category": "minerals",
-          "exportsUsd": 1554262142.508,
-          "importsUsd": 4689359670.758,
-          "year": 2023
+          "exportsUsd": 1620520866.447,
+          "importsUsd": 4879417909.194,
+          "year": 2024
+        },
+        {
+          "hsCode": "10",
+          "label": "Cereals & Staple Grains",
+          "category": "food",
+          "exportsUsd": 488681827.621,
+          "importsUsd": 4882806620.232,
+          "year": 2024
         },
         {
           "hsCode": "28",
           "label": "Inorganic Chemicals & Rare Earths",
           "category": "minerals",
-          "exportsUsd": 1701589997.673,
-          "importsUsd": 2851004833.206,
-          "year": 2023
+          "exportsUsd": 1806256536.239,
+          "importsUsd": 3162934663.058,
+          "year": 2024
         },
         {
           "hsCode": "31",
           "label": "Fertilizers (Potash/NPK)",
           "category": "fertilizers",
-          "exportsUsd": 1557484730.244,
-          "importsUsd": 1367773043.462,
-          "year": 2023
+          "exportsUsd": 1553005391.222,
+          "importsUsd": 1251377943.496,
+          "year": 2024
         }
       ],
       "chokepointExposure": {
@@ -2001,7 +2061,10 @@
         "rdExpenditurePctGdp": 4.94352,
         "internetUsersPct": 96.09182149,
         "renewableEnergyPct": 3.6,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 20.3304188408974,
+        "healthSpendPctGdp": 8.67656994,
+        "arableLandPct": 13.3401639344262
       },
       "dominantSector": "manufacturing",
       "stabilityScore": 83,
@@ -2169,7 +2232,10 @@
         "rdExpenditurePctGdp": 0.2568,
         "internetUsersPct": 83.12233799,
         "renewableEnergyPct": 13,
-        "electricityAccessPct": 99.8
+        "electricityAccessPct": 99.8,
+        "pop65PlusPct": 8.52143438004228,
+        "healthSpendPctGdp": 5.50398684,
+        "arableLandPct": 10.2887359757195
       },
       "dominantSector": "manufacturing",
       "stabilityScore": 77,
@@ -2328,7 +2394,10 @@
         "rdExpenditurePctGdp": 1.85321,
         "internetUsersPct": 96.13140106,
         "renewableEnergyPct": 12.3,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 18.0930147394386,
+        "healthSpendPctGdp": 10.39852047,
+        "arableLandPct": 4.06657555837861
       },
       "dominantSector": "extractive",
       "stabilityScore": 74,
@@ -2518,7 +2587,10 @@
         "rdExpenditurePctGdp": 1.39358,
         "internetUsersPct": 89.77024003,
         "renewableEnergyPct": 12,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 10.5709408311479,
+        "healthSpendPctGdp": 4.27524424,
+        "arableLandPct": 26.2775619453504
       },
       "dominantSector": "services",
       "stabilityScore": 64,
@@ -2545,89 +2617,89 @@
           "hsCode": "27",
           "label": "Mineral Fuels, Oil & Gas",
           "category": "energy",
-          "exportsUsd": 16389206844,
-          "importsUsd": 69113810547,
-          "year": 2023
+          "exportsUsd": 16551434986,
+          "importsUsd": 65589736402,
+          "year": 2024
         },
         {
           "hsCode": "84",
           "label": "Industrial Machinery & Reactors",
           "category": "manufacturing",
-          "exportsUsd": 25262261707,
-          "importsUsd": 40967491074,
-          "year": 2023
+          "exportsUsd": 25552948192,
+          "importsUsd": 39557553498,
+          "year": 2024
         },
         {
           "hsCode": "87",
           "label": "Vehicles & Automotive",
           "category": "manufacturing",
-          "exportsUsd": 30829182199,
-          "importsUsd": 32260862251,
-          "year": 2023
+          "exportsUsd": 32437400281,
+          "importsUsd": 31670056969,
+          "year": 2024
         },
         {
           "hsCode": "85",
           "label": "Electrical Machinery & Semiconductors",
           "category": "semiconductors",
-          "exportsUsd": 15453920756,
-          "importsUsd": 27947644328,
-          "year": 2023
+          "exportsUsd": 16447574250,
+          "importsUsd": 27223054503,
+          "year": 2024
         },
         {
           "hsCode": "72",
           "label": "Iron & Steel",
           "category": "minerals",
-          "exportsUsd": 8860174429,
-          "importsUsd": 24160165124,
-          "year": 2023
+          "exportsUsd": 10182170120,
+          "importsUsd": 23658703959,
+          "year": 2024
         },
         {
           "hsCode": "74",
           "label": "Copper & Articles",
           "category": "minerals",
-          "exportsUsd": 2497777477,
-          "importsUsd": 5651899902,
-          "year": 2023
+          "exportsUsd": 2933620248,
+          "importsUsd": 6013007932,
+          "year": 2024
         },
         {
           "hsCode": "30",
           "label": "Pharmaceuticals",
           "category": "pharma",
-          "exportsUsd": 2199316257,
-          "importsUsd": 4986408309,
-          "year": 2023
-        },
-        {
-          "hsCode": "10",
-          "label": "Cereals & Staple Grains",
-          "category": "food",
-          "exportsUsd": 1733189035,
-          "importsUsd": 5075797250,
-          "year": 2023
+          "exportsUsd": 2265803300,
+          "importsUsd": 5429296986,
+          "year": 2024
         },
         {
           "hsCode": "28",
           "label": "Inorganic Chemicals & Rare Earths",
           "category": "minerals",
-          "exportsUsd": 2901593632,
-          "importsUsd": 2509482221,
-          "year": 2023
+          "exportsUsd": 2992711817,
+          "importsUsd": 2390595986,
+          "year": 2024
+        },
+        {
+          "hsCode": "10",
+          "label": "Cereals & Staple Grains",
+          "category": "food",
+          "exportsUsd": 1144787532,
+          "importsUsd": 2712447538,
+          "year": 2024
         },
         {
           "hsCode": "26",
           "label": "Metal Ores & Critical Minerals",
           "category": "minerals",
-          "exportsUsd": 2028080151,
-          "importsUsd": 1284973551,
-          "year": 2023
+          "exportsUsd": 2367187588,
+          "importsUsd": 1381153789,
+          "year": 2024
         },
         {
           "hsCode": "31",
           "label": "Fertilizers (Potash/NPK)",
           "category": "fertilizers",
-          "exportsUsd": 511589195,
-          "importsUsd": 2387376719,
-          "year": 2023
+          "exportsUsd": 533473855,
+          "importsUsd": 1715923866,
+          "year": 2024
         }
       ],
       "chokepointExposure": {
@@ -2678,7 +2750,10 @@
         "rdExpenditurePctGdp": 0.28068,
         "internetUsersPct": 77.63236222,
         "renewableEnergyPct": 20.2,
-        "electricityAccessPct": 99.9
+        "electricityAccessPct": 99.9,
+        "pop65PlusPct": 7.542769252795,
+        "healthSpendPctGdp": 2.70239949,
+        "arableLandPct": 9.34980213855337
       },
       "dominantSector": "industrial",
       "stabilityScore": 78,
@@ -2705,89 +2780,89 @@
           "hsCode": "27",
           "label": "Mineral Fuels, Oil & Gas",
           "category": "energy",
-          "exportsUsd": 55528750648.608,
-          "importsUsd": 40663476220,
-          "year": 2024
+          "exportsUsd": 59493963476.885,
+          "importsUsd": 40121643953,
+          "year": 2023
         },
         {
           "hsCode": "85",
           "label": "Electrical Machinery & Semiconductors",
           "category": "semiconductors",
-          "exportsUsd": 15165901611.243,
-          "importsUsd": 27185087387,
-          "year": 2024
+          "exportsUsd": 14352443666.478,
+          "importsUsd": 25943600461,
+          "year": 2023
         },
         {
           "hsCode": "84",
           "label": "Industrial Machinery & Reactors",
           "category": "manufacturing",
-          "exportsUsd": 6944963526.517,
-          "importsUsd": 33956432423,
-          "year": 2024
+          "exportsUsd": 6458589638.744,
+          "importsUsd": 32642746661,
+          "year": 2023
         },
         {
           "hsCode": "72",
           "label": "Iron & Steel",
           "category": "minerals",
-          "exportsUsd": 25801534090.799,
-          "importsUsd": 10720734500,
-          "year": 2024
+          "exportsUsd": 26704577024.575,
+          "importsUsd": 11406151031,
+          "year": 2023
         },
         {
           "hsCode": "87",
           "label": "Vehicles & Automotive",
           "category": "manufacturing",
-          "exportsUsd": 11011232745.021,
-          "importsUsd": 9672246129,
-          "year": 2024
+          "exportsUsd": 11152725312.188,
+          "importsUsd": 10205964540,
+          "year": 2023
         },
         {
           "hsCode": "26",
           "label": "Metal Ores & Critical Minerals",
           "category": "minerals",
-          "exportsUsd": 8227250185.552,
-          "importsUsd": 2796333762,
-          "year": 2024
+          "exportsUsd": 8720360460.033,
+          "importsUsd": 1734999015,
+          "year": 2023
         },
         {
           "hsCode": "10",
           "label": "Cereals & Staple Grains",
           "category": "food",
-          "exportsUsd": 17392558.964,
-          "importsUsd": 6816918136,
-          "year": 2024
+          "exportsUsd": 31089338.898,
+          "importsUsd": 5952631985,
+          "year": 2023
         },
         {
           "hsCode": "28",
           "label": "Inorganic Chemicals & Rare Earths",
           "category": "minerals",
-          "exportsUsd": 3497519846.506,
-          "importsUsd": 3096352712,
-          "year": 2024
+          "exportsUsd": 2740831626.919,
+          "importsUsd": 2504471827,
+          "year": 2023
         },
         {
           "hsCode": "74",
           "label": "Copper & Articles",
           "category": "minerals",
-          "exportsUsd": 3730037102.091,
-          "importsUsd": 1638470343,
-          "year": 2024
+          "exportsUsd": 2290229302.913,
+          "importsUsd": 1466772613,
+          "year": 2023
         },
         {
           "hsCode": "31",
           "label": "Fertilizers (Potash/NPK)",
           "category": "fertilizers",
-          "exportsUsd": 573982954.436,
-          "importsUsd": 1977600656,
-          "year": 2024
+          "exportsUsd": 656287660.717,
+          "importsUsd": 2033662822,
+          "year": 2023
         },
         {
           "hsCode": "30",
           "label": "Pharmaceuticals",
           "category": "pharma",
-          "exportsUsd": 748603822.711,
-          "importsUsd": 1296153251,
-          "year": 2024
+          "exportsUsd": 663528243.493,
+          "importsUsd": 1278852361,
+          "year": 2023
         }
       ],
       "chokepointExposure": {
@@ -2843,7 +2918,10 @@
         "rdExpenditurePctGdp": 2.3049,
         "internetUsersPct": 97.00679779,
         "renewableEnergyPct": 12.2,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 20.8687702211484,
+        "healthSpendPctGdp": 10.00551128,
+        "arableLandPct": 29.7891297891298
       },
       "dominantSector": "services",
       "stabilityScore": 77,
@@ -3011,7 +3089,10 @@
         "rdExpenditurePctGdp": 0.62681,
         "internetUsersPct": 100,
         "renewableEnergyPct": 0.1,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 3.05678115419144,
+        "healthSpendPctGdp": 5.68722248,
+        "arableLandPct": 2.00028841367825
       },
       "dominantSector": "extractive",
       "stabilityScore": 75,
@@ -3177,7 +3258,10 @@
         "rdExpenditurePctGdp": 3.10376,
         "internetUsersPct": 97.32103855,
         "renewableEnergyPct": 27.7,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 20.4321204316855,
+        "healthSpendPctGdp": 11.69096088,
+        "arableLandPct": 10.0829823007707
       },
       "dominantSector": "manufacturing",
       "stabilityScore": 86,
@@ -3292,7 +3376,13 @@
       "chokepointExposure": {
         "taiwan_strait": 0.18
       },
-      "resourceRoles": []
+      "resourceRoles": [
+        {
+          "resourceId": "pharma_apis",
+          "role": "processor",
+          "globalSharePct": 11
+        }
+      ]
     },
     {
       "iso3": "POL",
@@ -3335,7 +3425,10 @@
         "rdExpenditurePctGdp": 1.55525,
         "internetUsersPct": 89.65309231,
         "renewableEnergyPct": 15.2,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 20.75382733073,
+        "healthSpendPctGdp": 8.06380177,
+        "arableLandPct": 36.5504623125429
       },
       "dominantSector": "services",
       "stabilityScore": 81,
@@ -3353,8 +3446,8 @@
         "Vehicles & Automotive"
       ],
       "keyImportsSummary": [
-        "Electrical Machinery & Semiconductors",
         "Industrial Machinery & Reactors",
+        "Electrical Machinery & Semiconductors",
         "Vehicles & Automotive"
       ],
       "comtradeCommodities": [
@@ -3362,89 +3455,89 @@
           "hsCode": "84",
           "label": "Industrial Machinery & Reactors",
           "category": "manufacturing",
-          "exportsUsd": 50136932608,
-          "importsUsd": 45533590271,
-          "year": 2023
+          "exportsUsd": 50439755708,
+          "importsUsd": 46797079453,
+          "year": 2024
         },
         {
           "hsCode": "85",
           "label": "Electrical Machinery & Semiconductors",
           "category": "semiconductors",
-          "exportsUsd": 49155850128,
-          "importsUsd": 46041984685,
-          "year": 2023
+          "exportsUsd": 43978139725,
+          "importsUsd": 45390897696,
+          "year": 2024
         },
         {
           "hsCode": "87",
           "label": "Vehicles & Automotive",
           "category": "manufacturing",
-          "exportsUsd": 41321486353,
-          "importsUsd": 36328695845,
-          "year": 2023
+          "exportsUsd": 41164358321,
+          "importsUsd": 40035713206,
+          "year": 2024
         },
         {
           "hsCode": "27",
           "label": "Mineral Fuels, Oil & Gas",
           "category": "energy",
-          "exportsUsd": 11653423079,
-          "importsUsd": 33080300020,
-          "year": 2023
-        },
-        {
-          "hsCode": "72",
-          "label": "Iron & Steel",
-          "category": "minerals",
-          "exportsUsd": 6551369717,
-          "importsUsd": 13275366854,
-          "year": 2023
+          "exportsUsd": 9823123112,
+          "importsUsd": 28829545503,
+          "year": 2024
         },
         {
           "hsCode": "30",
           "label": "Pharmaceuticals",
           "category": "pharma",
-          "exportsUsd": 6327258145,
-          "importsUsd": 11329017440,
-          "year": 2023
+          "exportsUsd": 6972076052,
+          "importsUsd": 14270458095,
+          "year": 2024
+        },
+        {
+          "hsCode": "72",
+          "label": "Iron & Steel",
+          "category": "minerals",
+          "exportsUsd": 5759393255,
+          "importsUsd": 12177822702,
+          "year": 2024
         },
         {
           "hsCode": "74",
           "label": "Copper & Articles",
           "category": "minerals",
-          "exportsUsd": 5504329642,
-          "importsUsd": 2903698901,
-          "year": 2023
+          "exportsUsd": 5841796146,
+          "importsUsd": 2960499356,
+          "year": 2024
         },
         {
           "hsCode": "28",
           "label": "Inorganic Chemicals & Rare Earths",
           "category": "minerals",
-          "exportsUsd": 1886853165,
-          "importsUsd": 5895966384,
-          "year": 2023
+          "exportsUsd": 1458303029,
+          "importsUsd": 3644073441,
+          "year": 2024
         },
         {
           "hsCode": "10",
           "label": "Cereals & Staple Grains",
           "category": "food",
-          "exportsUsd": 3860234806,
-          "importsUsd": 802450163,
-          "year": 2023
+          "exportsUsd": 2487494108,
+          "importsUsd": 623134650,
+          "year": 2024
         },
         {
           "hsCode": "31",
           "label": "Fertilizers (Potash/NPK)",
           "category": "fertilizers",
-          "exportsUsd": 1138430926,
-          "importsUsd": 1485475564,
-          "year": 2023
+          "exportsUsd": 1117235014,
+          "importsUsd": 1647252050,
+          "year": 2024
         },
         {
           "hsCode": "26",
           "label": "Metal Ores & Critical Minerals",
           "category": "minerals",
-          "exportsUsd": 86306867,
-          "importsUsd": 1425648746,
-          "year": 2023
+          "exportsUsd": 112295688,
+          "importsUsd": 1450550402,
+          "year": 2024
         }
       ],
       "chokepointExposure": {
@@ -3495,7 +3588,10 @@
         "rdExpenditurePctGdp": 3.96,
         "internetUsersPct": 91.5,
         "renewableEnergyPct": 9.8,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 19.2,
+        "healthSpendPctGdp": 6.7,
+        "arableLandPct": 16.5
       },
       "dominantSector": "manufacturing",
       "stabilityScore": 88,
@@ -3573,7 +3669,10 @@
         "rdExpenditurePctGdp": 3.24155,
         "internetUsersPct": 96.46077578,
         "renewableEnergyPct": 11.7,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 20.9608828531757,
+        "healthSpendPctGdp": 10.80371571,
+        "arableLandPct": 28.3099977635106
       },
       "dominantSector": "services",
       "stabilityScore": 71,
@@ -3642,7 +3741,10 @@
         "rdExpenditurePctGdp": 0.59798,
         "internetUsersPct": 89.66715228,
         "renewableEnergyPct": 9.2,
-        "electricityAccessPct": 98.4
+        "electricityAccessPct": 98.4,
+        "pop65PlusPct": 12.634433938217,
+        "healthSpendPctGdp": 10.2695179,
+        "arableLandPct": 17.1162736736715
       },
       "dominantSector": "services",
       "stabilityScore": 61,
@@ -3713,7 +3815,10 @@
         "rdExpenditurePctGdp": 1.54357,
         "internetUsersPct": 97.18769836,
         "renewableEnergyPct": 12.7,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 16.2081043488942,
+        "healthSpendPctGdp": 6.85410833,
+        "arableLandPct": 6.28538249383074
       },
       "dominantSector": "manufacturing",
       "stabilityScore": 82,
@@ -3737,7 +3842,13 @@
       "chokepointExposure": {
         "taiwan_strait": 0.26
       },
-      "resourceRoles": []
+      "resourceRoles": [
+        {
+          "resourceId": "pharma_apis",
+          "role": "processor",
+          "globalSharePct": 12
+        }
+      ]
     },
     {
       "iso3": "SWE",
@@ -3780,7 +3891,10 @@
         "rdExpenditurePctGdp": 3.64019,
         "internetUsersPct": 95.76629783,
         "renewableEnergyPct": 57.9,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 20.9127967529707,
+        "healthSpendPctGdp": 11.21510124,
+        "arableLandPct": 6.18263068725907
       },
       "dominantSector": "services",
       "stabilityScore": 80,
@@ -3847,7 +3961,10 @@
         "rdExpenditurePctGdp": 6.33094,
         "internetUsersPct": 88.18242225,
         "renewableEnergyPct": 6.2,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 12.6916264748788,
+        "healthSpendPctGdp": 7.09822369,
+        "arableLandPct": 11.8946395563771
       },
       "dominantSector": "services",
       "stabilityScore": 85,
@@ -3914,7 +4031,10 @@
         "rdExpenditurePctGdp": 1.46899,
         "internetUsersPct": 100,
         "renewableEnergyPct": 1,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 1.79231447206064,
+        "healthSpendPctGdp": 4.97095108,
+        "arableLandPct": 0.791947338777809
       },
       "dominantSector": "extractive",
       "stabilityScore": 77,
@@ -3987,7 +4107,10 @@
         "rdExpenditurePctGdp": 1.7898,
         "internetUsersPct": 97.36776388,
         "renewableEnergyPct": 1.1,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 14.2110377720053,
+        "healthSpendPctGdp": 4.49163246,
+        "arableLandPct": 0.772626931567329
       },
       "dominantSector": "manufacturing",
       "stabilityScore": 77,
@@ -4014,89 +4137,89 @@
           "hsCode": "85",
           "label": "Electrical Machinery & Semiconductors",
           "category": "semiconductors",
-          "exportsUsd": 175708786832.922,
-          "importsUsd": 144072438219.039,
-          "year": 2024
-        },
-        {
-          "hsCode": "84",
-          "label": "Industrial Machinery & Reactors",
-          "category": "manufacturing",
-          "exportsUsd": 91563965166.819,
-          "importsUsd": 82692798789.631,
-          "year": 2024
+          "exportsUsd": 161697612582.157,
+          "importsUsd": 131335269977.063,
+          "year": 2023
         },
         {
           "hsCode": "27",
           "label": "Mineral Fuels, Oil & Gas",
           "category": "energy",
-          "exportsUsd": 56213225253.599,
-          "importsUsd": 87330522845.142,
-          "year": 2024
+          "exportsUsd": 58862420795.05,
+          "importsUsd": 87325931466.707,
+          "year": 2023
+        },
+        {
+          "hsCode": "84",
+          "label": "Industrial Machinery & Reactors",
+          "category": "manufacturing",
+          "exportsUsd": 74133257309.476,
+          "importsUsd": 64272695623.025,
+          "year": 2023
         },
         {
           "hsCode": "30",
           "label": "Pharmaceuticals",
           "category": "pharma",
-          "exportsUsd": 8411425920.596,
-          "importsUsd": 5748945483.256,
-          "year": 2024
+          "exportsUsd": 11039142743.236,
+          "importsUsd": 4351997743.134,
+          "year": 2023
         },
         {
           "hsCode": "87",
           "label": "Vehicles & Automotive",
           "category": "manufacturing",
-          "exportsUsd": 3049587759.775,
-          "importsUsd": 4586793113.079,
-          "year": 2024
+          "exportsUsd": 3236193400.976,
+          "importsUsd": 4388042817.226,
+          "year": 2023
         },
         {
           "hsCode": "72",
           "label": "Iron & Steel",
           "category": "minerals",
-          "exportsUsd": 1669116805.847,
-          "importsUsd": 2728043506.891,
-          "year": 2024
-        },
-        {
-          "hsCode": "28",
-          "label": "Inorganic Chemicals & Rare Earths",
-          "category": "minerals",
-          "exportsUsd": 639119564.218,
-          "importsUsd": 1436423548.515,
-          "year": 2024
+          "exportsUsd": 1947630394.735,
+          "importsUsd": 2899929364.382,
+          "year": 2023
         },
         {
           "hsCode": "74",
           "label": "Copper & Articles",
           "category": "minerals",
-          "exportsUsd": 787548534.654,
-          "importsUsd": 975477408.785,
-          "year": 2024
+          "exportsUsd": 932942173.247,
+          "importsUsd": 1145985974.154,
+          "year": 2023
+        },
+        {
+          "hsCode": "28",
+          "label": "Inorganic Chemicals & Rare Earths",
+          "category": "minerals",
+          "exportsUsd": 635346740.611,
+          "importsUsd": 1400058819.349,
+          "year": 2023
         },
         {
           "hsCode": "10",
           "label": "Cereals & Staple Grains",
           "category": "food",
-          "exportsUsd": 109678875.157,
-          "importsUsd": 405927354.358,
-          "year": 2024
+          "exportsUsd": 82415608.443,
+          "importsUsd": 388334332.908,
+          "year": 2023
         },
         {
           "hsCode": "26",
           "label": "Metal Ores & Critical Minerals",
           "category": "minerals",
-          "exportsUsd": 24459927.898,
-          "importsUsd": 89060371.41,
-          "year": 2024
+          "exportsUsd": 27661216.608,
+          "importsUsd": 92144158.842,
+          "year": 2023
         },
         {
           "hsCode": "31",
           "label": "Fertilizers (Potash/NPK)",
           "category": "fertilizers",
-          "exportsUsd": 16462720.577,
-          "importsUsd": 16047786.309,
-          "year": 2024
+          "exportsUsd": 20204454.969,
+          "importsUsd": 19707554.648,
+          "year": 2023
         }
       ],
       "chokepointExposure": {
@@ -4148,7 +4271,10 @@
         "rdExpenditurePctGdp": 3.22376,
         "internetUsersPct": 91.92573373,
         "renewableEnergyPct": 36,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 21.094709934873,
+        "healthSpendPctGdp": 11.8325634,
+        "arableLandPct": 16.006320891905
       },
       "dominantSector": "services",
       "stabilityScore": 76,
@@ -4215,7 +4341,10 @@
         "rdExpenditurePctGdp": 0.93428,
         "internetUsersPct": 92.2589385,
         "renewableEnergyPct": 19,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 16.017421033045,
+        "healthSpendPctGdp": 4.53787661,
+        "arableLandPct": 30.7870774530721
       },
       "dominantSector": "manufacturing",
       "stabilityScore": 80,
@@ -4375,7 +4504,10 @@
         "rdExpenditurePctGdp": 1.78046,
         "internetUsersPct": 99,
         "renewableEnergyPct": 61.4,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 19.080223244558,
+        "healthSpendPctGdp": 9.42925453,
+        "arableLandPct": 2.20989925055591
       },
       "dominantSector": "extractive",
       "stabilityScore": 81,
@@ -4402,89 +4534,89 @@
           "hsCode": "27",
           "label": "Mineral Fuels, Oil & Gas",
           "category": "energy",
-          "exportsUsd": 121138460639.376,
-          "importsUsd": 8219071056.404,
-          "year": 2023
+          "exportsUsd": 110285979584.143,
+          "importsUsd": 6611014651.123,
+          "year": 2024
         },
         {
           "hsCode": "84",
           "label": "Industrial Machinery & Reactors",
           "category": "manufacturing",
-          "exportsUsd": 5094467181.28,
-          "importsUsd": 12988124041.694,
-          "year": 2023
-        },
-        {
-          "hsCode": "87",
-          "label": "Vehicles & Automotive",
-          "category": "manufacturing",
-          "exportsUsd": 1655660078.355,
-          "importsUsd": 10921975232.575,
-          "year": 2023
+          "exportsUsd": 5789283310.66,
+          "importsUsd": 15050082300.016,
+          "year": 2024
         },
         {
           "hsCode": "85",
           "label": "Electrical Machinery & Semiconductors",
           "category": "semiconductors",
-          "exportsUsd": 3179090509.121,
-          "importsUsd": 9341645203.943,
-          "year": 2023
+          "exportsUsd": 3816205275.813,
+          "importsUsd": 9416467507.952,
+          "year": 2024
+        },
+        {
+          "hsCode": "87",
+          "label": "Vehicles & Automotive",
+          "category": "manufacturing",
+          "exportsUsd": 1375424869.498,
+          "importsUsd": 10046120914.323,
+          "year": 2024
         },
         {
           "hsCode": "30",
           "label": "Pharmaceuticals",
           "category": "pharma",
-          "exportsUsd": 783300099.379,
-          "importsUsd": 2581039287.49,
-          "year": 2023
+          "exportsUsd": 944981463.19,
+          "importsUsd": 3038336826.727,
+          "year": 2024
         },
         {
           "hsCode": "28",
           "label": "Inorganic Chemicals & Rare Earths",
           "category": "minerals",
-          "exportsUsd": 924379488.808,
-          "importsUsd": 1980060205.911,
-          "year": 2023
+          "exportsUsd": 670404377.941,
+          "importsUsd": 2213559908.49,
+          "year": 2024
         },
         {
           "hsCode": "72",
           "label": "Iron & Steel",
           "category": "minerals",
-          "exportsUsd": 1469531023.465,
-          "importsUsd": 924126328.717,
-          "year": 2023
+          "exportsUsd": 1396969876.374,
+          "importsUsd": 917737187.773,
+          "year": 2024
         },
         {
           "hsCode": "26",
           "label": "Metal Ores & Critical Minerals",
           "category": "minerals",
-          "exportsUsd": 241647919.987,
-          "importsUsd": 628640689.231,
-          "year": 2023
+          "exportsUsd": 304791538.113,
+          "importsUsd": 778639902.801,
+          "year": 2024
         },
         {
           "hsCode": "74",
           "label": "Copper & Articles",
           "category": "minerals",
-          "exportsUsd": 382750584.083,
-          "importsUsd": 460267815.085,
-          "year": 2023
+          "exportsUsd": 401657898.908,
+          "importsUsd": 465572841.386,
+          "year": 2024
         },
         {
           "hsCode": "10",
           "label": "Cereals & Staple Grains",
           "category": "food",
-          "exportsUsd": 887003.796,
-          "importsUsd": 183838418.705,
-          "year": 2023
+          "exportsUsd": 837414.166,
+          "importsUsd": 231584344.06,
+          "year": 2024
         },
         {
           "hsCode": "31",
           "label": "Fertilizers (Potash/NPK)",
           "category": "fertilizers",
-          "exportsUsd": 24189909.756,
-          "importsUsd": 112950986.828,
-          "year": 2023
+          "exportsUsd": 34161289.271,
+          "importsUsd": 106783987.873,
+          "year": 2024
         }
       ],
       "chokepointExposure": {
@@ -4539,7 +4671,10 @@
         "rdExpenditurePctGdp": 0.41461,
         "internetUsersPct": 87.12,
         "renewableEnergyPct": 24.2,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 9.49453578200007,
+        "healthSpendPctGdp": 4.56109476,
+        "arableLandPct": 21.4673179571769
       },
       "dominantSector": "manufacturing",
       "stabilityScore": 78,
@@ -4552,14 +4687,105 @@
       },
       "importCoverMonths": 2.3,
       "keyExportsSummary": [
-        "High-Tech & Electronics",
-        "Manufactured & Industrial Goods"
+        "Electrical Machinery & Semiconductors",
+        "Industrial Machinery & Reactors",
+        "Iron & Steel"
       ],
       "keyImportsSummary": [
-        "Industrial Machinery & Electronics",
-        "Intermediate Components & Metals"
+        "Electrical Machinery & Semiconductors",
+        "Mineral Fuels, Oil & Gas",
+        "Industrial Machinery & Reactors"
       ],
-      "comtradeCommodities": [],
+      "comtradeCommodities": [
+        {
+          "hsCode": "85",
+          "label": "Electrical Machinery & Semiconductors",
+          "category": "semiconductors",
+          "exportsUsd": 132718319347.343,
+          "importsUsd": 112715383989.812,
+          "year": 2023
+        },
+        {
+          "hsCode": "84",
+          "label": "Industrial Machinery & Reactors",
+          "category": "manufacturing",
+          "exportsUsd": 32232797530.249,
+          "importsUsd": 23299121390.018,
+          "year": 2023
+        },
+        {
+          "hsCode": "27",
+          "label": "Mineral Fuels, Oil & Gas",
+          "category": "energy",
+          "exportsUsd": 3367457162.036,
+          "importsUsd": 25685316504.324,
+          "year": 2023
+        },
+        {
+          "hsCode": "72",
+          "label": "Iron & Steel",
+          "category": "minerals",
+          "exportsUsd": 8511999071.407,
+          "importsUsd": 12426086000.229,
+          "year": 2023
+        },
+        {
+          "hsCode": "87",
+          "label": "Vehicles & Automotive",
+          "category": "manufacturing",
+          "exportsUsd": 4867985274.763,
+          "importsUsd": 5946553889.077,
+          "year": 2023
+        },
+        {
+          "hsCode": "10",
+          "label": "Cereals & Staple Grains",
+          "category": "food",
+          "exportsUsd": 4510904312.307,
+          "importsUsd": 5513749493.211,
+          "year": 2023
+        },
+        {
+          "hsCode": "74",
+          "label": "Copper & Articles",
+          "category": "minerals",
+          "exportsUsd": 1844287611.632,
+          "importsUsd": 3883152362.319,
+          "year": 2023
+        },
+        {
+          "hsCode": "28",
+          "label": "Inorganic Chemicals & Rare Earths",
+          "category": "minerals",
+          "exportsUsd": 1510606567.905,
+          "importsUsd": 3157391836.211,
+          "year": 2023
+        },
+        {
+          "hsCode": "30",
+          "label": "Pharmaceuticals",
+          "category": "pharma",
+          "exportsUsd": 258648398.148,
+          "importsUsd": 3732493176.594,
+          "year": 2023
+        },
+        {
+          "hsCode": "26",
+          "label": "Metal Ores & Critical Minerals",
+          "category": "minerals",
+          "exportsUsd": 107496094.781,
+          "importsUsd": 2086652403.378,
+          "year": 2023
+        },
+        {
+          "hsCode": "31",
+          "label": "Fertilizers (Potash/NPK)",
+          "category": "fertilizers",
+          "exportsUsd": 616862991.077,
+          "importsUsd": 1408836954.131,
+          "year": 2023
+        }
+      ],
       "chokepointExposure": {
         "malacca": 0.52,
         "suez": 0.26,
@@ -4608,7 +4834,10 @@
         "rdExpenditurePctGdp": 0.1905,
         "internetUsersPct": 67.26300914,
         "renewableEnergyPct": 28,
-        "electricityAccessPct": 94.8
+        "electricityAccessPct": 94.8,
+        "pop65PlusPct": 5.72400622201301,
+        "healthSpendPctGdp": 5.10122538,
+        "arableLandPct": 18.7476942683704
       },
       "dominantSector": "services",
       "stabilityScore": 79,
@@ -4678,7 +4907,10 @@
         "rdExpenditurePctGdp": 1.01154,
         "internetUsersPct": 98.28006046,
         "renewableEnergyPct": 7.5,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 8.03318142685505,
+        "healthSpendPctGdp": 3.95760036,
+        "arableLandPct": 2.58834271800335
       },
       "dominantSector": "manufacturing",
       "stabilityScore": 78,
@@ -4705,89 +4937,89 @@
           "hsCode": "85",
           "label": "Electrical Machinery & Semiconductors",
           "category": "semiconductors",
-          "exportsUsd": 121185101721.274,
-          "importsUsd": 85922651010.014,
-          "year": 2024
+          "exportsUsd": 119041955238.026,
+          "importsUsd": 72803707902.424,
+          "year": 2023
         },
         {
           "hsCode": "27",
           "label": "Mineral Fuels, Oil & Gas",
           "category": "energy",
-          "exportsUsd": 47467823572.063,
-          "importsUsd": 48960510537.024,
-          "year": 2024
+          "exportsUsd": 51637072367.487,
+          "importsUsd": 50773154872.285,
+          "year": 2023
         },
         {
           "hsCode": "84",
           "label": "Industrial Machinery & Reactors",
           "category": "manufacturing",
-          "exportsUsd": 31883842909.9,
-          "importsUsd": 38868340747.552,
-          "year": 2024
+          "exportsUsd": 23933353592.581,
+          "importsUsd": 25268090803.482,
+          "year": 2023
         },
         {
           "hsCode": "72",
           "label": "Iron & Steel",
           "category": "minerals",
-          "exportsUsd": 6521390125.803,
-          "importsUsd": 5904821845.538,
-          "year": 2024
+          "exportsUsd": 5909449376.985,
+          "importsUsd": 5949307858.232,
+          "year": 2023
         },
         {
           "hsCode": "87",
           "label": "Vehicles & Automotive",
           "category": "manufacturing",
-          "exportsUsd": 2265086969.039,
-          "importsUsd": 8047357501.247,
-          "year": 2024
+          "exportsUsd": 2222655650.435,
+          "importsUsd": 8246774688.313,
+          "year": 2023
         },
         {
           "hsCode": "74",
           "label": "Copper & Articles",
           "category": "minerals",
-          "exportsUsd": 2754042568.701,
-          "importsUsd": 4483903119.187,
-          "year": 2024
+          "exportsUsd": 2693949132.266,
+          "importsUsd": 4128932247.606,
+          "year": 2023
         },
         {
           "hsCode": "28",
           "label": "Inorganic Chemicals & Rare Earths",
           "category": "minerals",
-          "exportsUsd": 1424978431.633,
-          "importsUsd": 3371091546.355,
-          "year": 2024
+          "exportsUsd": 1831870017.458,
+          "importsUsd": 3337138626.302,
+          "year": 2023
         },
         {
           "hsCode": "26",
           "label": "Metal Ores & Critical Minerals",
           "category": "minerals",
-          "exportsUsd": 1816509470.87,
-          "importsUsd": 2887428533.598,
-          "year": 2024
+          "exportsUsd": 2089289689.959,
+          "importsUsd": 3008200367.304,
+          "year": 2023
         },
         {
           "hsCode": "30",
           "label": "Pharmaceuticals",
           "category": "pharma",
-          "exportsUsd": 471431407.502,
-          "importsUsd": 2402526769.574,
-          "year": 2024
+          "exportsUsd": 468727887.07,
+          "importsUsd": 2300898610.336,
+          "year": 2023
         },
         {
           "hsCode": "10",
           "label": "Cereals & Staple Grains",
           "category": "food",
-          "exportsUsd": 63916936.272,
-          "importsUsd": 2673197570.698,
-          "year": 2024
+          "exportsUsd": 51519368.163,
+          "importsUsd": 2526034239.885,
+          "year": 2023
         },
         {
           "hsCode": "31",
           "label": "Fertilizers (Potash/NPK)",
           "category": "fertilizers",
-          "exportsUsd": 823525187.751,
-          "importsUsd": 1160134297.266,
-          "year": 2024
+          "exportsUsd": 914281652.484,
+          "importsUsd": 1192532971.368,
+          "year": 2023
         }
       ],
       "chokepointExposure": {
@@ -4843,7 +5075,10 @@
         "rdExpenditurePctGdp": 3.06679,
         "internetUsersPct": 99.76915157,
         "renewableEnergyPct": 39.5,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 21.1189674580971,
+        "healthSpendPctGdp": 9.38812923,
+        "arableLandPct": 58.85
       },
       "dominantSector": "manufacturing",
       "stabilityScore": 87,
@@ -4911,7 +5146,10 @@
         "rdExpenditurePctGdp": 0.2894,
         "internetUsersPct": 79.34543299,
         "renewableEnergyPct": 29.7,
-        "electricityAccessPct": 98.9
+        "electricityAccessPct": 98.9,
+        "pop65PlusPct": 10.2001032818786,
+        "healthSpendPctGdp": 8.14139366,
+        "arableLandPct": 2.65366381252817
       },
       "dominantSector": "services",
       "stabilityScore": 73,
@@ -4978,7 +5216,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 53.42171316,
         "renewableEnergyPct": 25,
-        "electricityAccessPct": 99.5
+        "electricityAccessPct": 99.5,
+        "pop65PlusPct": 6.66842350416686,
+        "healthSpendPctGdp": 2.17014575,
+        "arableLandPct": 60.5131750787432
       },
       "dominantSector": "manufacturing",
       "stabilityScore": 72,
@@ -5046,7 +5287,10 @@
         "rdExpenditurePctGdp": 0.61377,
         "internetUsersPct": 78.35759735,
         "renewableEnergyPct": 9.7,
-        "electricityAccessPct": 90.2
+        "electricityAccessPct": 90.2,
+        "pop65PlusPct": 6.88503097027824,
+        "healthSpendPctGdp": 8.90966797,
+        "arableLandPct": 9.89209374407505
       },
       "dominantSector": "services",
       "stabilityScore": 69,
@@ -5073,89 +5317,89 @@
           "hsCode": "27",
           "label": "Mineral Fuels, Oil & Gas",
           "category": "energy",
-          "exportsUsd": 11855076704.893,
-          "importsUsd": 22459628528.372,
-          "year": 2023
+          "exportsUsd": 10563549125.293,
+          "importsUsd": 19598299367.787,
+          "year": 2024
         },
         {
           "hsCode": "87",
           "label": "Vehicles & Automotive",
           "category": "manufacturing",
-          "exportsUsd": 12723940212.512,
-          "importsUsd": 8373932240.297,
-          "year": 2023
+          "exportsUsd": 12560694615.243,
+          "importsUsd": 7134635195.004,
+          "year": 2024
         },
         {
           "hsCode": "84",
           "label": "Industrial Machinery & Reactors",
           "category": "manufacturing",
-          "exportsUsd": 6292592869.657,
-          "importsUsd": 12869330999.888,
-          "year": 2023
+          "exportsUsd": 5660368063.979,
+          "importsUsd": 12903452739.978,
+          "year": 2024
         },
         {
           "hsCode": "26",
           "label": "Metal Ores & Critical Minerals",
           "category": "minerals",
-          "exportsUsd": 16272430782.946,
-          "importsUsd": 47898633.079,
-          "year": 2023
+          "exportsUsd": 17199487887.665,
+          "importsUsd": 48967339.289,
+          "year": 2024
         },
         {
           "hsCode": "85",
           "label": "Electrical Machinery & Semiconductors",
           "category": "semiconductors",
-          "exportsUsd": 1999494902.48,
-          "importsUsd": 12327121583.109,
-          "year": 2023
+          "exportsUsd": 2300380222.835,
+          "importsUsd": 9856920338.837,
+          "year": 2024
         },
         {
           "hsCode": "72",
           "label": "Iron & Steel",
           "category": "minerals",
-          "exportsUsd": 6486118902.645,
-          "importsUsd": 1591020947.979,
-          "year": 2023
+          "exportsUsd": 5767469840.749,
+          "importsUsd": 1706325993.664,
+          "year": 2024
         },
         {
           "hsCode": "30",
           "label": "Pharmaceuticals",
           "category": "pharma",
-          "exportsUsd": 451356450.66,
-          "importsUsd": 2414251551.231,
-          "year": 2023
-        },
-        {
-          "hsCode": "10",
-          "label": "Cereals & Staple Grains",
-          "category": "food",
-          "exportsUsd": 1507893795.113,
-          "importsUsd": 1338049694.29,
-          "year": 2023
+          "exportsUsd": 537863211.89,
+          "importsUsd": 2423265732.636,
+          "year": 2024
         },
         {
           "hsCode": "28",
           "label": "Inorganic Chemicals & Rare Earths",
           "category": "minerals",
-          "exportsUsd": 1283336602.779,
-          "importsUsd": 1529853109.589,
-          "year": 2023
+          "exportsUsd": 1135202117.606,
+          "importsUsd": 1587013866.333,
+          "year": 2024
+        },
+        {
+          "hsCode": "10",
+          "label": "Cereals & Staple Grains",
+          "category": "food",
+          "exportsUsd": 1166341382.089,
+          "importsUsd": 1389508388.027,
+          "year": 2024
         },
         {
           "hsCode": "74",
           "label": "Copper & Articles",
           "category": "minerals",
-          "exportsUsd": 1026825804.282,
-          "importsUsd": 900700930.008,
-          "year": 2023
+          "exportsUsd": 1070461751.308,
+          "importsUsd": 841473960.37,
+          "year": 2024
         },
         {
           "hsCode": "31",
           "label": "Fertilizers (Potash/NPK)",
           "category": "fertilizers",
-          "exportsUsd": 476895618.083,
-          "importsUsd": 823413880.394,
-          "year": 2023
+          "exportsUsd": 475138654.564,
+          "importsUsd": 911970537.38,
+          "year": 2024
         }
       ],
       "chokepointExposure": {
@@ -5204,7 +5448,10 @@
         "rdExpenditurePctGdp": 0.68399,
         "internetUsersPct": 85.3404007,
         "renewableEnergyPct": 0.9,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 8.58114314727287,
+        "healthSpendPctGdp": 6.02542305,
+        "arableLandPct": 9.67580893682589
       },
       "dominantSector": "extractive",
       "stabilityScore": 47,
@@ -5278,7 +5525,10 @@
         "rdExpenditurePctGdp": 0.52105,
         "internetUsersPct": 93.15054174,
         "renewableEnergyPct": 23.6,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 20.1384043774039,
+        "healthSpendPctGdp": 5.70901489,
+        "arableLandPct": 36.4249826147427
       },
       "dominantSector": "services",
       "stabilityScore": 73,
@@ -5343,7 +5593,10 @@
         "rdExpenditurePctGdp": 1.12249,
         "internetUsersPct": 95.75536971,
         "renewableEnergyPct": 0.4,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 23.667320346627,
+        "healthSpendPctGdp": null,
+        "arableLandPct": 1.9047619047619
       },
       "dominantSector": "services",
       "stabilityScore": 79,
@@ -5410,7 +5663,10 @@
         "rdExpenditurePctGdp": 0.16758,
         "internetUsersPct": 57.25275059,
         "renewableEnergyPct": 41.6,
-        "electricityAccessPct": 95.7
+        "electricityAccessPct": 95.7,
+        "pop65PlusPct": 4.36186248416949,
+        "healthSpendPctGdp": 2.51988316,
+        "arableLandPct": 39.8116438356164
       },
       "dominantSector": "agriculture",
       "stabilityScore": 68,
@@ -5479,7 +5735,10 @@
         "rdExpenditurePctGdp": 1.82384,
         "internetUsersPct": 88.46604907,
         "renewableEnergyPct": 17.2,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 21.1800713896599,
+        "healthSpendPctGdp": 8.50710297,
+        "arableLandPct": 32.7307540067764
       },
       "dominantSector": "manufacturing",
       "stabilityScore": 85,
@@ -5546,7 +5805,10 @@
         "rdExpenditurePctGdp": 1.01757,
         "internetUsersPct": 74.64839935,
         "renewableEnergyPct": 6.1,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 5.27119509818337,
+        "healthSpendPctGdp": 4.88449335,
+        "arableLandPct": 3.28896478979356
       },
       "dominantSector": "services",
       "stabilityScore": 60,
@@ -5706,7 +5968,10 @@
         "rdExpenditurePctGdp": 0.39221,
         "internetUsersPct": 95.590243,
         "renewableEnergyPct": 24.2,
-        "electricityAccessPct": 99
+        "electricityAccessPct": 99,
+        "pop65PlusPct": 14.5897458504493,
+        "healthSpendPctGdp": 10.53092575,
+        "arableLandPct": 1.90005287912254
       },
       "dominantSector": "extractive",
       "stabilityScore": 71,
@@ -5733,89 +5998,89 @@
           "hsCode": "26",
           "label": "Metal Ores & Critical Minerals",
           "category": "minerals",
-          "exportsUsd": 34101617672.439,
-          "importsUsd": 1023953660.306,
-          "year": 2024
+          "exportsUsd": 27719093575.887,
+          "importsUsd": 740573128.055,
+          "year": 2023
         },
         {
           "hsCode": "74",
           "label": "Copper & Articles",
           "category": "minerals",
-          "exportsUsd": 20003648230.634,
-          "importsUsd": 101244359.004,
-          "year": 2024
+          "exportsUsd": 19681430236.228,
+          "importsUsd": 89187100.729,
+          "year": 2023
         },
         {
           "hsCode": "27",
           "label": "Mineral Fuels, Oil & Gas",
           "category": "energy",
-          "exportsUsd": 1271681530.566,
-          "importsUsd": 15740375310.967,
-          "year": 2024
+          "exportsUsd": 1749385504.594,
+          "importsUsd": 17679491277.242,
+          "year": 2023
         },
         {
           "hsCode": "84",
           "label": "Industrial Machinery & Reactors",
           "category": "manufacturing",
-          "exportsUsd": 784043840.271,
-          "importsUsd": 10497037364.449,
-          "year": 2024
-        },
-        {
-          "hsCode": "85",
-          "label": "Electrical Machinery & Semiconductors",
-          "category": "semiconductors",
-          "exportsUsd": 446638345.299,
-          "importsUsd": 8336950841.633,
-          "year": 2024
-        },
-        {
-          "hsCode": "87",
-          "label": "Vehicles & Automotive",
-          "category": "manufacturing",
-          "exportsUsd": 469717705.974,
-          "importsUsd": 7920019513.211,
-          "year": 2024
+          "exportsUsd": 730297878.645,
+          "importsUsd": 10402376758.289,
+          "year": 2023
         },
         {
           "hsCode": "28",
           "label": "Inorganic Chemicals & Rare Earths",
           "category": "minerals",
-          "exportsUsd": 5008104750.489,
-          "importsUsd": 1462148800.179,
-          "year": 2024
+          "exportsUsd": 7930438356.676,
+          "importsUsd": 1527685449.487,
+          "year": 2023
+        },
+        {
+          "hsCode": "85",
+          "label": "Electrical Machinery & Semiconductors",
+          "category": "semiconductors",
+          "exportsUsd": 333552712.483,
+          "importsUsd": 8519933288.273,
+          "year": 2023
+        },
+        {
+          "hsCode": "87",
+          "label": "Vehicles & Automotive",
+          "category": "manufacturing",
+          "exportsUsd": 435952153.456,
+          "importsUsd": 8081209355.271,
+          "year": 2023
         },
         {
           "hsCode": "30",
           "label": "Pharmaceuticals",
           "category": "pharma",
-          "exportsUsd": 179542030.681,
-          "importsUsd": 2351159117.453,
-          "year": 2024
+          "exportsUsd": 203631989.087,
+          "importsUsd": 2248611913.324,
+          "year": 2023
         },
         {
           "hsCode": "72",
           "label": "Iron & Steel",
           "category": "minerals",
-          "exportsUsd": 595512677.088,
-          "importsUsd": 1490502460.271,
-          "year": 2024
+          "exportsUsd": 760154186.577,
+          "importsUsd": 1385645409.231,
+          "year": 2023
         },
         {
           "hsCode": "10",
           "label": "Cereals & Staple Grains",
           "category": "food",
-          "exportsUsd": 84015244.694,
-          "importsUsd": 1084361099.675,
-          "year": 2024
+          "exportsUsd": 99837799.744,
+          "importsUsd": 1217806554.616,
+          "year": 2023
         },
         {
           "hsCode": "31",
           "label": "Fertilizers (Potash/NPK)",
           "category": "fertilizers",
-          "exportsUsd": 472044309,
-          "importsUsd": 579478557.47,
-          "year": 2024
+          "exportsUsd": 490987333.2,
+          "importsUsd": 534389232.179,
+          "year": 2023
         }
       ],
       "chokepointExposure": {
@@ -5876,7 +6141,10 @@
         "rdExpenditurePctGdp": 1.67967,
         "internetUsersPct": 89.45162427,
         "renewableEnergyPct": 32.3,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 24.9426193763087,
+        "healthSpendPctGdp": 10.24061108,
+        "arableLandPct": 9.32824303317701
       },
       "dominantSector": "services",
       "stabilityScore": 76,
@@ -5943,7 +6211,10 @@
         "rdExpenditurePctGdp": 0.17541,
         "internetUsersPct": 81.95705992,
         "renewableEnergyPct": 30.6,
-        "electricityAccessPct": 96.5
+        "electricityAccessPct": 96.5,
+        "pop65PlusPct": 9.46656075708863,
+        "healthSpendPctGdp": 5.63786411,
+        "arableLandPct": 3.0600390625
       },
       "dominantSector": "extractive",
       "stabilityScore": 77,
@@ -6016,7 +6287,10 @@
         "rdExpenditurePctGdp": 3.09128,
         "internetUsersPct": 94.12793151,
         "renewableEnergyPct": 50.2,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 24.2018896456272,
+        "healthSpendPctGdp": 10.47389507,
+        "arableLandPct": 7.36842105263158
       },
       "dominantSector": "services",
       "stabilityScore": 73,
@@ -6083,7 +6357,10 @@
         "rdExpenditurePctGdp": 0.1607,
         "internetUsersPct": 93.39167254,
         "renewableEnergyPct": 2,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 9.00270150466414,
+        "healthSpendPctGdp": 3.76701546,
+        "arableLandPct": 11.3136644812387
       },
       "dominantSector": "extractive",
       "stabilityScore": 70,
@@ -6156,7 +6433,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 41.21139908,
         "renewableEnergyPct": 80.3,
-        "electricityAccessPct": 62.5
+        "electricityAccessPct": 62.5,
+        "pop65PlusPct": 3.06953631021894,
+        "healthSpendPctGdp": 4.19086456,
+        "arableLandPct": 40.8270254839312
       },
       "dominantSector": "extractive",
       "stabilityScore": 55,
@@ -6223,7 +6503,10 @@
         "rdExpenditurePctGdp": 0.43455,
         "internetUsersPct": 77.4178009,
         "renewableEnergyPct": 0.1,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 6.80593085174533,
+        "healthSpendPctGdp": 4.35082531,
+        "arableLandPct": 3.16197401899452
       },
       "dominantSector": "extractive",
       "stabilityScore": 63,
@@ -6289,7 +6572,10 @@
         "rdExpenditurePctGdp": 1.4977,
         "internetUsersPct": 89.15316116,
         "renewableEnergyPct": 21.5,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 24.3998585549859,
+        "healthSpendPctGdp": 8.39367008,
+        "arableLandPct": 14.2321179208689
       },
       "dominantSector": "services",
       "stabilityScore": 67,
@@ -6357,7 +6643,10 @@
         "rdExpenditurePctGdp": 1.54137,
         "internetUsersPct": 93.51930237,
         "renewableEnergyPct": 28.9,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 17.6093066526984,
+        "healthSpendPctGdp": 10.06186676,
+        "arableLandPct": 1.98245414150621
       },
       "dominantSector": "services",
       "stabilityScore": 77,
@@ -6426,7 +6715,10 @@
         "rdExpenditurePctGdp": 1.3839,
         "internetUsersPct": 92.80462302,
         "renewableEnergyPct": 15.3,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 21.1574623970403,
+        "healthSpendPctGdp": 6.36868954,
+        "arableLandPct": 45.2376835415297
       },
       "dominantSector": "services",
       "stabilityScore": 75,
@@ -6494,7 +6786,10 @@
         "rdExpenditurePctGdp": 0.0407,
         "internetUsersPct": 81.47450256,
         "renewableEnergyPct": 1.1,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 3.44918716140232,
+        "healthSpendPctGdp": 5.53275251,
+        "arableLandPct": 11.2956948379518
       },
       "dominantSector": "extractive",
       "stabilityScore": 62,
@@ -6566,7 +6861,10 @@
         "rdExpenditurePctGdp": 0.68058,
         "internetUsersPct": 98.08540344,
         "renewableEnergyPct": 0,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 1.70081503237359,
+        "healthSpendPctGdp": 2.52358818,
+        "arableLandPct": 1.82158398607485
       },
       "dominantSector": "extractive",
       "stabilityScore": 75,
@@ -6639,7 +6937,10 @@
         "rdExpenditurePctGdp": 0.36971,
         "internetUsersPct": 82.47489929,
         "renewableEnergyPct": 8.9,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 18.9717382539904,
+        "healthSpendPctGdp": 8.2027483,
+        "arableLandPct": 56.8243010010356
       },
       "dominantSector": "services",
       "stabilityScore": 59,
@@ -6711,7 +7012,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 91.18130964,
         "renewableEnergyPct": 10.9,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 8.45030687649506,
+        "healthSpendPctGdp": 6.06396198,
+        "arableLandPct": 15.836029576518
       },
       "dominantSector": "services",
       "stabilityScore": 75,
@@ -6783,7 +7087,10 @@
         "rdExpenditurePctGdp": 0.09867,
         "internetUsersPct": 89.50550079,
         "renewableEnergyPct": 1,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 6.06931428854572,
+        "healthSpendPctGdp": 6.74312878,
+        "arableLandPct": 9.22829581993569
       },
       "dominantSector": "extractive",
       "stabilityScore": 70,
@@ -6851,7 +7158,10 @@
         "rdExpenditurePctGdp": 0.08916,
         "internetUsersPct": 100,
         "renewableEnergyPct": 0.1,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 3.17490130225807,
+        "healthSpendPctGdp": 4.96311998,
+        "arableLandPct": 0.448933782267116
       },
       "dominantSector": "extractive",
       "stabilityScore": 75,
@@ -6917,7 +7227,10 @@
         "rdExpenditurePctGdp": 1.03605,
         "internetUsersPct": 89.82507032,
         "renewableEnergyPct": 17.9,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 19.0363041680723,
+        "healthSpendPctGdp": 7.35262203,
+        "arableLandPct": 27.1214642262895
       },
       "dominantSector": "services",
       "stabilityScore": 72,
@@ -6984,7 +7297,10 @@
         "rdExpenditurePctGdp": 0.8383,
         "internetUsersPct": 34.97622513,
         "renewableEnergyPct": 67.7,
-        "electricityAccessPct": 77
+        "electricityAccessPct": 77,
+        "pop65PlusPct": 3.02095116077232,
+        "healthSpendPctGdp": 4.35172892,
+        "arableLandPct": 11.5132901804159
       },
       "dominantSector": "agriculture",
       "stabilityScore": 69,
@@ -7053,7 +7369,10 @@
         "rdExpenditurePctGdp": 1.55249,
         "internetUsersPct": 79.68352221,
         "renewableEnergyPct": 20.4,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 22.2355986271326,
+        "healthSpendPctGdp": 7.91853094,
+        "arableLandPct": 32.1665438467207
       },
       "dominantSector": "services",
       "stabilityScore": 78,
@@ -7121,7 +7440,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 80.07074816,
         "renewableEnergyPct": 18.9,
-        "electricityAccessPct": 98.5
+        "electricityAccessPct": 98.5,
+        "pop65PlusPct": 8.59643215029763,
+        "healthSpendPctGdp": 7.56167889,
+        "arableLandPct": 3.74216379449187
       },
       "dominantSector": "services",
       "stabilityScore": 72,
@@ -7188,7 +7510,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 87.29178106,
         "renewableEnergyPct": 2.5,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 25.2728697076413,
+        "healthSpendPctGdp": null,
+        "arableLandPct": 6.62457722660654
       },
       "dominantSector": "manufacturing",
       "stabilityScore": 80,
@@ -7254,7 +7579,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 91.0022446,
         "renewableEnergyPct": 14.8,
-        "electricityAccessPct": 99.5
+        "electricityAccessPct": 99.5,
+        "pop65PlusPct": 8.1878526489375,
+        "healthSpendPctGdp": 4.59880495,
+        "arableLandPct": 21.6558688510441
       },
       "dominantSector": "services",
       "stabilityScore": 72,
@@ -7321,7 +7649,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 21.94129944,
         "renewableEnergyPct": 90.6,
-        "electricityAccessPct": 56.6
+        "electricityAccessPct": 56.6,
+        "pop65PlusPct": 3.2957318380591,
+        "healthSpendPctGdp": 2.80310345,
+        "arableLandPct": 14.6149731743459
       },
       "dominantSector": "agriculture",
       "stabilityScore": 59,
@@ -7389,7 +7720,10 @@
         "rdExpenditurePctGdp": 0.0061,
         "internetUsersPct": 60.22140121,
         "renewableEnergyPct": 62.1,
-        "electricityAccessPct": 90.9
+        "electricityAccessPct": 90.9,
+        "pop65PlusPct": 4.9632752647752,
+        "healthSpendPctGdp": 6.80241346,
+        "arableLandPct": 17.5058790593505
       },
       "dominantSector": "services",
       "stabilityScore": 80,
@@ -7457,7 +7791,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 40.70479965,
         "renewableEnergyPct": 52.9,
-        "electricityAccessPct": 55.5
+        "electricityAccessPct": 55.5,
+        "pop65PlusPct": 2.89492414306917,
+        "healthSpendPctGdp": 2.54692864,
+        "arableLandPct": 3.66351167081094
       },
       "dominantSector": "extractive",
       "stabilityScore": 53,
@@ -7526,7 +7863,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 72.17569733,
         "renewableEnergyPct": 39,
-        "electricityAccessPct": 91.9
+        "electricityAccessPct": 91.9,
+        "pop65PlusPct": 3.78769586621254,
+        "healthSpendPctGdp": 2.94686937,
+        "arableLandPct": 20.6998545265961
       },
       "dominantSector": "extractive",
       "stabilityScore": 64,
@@ -7595,7 +7935,10 @@
         "rdExpenditurePctGdp": 0.38908,
         "internetUsersPct": 95.25174678,
         "renewableEnergyPct": 0.1,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 2.6870391801832,
+        "healthSpendPctGdp": 3.49047446,
+        "arableLandPct": 0.301518578352181
       },
       "dominantSector": "extractive",
       "stabilityScore": 65,
@@ -7662,7 +8005,10 @@
         "rdExpenditurePctGdp": 0.10189,
         "internetUsersPct": 49.9,
         "renewableEnergyPct": 48.8,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 12.4747139630238,
+        "healthSpendPctGdp": 3.68313766,
+        "arableLandPct": 22.1791141286777
       },
       "dominantSector": "services",
       "stabilityScore": 62,
@@ -7731,7 +8077,10 @@
         "rdExpenditurePctGdp": 0.43839,
         "internetUsersPct": 70.47699738,
         "renewableEnergyPct": 20.9,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 17.0350080804476,
+        "healthSpendPctGdp": 9.38383102,
+        "arableLandPct": 28.0211946050096
       },
       "dominantSector": "extractive",
       "stabilityScore": 65,
@@ -7799,7 +8148,10 @@
         "rdExpenditurePctGdp": 1.3663,
         "internetUsersPct": 85.90072913,
         "renewableEnergyPct": 34.1,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 23.6095692486799,
+        "healthSpendPctGdp": 7.14699411,
+        "arableLandPct": 15.2251608291637
       },
       "dominantSector": "services",
       "stabilityScore": 73,
@@ -7867,7 +8219,10 @@
         "rdExpenditurePctGdp": 0.33347,
         "internetUsersPct": 89.95280918,
         "renewableEnergyPct": 34.2,
-        "electricityAccessPct": 99.8
+        "electricityAccessPct": 99.8,
+        "pop65PlusPct": 12.7519673196907,
+        "healthSpendPctGdp": 6.8663702,
+        "arableLandPct": 3.30564477848101
       },
       "dominantSector": "services",
       "stabilityScore": 79,
@@ -7934,7 +8289,10 @@
         "rdExpenditurePctGdp": 0.90861,
         "internetUsersPct": 90.04391844,
         "renewableEnergyPct": 27.2,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 23.050411277315,
+        "healthSpendPctGdp": 8.03133774,
+        "arableLandPct": 29.0078868621181
       },
       "dominantSector": "services",
       "stabilityScore": 77,
@@ -8000,7 +8358,10 @@
         "rdExpenditurePctGdp": 1.05581,
         "internetUsersPct": 99.12902211,
         "renewableEnergyPct": 20.5,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 15.8123957037476,
+        "healthSpendPctGdp": 5.89136267,
+        "arableLandPct": 23.8046036838793
       },
       "dominantSector": "services",
       "stabilityScore": 71,
@@ -8067,7 +8428,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 41.43219902,
         "renewableEnergyPct": 58.2,
-        "electricityAccessPct": 72.9
+        "electricityAccessPct": 72.9,
+        "pop65PlusPct": 2.65345754900338,
+        "healthSpendPctGdp": 3.43218303,
+        "arableLandPct": 15.6606289308176
       },
       "dominantSector": "services",
       "stabilityScore": 68,
@@ -8136,7 +8500,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 76.67890167,
         "renewableEnergyPct": 33.7,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 10.0182554931645,
+        "healthSpendPctGdp": 3.77611423,
+        "arableLandPct": 2.94767870302137
       },
       "dominantSector": "services",
       "stabilityScore": 56,
@@ -8201,7 +8568,10 @@
         "rdExpenditurePctGdp": 1.04237,
         "internetUsersPct": 89.16116293,
         "renewableEnergyPct": 33.2,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 20.7219454695688,
+        "healthSpendPctGdp": 7.59519005,
+        "arableLandPct": 36.6831762262342
       },
       "dominantSector": "services",
       "stabilityScore": 74,
@@ -8269,7 +8639,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 31.16209984,
         "renewableEnergyPct": 78.3,
-        "electricityAccessPct": 52.4
+        "electricityAccessPct": 52.4,
+        "pop65PlusPct": 3.04176368097549,
+        "healthSpendPctGdp": 3.05201221,
+        "arableLandPct": 15.4997737556561
       },
       "dominantSector": "agriculture",
       "stabilityScore": 70,
@@ -8337,7 +8710,10 @@
         "rdExpenditurePctGdp": 0.56755,
         "internetUsersPct": 95.5295344,
         "renewableEnergyPct": 8.2,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 18.2845697904208,
+        "healthSpendPctGdp": 7.08167362,
+        "arableLandPct": 27.1968114456882
       },
       "dominantSector": "manufacturing",
       "stabilityScore": 71,
@@ -8410,7 +8786,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 19.67350006,
         "renewableEnergyPct": 96.3,
-        "electricityAccessPct": 22.5
+        "electricityAccessPct": 22.5,
+        "pop65PlusPct": 3.08388348450007,
+        "healthSpendPctGdp": 3.68495083,
+        "arableLandPct": 7.2850885512009
       },
       "dominantSector": "extractive",
       "stabilityScore": 56,
@@ -8489,7 +8868,10 @@
         "rdExpenditurePctGdp": 0.19648,
         "internetUsersPct": 72.77149963,
         "renewableEnergyPct": 28,
-        "electricityAccessPct": 96
+        "electricityAccessPct": 96,
+        "pop65PlusPct": 9.65704983976816,
+        "healthSpendPctGdp": 8.33022976,
+        "arableLandPct": 6.71406578592613
       },
       "dominantSector": "services",
       "stabilityScore": 69,
@@ -8557,7 +8939,10 @@
         "rdExpenditurePctGdp": 0.69118,
         "internetUsersPct": 91.99109007,
         "renewableEnergyPct": 57.8,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 16.2818995428825,
+        "healthSpendPctGdp": 9.01887608,
+        "arableLandPct": 12.3936782922704
       },
       "dominantSector": "services",
       "stabilityScore": 76,
@@ -8624,7 +9009,10 @@
         "rdExpenditurePctGdp": 0.02307,
         "internetUsersPct": 45.4477005,
         "renewableEnergyPct": 62.9,
-        "electricityAccessPct": 80.4
+        "electricityAccessPct": 80.4,
+        "pop65PlusPct": 7.52222015681565,
+        "healthSpendPctGdp": 4.45748425,
+        "arableLandPct": 16.8939108584737
       },
       "dominantSector": "agriculture",
       "stabilityScore": 55,
@@ -8699,7 +9087,10 @@
         "rdExpenditurePctGdp": 2.13056,
         "internetUsersPct": 91.56706052,
         "renewableEnergyPct": 23.4,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 22.2111482273631,
+        "healthSpendPctGdp": 9.87630939,
+        "arableLandPct": 8.80925774168715
       },
       "dominantSector": "services",
       "stabilityScore": 77,
@@ -8766,7 +9157,10 @@
         "rdExpenditurePctGdp": 0.23223,
         "internetUsersPct": 90.80000181,
         "renewableEnergyPct": 1.3,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 9.16837192948103,
+        "healthSpendPctGdp": 4.27113533,
+        "arableLandPct": 25.3260738052027
       },
       "dominantSector": "extractive",
       "stabilityScore": 65,
@@ -8833,7 +9227,10 @@
         "rdExpenditurePctGdp": 0.05324,
         "internetUsersPct": 79.70469666,
         "renewableEnergyPct": 12.8,
-        "electricityAccessPct": 96.6
+        "electricityAccessPct": 96.6,
+        "pop65PlusPct": 5.74004562527309,
+        "healthSpendPctGdp": 6.91864729,
+        "arableLandPct": 5.56422612314938
       },
       "dominantSector": "extractive",
       "stabilityScore": 51,
@@ -8900,7 +9297,10 @@
         "rdExpenditurePctGdp": 0.4383,
         "internetUsersPct": 8.949831061,
         "renewableEnergyPct": 90.9,
-        "electricityAccessPct": 55.3
+        "electricityAccessPct": 55.3,
+        "pop65PlusPct": 2.22850221312123,
+        "healthSpendPctGdp": 4.23600149,
+        "arableLandPct": 43.6431278675444
       },
       "dominantSector": "agriculture",
       "stabilityScore": 67,
@@ -8969,7 +9369,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 95.62244985,
         "renewableEnergyPct": 11.5,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 4.75359341712725,
+        "healthSpendPctGdp": 7.66000605,
+        "arableLandPct": 2.26366646395027
       },
       "dominantSector": "services",
       "stabilityScore": 72,
@@ -9036,7 +9439,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": null,
         "renewableEnergyPct": 61,
-        "electricityAccessPct": 66
+        "electricityAccessPct": 66,
+        "pop65PlusPct": 3.38701560944597,
+        "healthSpendPctGdp": 2.85165739,
+        "arableLandPct": 11.2392933618844
       },
       "dominantSector": "extractive",
       "stabilityScore": 42,
@@ -9102,7 +9508,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 46.25880051,
         "renewableEnergyPct": 79.2,
-        "electricityAccessPct": 72
+        "electricityAccessPct": 72,
+        "pop65PlusPct": 2.81759096595751,
+        "healthSpendPctGdp": 4.5545516,
+        "arableLandPct": 13.1158638488714
       },
       "dominantSector": "extractive",
       "stabilityScore": 68,
@@ -9172,7 +9581,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 77.7,
         "renewableEnergyPct": 11.6,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 9.9376502855836,
+        "healthSpendPctGdp": 7.98537874,
+        "arableLandPct": 17.8437178166838
       },
       "dominantSector": "services",
       "stabilityScore": 66,
@@ -9239,7 +9651,10 @@
         "rdExpenditurePctGdp": 0.31547,
         "internetUsersPct": 89.82640076,
         "renewableEnergyPct": 11,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 15.0947982498785,
+        "healthSpendPctGdp": null,
+        "arableLandPct": null
       },
       "dominantSector": "extractive",
       "stabilityScore": 81,
@@ -9307,7 +9722,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 68.47530365,
         "renewableEnergyPct": 52.4,
-        "electricityAccessPct": 99.2
+        "electricityAccessPct": 99.2,
+        "pop65PlusPct": 6.37709648006975,
+        "healthSpendPctGdp": 4.61706829,
+        "arableLandPct": 23.3409245411285
       },
       "dominantSector": "manufacturing",
       "stabilityScore": 80,
@@ -9373,7 +9791,10 @@
         "rdExpenditurePctGdp": 0.09021,
         "internetUsersPct": null,
         "renewableEnergyPct": 0.1,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 4.80778752954433,
+        "healthSpendPctGdp": 5.49789095,
+        "arableLandPct": 3.48990275147362
       },
       "dominantSector": "extractive",
       "stabilityScore": 76,
@@ -9439,7 +9860,10 @@
         "rdExpenditurePctGdp": 0.81961,
         "internetUsersPct": 94.42774547,
         "renewableEnergyPct": 44,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 22.1950582635891,
+        "healthSpendPctGdp": 7.27783823,
+        "arableLandPct": 21.7901333761851
       },
       "dominantSector": "services",
       "stabilityScore": 72,
@@ -9506,7 +9930,10 @@
         "rdExpenditurePctGdp": 0.14109,
         "internetUsersPct": 85.35536962,
         "renewableEnergyPct": 58.8,
-        "electricityAccessPct": 99.8
+        "electricityAccessPct": 99.8,
+        "pop65PlusPct": 6.71858395975233,
+        "healthSpendPctGdp": 8.35731316,
+        "arableLandPct": 11.5173268852464
       },
       "dominantSector": "services",
       "stabilityScore": 79,
@@ -9573,7 +10000,10 @@
         "rdExpenditurePctGdp": 0.21955,
         "internetUsersPct": 100,
         "renewableEnergyPct": 0,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 4.01595782713348,
+        "healthSpendPctGdp": 3.99562383,
+        "arableLandPct": 2.625
       },
       "dominantSector": "extractive",
       "stabilityScore": 68,
@@ -9641,7 +10071,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 41.64279938,
         "renewableEnergyPct": 82.4,
-        "electricityAccessPct": 62
+        "electricityAccessPct": 62,
+        "pop65PlusPct": 3.56147602516578,
+        "healthSpendPctGdp": 2.92601609,
+        "arableLandPct": 10.3926845030374
       },
       "dominantSector": "industrial",
       "stabilityScore": 52,
@@ -9711,7 +10144,10 @@
         "rdExpenditurePctGdp": 1.83084,
         "internetUsersPct": 92.23796204,
         "renewableEnergyPct": 38,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 21.8016309684638,
+        "healthSpendPctGdp": 7.83648062,
+        "arableLandPct": 16.4989468757313
       },
       "dominantSector": "services",
       "stabilityScore": 72,
@@ -9778,7 +10214,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 46.32189941,
         "renewableEnergyPct": 73.7,
-        "electricityAccessPct": 97.9
+        "electricityAccessPct": 97.9,
+        "pop65PlusPct": 6.62418872502616,
+        "healthSpendPctGdp": 6.15843678,
+        "arableLandPct": 12.5831880013952
       },
       "dominantSector": "services",
       "stabilityScore": 72,
@@ -9846,7 +10285,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 81.95449829,
         "renewableEnergyPct": 3.1,
-        "electricityAccessPct": 77.4
+        "electricityAccessPct": 77.4,
+        "pop65PlusPct": 5.19156895615632,
+        "healthSpendPctGdp": 7.80515862,
+        "arableLandPct": 0.977528217602328
       },
       "dominantSector": "extractive",
       "stabilityScore": 63,
@@ -9911,7 +10353,10 @@
         "rdExpenditurePctGdp": 0.65836,
         "internetUsersPct": 89.60099246,
         "renewableEnergyPct": 15.6,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 14.9323292144324,
+        "healthSpendPctGdp": 8.11912918,
+        "arableLandPct": 10.4225757575758
       },
       "dominantSector": "extractive",
       "stabilityScore": 68,
@@ -9980,7 +10425,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 62.25700961,
         "renewableEnergyPct": 35.4,
-        "electricityAccessPct": 82.9
+        "electricityAccessPct": 82.9,
+        "pop65PlusPct": 3.64616639269883,
+        "healthSpendPctGdp": 4.32314825,
+        "arableLandPct": 19.893003687737
       },
       "dominantSector": "services",
       "stabilityScore": 61,
@@ -10049,7 +10497,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 33.30469894,
         "renewableEnergyPct": 66.6,
-        "electricityAccessPct": 53.8
+        "electricityAccessPct": 53.8,
+        "pop65PlusPct": 3.47302636663564,
+        "healthSpendPctGdp": 3.69442987,
+        "arableLandPct": 24.7049487221227
       },
       "dominantSector": "agriculture",
       "stabilityScore": 71,
@@ -10116,7 +10567,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 58.62269974,
         "renewableEnergyPct": 45.9,
-        "electricityAccessPct": 95.5
+        "electricityAccessPct": 95.5,
+        "pop65PlusPct": 4.54210281541647,
+        "healthSpendPctGdp": 7.70976162,
+        "arableLandPct": 9.09822146751274
       },
       "dominantSector": "services",
       "stabilityScore": 73,
@@ -10183,7 +10637,10 @@
         "rdExpenditurePctGdp": 0.26113,
         "internetUsersPct": 83.79855689,
         "renewableEnergyPct": 25.2,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 15.9913346858712,
+        "healthSpendPctGdp": 6.85758877,
+        "arableLandPct": 3.94992085192114
       },
       "dominantSector": "services",
       "stabilityScore": 74,
@@ -10250,7 +10707,10 @@
         "rdExpenditurePctGdp": 2.61925,
         "internetUsersPct": 98.209198,
         "renewableEnergyPct": 82.4,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 15.9770103398231,
+        "healthSpendPctGdp": 8.98358727,
+        "arableLandPct": 1.20003967073292
       },
       "dominantSector": "services",
       "stabilityScore": 81,
@@ -10318,7 +10778,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 80.63400269,
         "renewableEnergyPct": 6.8,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 10.4430002937898,
+        "healthSpendPctGdp": 5.57497263,
+        "arableLandPct": 10.7859237536657
       },
       "dominantSector": "services",
       "stabilityScore": 54,
@@ -10386,7 +10849,10 @@
         "rdExpenditurePctGdp": 0.1024,
         "internetUsersPct": 82.24387,
         "renewableEnergyPct": 21.9,
-        "electricityAccessPct": 98.7
+        "electricityAccessPct": 98.7,
+        "pop65PlusPct": 8.30913126582456,
+        "healthSpendPctGdp": 9.28738594,
+        "arableLandPct": 34.7972972972973
       },
       "dominantSector": "services",
       "stabilityScore": 68,
@@ -10453,7 +10919,10 @@
         "rdExpenditurePctGdp": 0.20432,
         "internetUsersPct": 90.10842515,
         "renewableEnergyPct": 36.6,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 22.8598779877873,
+        "healthSpendPctGdp": 8.9216938,
+        "arableLandPct": 8.0294921875
       },
       "dominantSector": "services",
       "stabilityScore": 74,
@@ -10520,7 +10989,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 18.81159973,
         "renewableEnergyPct": 54.6,
-        "electricityAccessPct": 43.3
+        "electricityAccessPct": 43.3,
+        "pop65PlusPct": 3.58807085542753,
+        "healthSpendPctGdp": 2.87081432,
+        "arableLandPct": 0.728702027116548
       },
       "dominantSector": "extractive",
       "stabilityScore": 67,
@@ -10589,7 +11061,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 47.8614006,
         "renewableEnergyPct": 76.7,
-        "electricityAccessPct": 53.9
+        "electricityAccessPct": 53.9,
+        "pop65PlusPct": 4.79172202171568,
+        "healthSpendPctGdp": 3.19156528,
+        "arableLandPct": 36.4658925979681
       },
       "dominantSector": "manufacturing",
       "stabilityScore": 56,
@@ -10655,7 +11130,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 29.7,
         "renewableEnergyPct": 83,
-        "electricityAccessPct": 53.6
+        "electricityAccessPct": 53.6,
+        "pop65PlusPct": 2.00005028777659,
+        "healthSpendPctGdp": 5.97841072,
+        "arableLandPct": 5.11171794078478
       },
       "dominantSector": "extractive",
       "stabilityScore": 50,
@@ -10723,7 +11201,10 @@
         "rdExpenditurePctGdp": 0.19997,
         "internetUsersPct": 85.86389923,
         "renewableEnergyPct": 41.9,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 17.6221063807332,
+        "healthSpendPctGdp": 7.05240345,
+        "arableLandPct": 21.5204379562044
       },
       "dominantSector": "services",
       "stabilityScore": 77,
@@ -10790,7 +11271,10 @@
         "rdExpenditurePctGdp": 0.1465,
         "internetUsersPct": 36.80149841,
         "renewableEnergyPct": 71.1,
-        "electricityAccessPct": 49.5
+        "electricityAccessPct": 49.5,
+        "pop65PlusPct": 2.36307876540972,
+        "healthSpendPctGdp": 3.81316996,
+        "arableLandPct": 5.49713921602373
       },
       "dominantSector": "extractive",
       "stabilityScore": 62,
@@ -10859,7 +11343,10 @@
         "rdExpenditurePctGdp": 0.28424,
         "internetUsersPct": 83.42620684,
         "renewableEnergyPct": 9.1,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 14.4428643549941,
+        "healthSpendPctGdp": 9.32119179,
+        "arableLandPct": 15.6599076576097
       },
       "dominantSector": "services",
       "stabilityScore": 73,
@@ -10928,7 +11415,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 33.98379898,
         "renewableEnergyPct": 54.5,
-        "electricityAccessPct": 59
+        "electricityAccessPct": 59,
+        "pop65PlusPct": 3.15305462207379,
+        "healthSpendPctGdp": 3.33732462,
+        "arableLandPct": 32.3363781482795
       },
       "dominantSector": "agriculture",
       "stabilityScore": 66,
@@ -10998,7 +11488,10 @@
         "rdExpenditurePctGdp": 0.63604,
         "internetUsersPct": 93.86029816,
         "renewableEnergyPct": 8.6,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 20.5407907884966,
+        "healthSpendPctGdp": 8.84301376,
+        "arableLandPct": 22.1513564969062
       },
       "dominantSector": "services",
       "stabilityScore": 77,
@@ -11067,7 +11560,10 @@
         "rdExpenditurePctGdp": 0.10528,
         "internetUsersPct": 28.25270081,
         "renewableEnergyPct": 71.4,
-        "electricityAccessPct": 34
+        "electricityAccessPct": 34,
+        "pop65PlusPct": 2.68420882108847,
+        "healthSpendPctGdp": 7.79943228,
+        "arableLandPct": 28.9012792397661
       },
       "dominantSector": "extractive",
       "stabilityScore": 60,
@@ -11135,7 +11631,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 83.00080109,
         "renewableEnergyPct": 12.1,
-        "electricityAccessPct": 93
+        "electricityAccessPct": 93,
+        "pop65PlusPct": 6.98073891189565,
+        "healthSpendPctGdp": 2.46673751,
+        "arableLandPct": 0.449133276499005
       },
       "dominantSector": "extractive",
       "stabilityScore": 69,
@@ -11201,7 +11700,10 @@
         "rdExpenditurePctGdp": 0.0857,
         "internetUsersPct": 82.15989685,
         "renewableEnergyPct": 0.5,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 12.9254775320864,
+        "healthSpendPctGdp": 7.52568626,
+        "arableLandPct": 5.84828393135725
       },
       "dominantSector": "services",
       "stabilityScore": 74,
@@ -11268,7 +11770,10 @@
         "rdExpenditurePctGdp": 0.08365,
         "internetUsersPct": 85.12349701,
         "renewableEnergyPct": 3,
-        "electricityAccessPct": 99.1
+        "electricityAccessPct": 99.1,
+        "pop65PlusPct": 5.43106536635296,
+        "healthSpendPctGdp": 6.07207489,
+        "arableLandPct": 0.720670766963446
       },
       "dominantSector": "extractive",
       "stabilityScore": 59,
@@ -11337,7 +11842,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 68.72090149,
         "renewableEnergyPct": 91.3,
-        "electricityAccessPct": 95.1
+        "electricityAccessPct": 95.1,
+        "pop65PlusPct": 4.13008683137499,
+        "healthSpendPctGdp": 3.13430715,
+        "arableLandPct": 1.26130321729344
       },
       "dominantSector": "extractive",
       "stabilityScore": 62,
@@ -11408,7 +11916,10 @@
         "rdExpenditurePctGdp": 0.04197,
         "internetUsersPct": null,
         "renewableEnergyPct": 1.1,
-        "electricityAccessPct": 89.3
+        "electricityAccessPct": 89.3,
+        "pop65PlusPct": 4.83918173649451,
+        "healthSpendPctGdp": 2.70998812,
+        "arableLandPct": 23.961226379132
       },
       "dominantSector": "agriculture",
       "stabilityScore": 66,
@@ -11474,7 +11985,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 20.52729988,
         "renewableEnergyPct": 76.9,
-        "electricityAccessPct": 36.9
+        "electricityAccessPct": 36.9,
+        "pop65PlusPct": 2.73388102426795,
+        "healthSpendPctGdp": 8.50126553,
+        "arableLandPct": 10.5286248378646
       },
       "dominantSector": "extractive",
       "stabilityScore": 51,
@@ -11544,7 +12058,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 90.10870361,
         "renewableEnergyPct": 10.5,
-        "electricityAccessPct": 97.7
+        "electricityAccessPct": 97.7,
+        "pop65PlusPct": 8.57907476972342,
+        "healthSpendPctGdp": 7.60493946,
+        "arableLandPct": 11.5420129270545
       },
       "dominantSector": "extractive",
       "stabilityScore": 70,
@@ -11612,7 +12129,10 @@
         "rdExpenditurePctGdp": 0.05071,
         "internetUsersPct": 92.0286026,
         "renewableEnergyPct": 27.6,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 5.96557151306138,
+        "healthSpendPctGdp": 4.50344467,
+        "arableLandPct": 6.71272158498436
       },
       "dominantSector": "services",
       "stabilityScore": 69,
@@ -11680,7 +12200,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 61.39550018,
         "renewableEnergyPct": 50.4,
-        "electricityAccessPct": 88.7
+        "electricityAccessPct": 88.7,
+        "pop65PlusPct": 5.69755099606108,
+        "healthSpendPctGdp": 8.29879284,
+        "arableLandPct": 12.4896127638358
       },
       "dominantSector": "services",
       "stabilityScore": 78,
@@ -11746,7 +12269,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 12.62689972,
         "renewableEnergyPct": 70,
-        "electricityAccessPct": 13.4
+        "electricityAccessPct": 13.4,
+        "pop65PlusPct": 2.11894758567596,
+        "healthSpendPctGdp": 4.99707747,
+        "arableLandPct": 4.20902160101652
       },
       "dominantSector": "extractive",
       "stabilityScore": 62,
@@ -11813,7 +12339,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 39.46909388,
         "renewableEnergyPct": 79.6,
-        "electricityAccessPct": 21.3
+        "electricityAccessPct": 21.3,
+        "pop65PlusPct": 2.61799886961133,
+        "healthSpendPctGdp": 4.04895782,
+        "arableLandPct": 13.9916396936923
       },
       "dominantSector": "extractive",
       "stabilityScore": 51,
@@ -11882,7 +12411,10 @@
         "rdExpenditurePctGdp": 0.23354,
         "internetUsersPct": 77.3687973,
         "renewableEnergyPct": 21.4,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 16.8576673952236,
+        "healthSpendPctGdp": 6.7359705,
+        "arableLandPct": 56.3923474035834
       },
       "dominantSector": "services",
       "stabilityScore": 67,
@@ -11950,7 +12482,10 @@
         "rdExpenditurePctGdp": 0.36775,
         "internetUsersPct": 93.1,
         "renewableEnergyPct": 19.5,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 18.5237163487965,
+        "healthSpendPctGdp": 7.42730284,
+        "arableLandPct": 16.1776367961935
       },
       "dominantSector": "services",
       "stabilityScore": 73,
@@ -12017,7 +12552,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 57.45950036,
         "renewableEnergyPct": 27.4,
-        "electricityAccessPct": 80.2
+        "electricityAccessPct": 80.2,
+        "pop65PlusPct": 4.08292423233554,
+        "healthSpendPctGdp": 6.25574684,
+        "arableLandPct": 0.458772254865633
       },
       "dominantSector": "services",
       "stabilityScore": 70,
@@ -12087,7 +12625,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 18.67790031,
         "renewableEnergyPct": 83.1,
-        "electricityAccessPct": 42.5
+        "electricityAccessPct": 42.5,
+        "pop65PlusPct": 3.47289998087395,
+        "healthSpendPctGdp": 3.42822957,
+        "arableLandPct": 5.15641113784806
       },
       "dominantSector": "services",
       "stabilityScore": 63,
@@ -12157,7 +12698,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 65.59269714,
         "renewableEnergyPct": 49.2,
-        "electricityAccessPct": 96.5
+        "electricityAccessPct": 96.5,
+        "pop65PlusPct": 4.80805045518916,
+        "healthSpendPctGdp": 1.32651615,
+        "arableLandPct": 5.30329289428076
       },
       "dominantSector": "services",
       "stabilityScore": 66,
@@ -12226,7 +12770,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 16.09499931,
         "renewableEnergyPct": 20,
-        "electricityAccessPct": 87.8
+        "electricityAccessPct": 87.8,
+        "pop65PlusPct": 2.42557886023075,
+        "healthSpendPctGdp": 14.9857626,
+        "arableLandPct": 11.9758367447066
       },
       "dominantSector": "agriculture",
       "stabilityScore": 57,
@@ -12292,7 +12839,10 @@
         "rdExpenditurePctGdp": 0.08969,
         "internetUsersPct": 55.79339981,
         "renewableEnergyPct": 34.9,
-        "electricityAccessPct": 99.9
+        "electricityAccessPct": 99.9,
+        "pop65PlusPct": 4.06783017305471,
+        "healthSpendPctGdp": 7.43789911,
+        "arableLandPct": 6.09049643346062
       },
       "dominantSector": "extractive",
       "stabilityScore": 73,
@@ -12359,7 +12909,10 @@
         "rdExpenditurePctGdp": 0.24297,
         "internetUsersPct": 73.30793533,
         "renewableEnergyPct": 8.6,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 14.1145544022434,
+        "healthSpendPctGdp": 5.56544495,
+        "arableLandPct": 35.31
       },
       "dominantSector": "services",
       "stabilityScore": 70,
@@ -12429,7 +12982,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 92.47270203,
         "renewableEnergyPct": 1.1,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 12.094434071694,
+        "healthSpendPctGdp": 6.30260801,
+        "arableLandPct": 0.799200799200799
       },
       "dominantSector": "services",
       "stabilityScore": 73,
@@ -12496,7 +13052,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 86.63765334,
         "renewableEnergyPct": 15.4,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 3.85167300191802,
+        "healthSpendPctGdp": 10.73343945,
+        "arableLandPct": 6.95435684647303
       },
       "dominantSector": "services",
       "stabilityScore": 56,
@@ -12564,7 +13123,10 @@
         "rdExpenditurePctGdp": 0.75643,
         "internetUsersPct": 31.70330048,
         "renewableEnergyPct": 79.9,
-        "electricityAccessPct": 72
+        "electricityAccessPct": 72,
+        "pop65PlusPct": 4.02416636497719,
+        "healthSpendPctGdp": 5.12708998,
+        "arableLandPct": 48.917164794259
       },
       "dominantSector": "services",
       "stabilityScore": 61,
@@ -12634,7 +13196,10 @@
         "rdExpenditurePctGdp": 0.38339,
         "internetUsersPct": 47.25159836,
         "renewableEnergyPct": 71.4,
-        "electricityAccessPct": 53
+        "electricityAccessPct": 53,
+        "pop65PlusPct": 3.06138374079353,
+        "healthSpendPctGdp": 3.29744148,
+        "arableLandPct": 1.61054172767204
       },
       "dominantSector": "extractive",
       "stabilityScore": 60,
@@ -12702,7 +13267,10 @@
         "rdExpenditurePctGdp": 0.64636,
         "internetUsersPct": 64.87460327,
         "renewableEnergyPct": 30,
-        "electricityAccessPct": 59.3
+        "electricityAccessPct": 59.3,
+        "pop65PlusPct": 3.79304753450455,
+        "healthSpendPctGdp": 9.48251629,
+        "arableLandPct": 0.96987695708681
       },
       "dominantSector": "services",
       "stabilityScore": 63,
@@ -12778,7 +13346,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 96.29828801,
         "renewableEnergyPct": 0,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 7.23853575950962,
+        "healthSpendPctGdp": 2.2286067,
+        "arableLandPct": 0.759013282732448
       },
       "dominantSector": "extractive",
       "stabilityScore": 62,
@@ -12845,7 +13416,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 18.96159935,
         "renewableEnergyPct": 62.9,
-        "electricityAccessPct": 15.6
+        "electricityAccessPct": 15.6,
+        "pop65PlusPct": 2.58857988227872,
+        "healthSpendPctGdp": 6.53459597,
+        "arableLandPct": 42.4268137462877
       },
       "dominantSector": "agriculture",
       "stabilityScore": 42,
@@ -12913,7 +13487,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 27.94020081,
         "renewableEnergyPct": 95.4,
-        "electricityAccessPct": 54.4
+        "electricityAccessPct": 54.4,
+        "pop65PlusPct": 2.61747052453864,
+        "healthSpendPctGdp": 3.74413586,
+        "arableLandPct": 1.75343513884018
       },
       "dominantSector": "services",
       "stabilityScore": 62,
@@ -12980,7 +13557,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 63.29930115,
         "renewableEnergyPct": 4.2,
-        "electricityAccessPct": 65.1
+        "electricityAccessPct": 65.1,
+        "pop65PlusPct": 3.76410096619379,
+        "healthSpendPctGdp": 3.49941635,
+        "arableLandPct": 1.88938202948149
       },
       "dominantSector": "extractive",
       "stabilityScore": 68,
@@ -13048,7 +13628,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 45.77939987,
         "renewableEnergyPct": 19.6,
-        "electricityAccessPct": 52.2
+        "electricityAccessPct": 52.2,
+        "pop65PlusPct": 3.24673388253332,
+        "healthSpendPctGdp": 4.34333467,
+        "arableLandPct": 0.436596487823809
       },
       "dominantSector": "services",
       "stabilityScore": 61,
@@ -13118,7 +13701,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 99.04489899,
         "renewableEnergyPct": null,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 36.0110586578337,
+        "healthSpendPctGdp": 3.11959291,
+        "arableLandPct": null
       },
       "dominantSector": "services",
       "stabilityScore": 76,
@@ -13184,7 +13770,10 @@
         "rdExpenditurePctGdp": 0.19511,
         "internetUsersPct": 39.48320007,
         "renewableEnergyPct": 75.1,
-        "electricityAccessPct": 61.1
+        "electricityAccessPct": 61.1,
+        "pop65PlusPct": 3.4768505984781,
+        "healthSpendPctGdp": 6.10829544,
+        "arableLandPct": 48.7221915793344
       },
       "dominantSector": "services",
       "stabilityScore": 69,
@@ -13253,7 +13842,10 @@
         "rdExpenditurePctGdp": 0.22546,
         "internetUsersPct": null,
         "renewableEnergyPct": 0.9,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 22.6095779535121,
+        "healthSpendPctGdp": null,
+        "arableLandPct": 5.55555555555556
       },
       "dominantSector": "services",
       "stabilityScore": 73,
@@ -13317,7 +13909,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 94.10788648,
         "renewableEnergyPct": 39.6,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 18.2940089675043,
+        "healthSpendPctGdp": 9.6549921,
+        "arableLandPct": 0.720565055762082
       },
       "dominantSector": "services",
       "stabilityScore": 67,
@@ -13385,7 +13980,10 @@
         "rdExpenditurePctGdp": 6.04512,
         "internetUsersPct": 98.2641983,
         "renewableEnergyPct": 56.9,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 21.3753488835726,
+        "healthSpendPctGdp": 5.71460724,
+        "arableLandPct": 10.8125
       },
       "dominantSector": "manufacturing",
       "stabilityScore": 82,
@@ -13452,7 +14050,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": null,
         "renewableEnergyPct": 9.6,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 11.7777220967518,
+        "healthSpendPctGdp": null,
+        "arableLandPct": 0.321382428940569
       },
       "dominantSector": "extractive",
       "stabilityScore": 70,
@@ -13518,7 +14119,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": null,
         "renewableEnergyPct": 0,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 9.51366959594428,
+        "healthSpendPctGdp": null,
+        "arableLandPct": 0.833333333333333
       },
       "dominantSector": "extractive",
       "stabilityScore": 70,
@@ -13586,7 +14190,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 70.36470032,
         "renewableEnergyPct": 5.5,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 17.0865126219157,
+        "healthSpendPctGdp": 5.40463829,
+        "arableLandPct": 16.2412993039443
       },
       "dominantSector": "services",
       "stabilityScore": 72,
@@ -13654,7 +14261,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": null,
         "renewableEnergyPct": 3.7,
-        "electricityAccessPct": 86.3
+        "electricityAccessPct": 86.3,
+        "pop65PlusPct": 2.54534547337627,
+        "healthSpendPctGdp": 9.69559193,
+        "arableLandPct": 2.16071807382266
       },
       "dominantSector": "services",
       "stabilityScore": 45,
@@ -13721,7 +14331,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 85.23999786,
         "renewableEnergyPct": 1.2,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 4.95821974187994,
+        "healthSpendPctGdp": 9.24973583,
+        "arableLandPct": 13.0872483221477
       },
       "dominantSector": "services",
       "stabilityScore": 63,
@@ -13790,7 +14403,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": null,
         "renewableEnergyPct": 2.7,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 23.609550812247,
+        "healthSpendPctGdp": null,
+        "arableLandPct": 40.4846720837475
       },
       "dominantSector": "services",
       "stabilityScore": 72,
@@ -13856,7 +14472,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 25.10499954,
         "renewableEnergyPct": 71.6,
-        "electricityAccessPct": 39.2
+        "electricityAccessPct": 39.2,
+        "pop65PlusPct": 3.28364812148674,
+        "healthSpendPctGdp": 4.71883011,
+        "arableLandPct": 21.9451371571072
       },
       "dominantSector": "agriculture",
       "stabilityScore": 60,
@@ -13923,7 +14542,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": null,
         "renewableEnergyPct": 6.7,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 13.0950866427809,
+        "healthSpendPctGdp": null,
+        "arableLandPct": 1.84842883548983
       },
       "dominantSector": "services",
       "stabilityScore": 79,
@@ -13989,7 +14611,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": null,
         "renewableEnergyPct": 7,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 11.9487370116652,
+        "healthSpendPctGdp": null,
+        "arableLandPct": 0.710025560920193
       },
       "dominantSector": "services",
       "stabilityScore": 73,
@@ -14056,7 +14681,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 74.7052002,
         "renewableEnergyPct": 28.4,
-        "electricityAccessPct": 95.9
+        "electricityAccessPct": 95.9,
+        "pop65PlusPct": 6.63486057239182,
+        "healthSpendPctGdp": 3.61524153,
+        "arableLandPct": 4.18916707576501
       },
       "dominantSector": "services",
       "stabilityScore": 63,
@@ -14124,7 +14752,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": null,
         "renewableEnergyPct": 32.4,
-        "electricityAccessPct": 5.4
+        "electricityAccessPct": 5.4,
+        "pop65PlusPct": 3.07528935608692,
+        "healthSpendPctGdp": 11.61002254,
+        "arableLandPct": 3.789502001804
       },
       "dominantSector": "services",
       "stabilityScore": 53,
@@ -14191,7 +14822,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 63.40309906,
         "renewableEnergyPct": 64.7,
-        "electricityAccessPct": 89.3
+        "electricityAccessPct": 89.3,
+        "pop65PlusPct": 4.34585495321508,
+        "healthSpendPctGdp": 7.49763966,
+        "arableLandPct": 10.2906976744186
       },
       "dominantSector": "manufacturing",
       "stabilityScore": 70,
@@ -14261,7 +14895,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 32.23360062,
         "renewableEnergyPct": 92.8,
-        "electricityAccessPct": 34.9
+        "electricityAccessPct": 34.9,
+        "pop65PlusPct": 3.33493509045042,
+        "healthSpendPctGdp": 13.00574875,
+        "arableLandPct": 5.19102990033223
       },
       "dominantSector": "extractive",
       "stabilityScore": 55,
@@ -14330,7 +14967,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 13.78250027,
         "renewableEnergyPct": 90.9,
-        "electricityAccessPct": 18.2
+        "electricityAccessPct": 18.2,
+        "pop65PlusPct": 2.19798298001082,
+        "healthSpendPctGdp": 10.65553188,
+        "arableLandPct": 2.88933834151979
       },
       "dominantSector": "services",
       "stabilityScore": 69,
@@ -14399,7 +15039,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 87.4,
         "renewableEnergyPct": 14.5,
-        "electricityAccessPct": 99
+        "electricityAccessPct": 99,
+        "pop65PlusPct": 8.19129483472689,
+        "healthSpendPctGdp": 5.40666008,
+        "arableLandPct": 0.342662880594883
       },
       "dominantSector": "manufacturing",
       "stabilityScore": 66,
@@ -14467,7 +15110,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": null,
         "renewableEnergyPct": 5.9,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 23.1237780564189,
+        "healthSpendPctGdp": null,
+        "arableLandPct": 2.1551724137931
       },
       "dominantSector": "services",
       "stabilityScore": 71,
@@ -14532,7 +15178,10 @@
         "rdExpenditurePctGdp": 0.37142,
         "internetUsersPct": 94.39759827,
         "renewableEnergyPct": 18.7,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 16.5624302661496,
+        "healthSpendPctGdp": 7.69928026,
+        "arableLandPct": 0.308333333333333
       },
       "dominantSector": "services",
       "stabilityScore": 82,
@@ -14600,7 +15249,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 65.29889679,
         "renewableEnergyPct": 26.9,
-        "electricityAccessPct": 69.2
+        "electricityAccessPct": 69.2,
+        "pop65PlusPct": 4.97206050453666,
+        "healthSpendPctGdp": 2.28316021,
+        "arableLandPct": 0.156039689387403
       },
       "dominantSector": "services",
       "stabilityScore": 63,
@@ -14668,7 +15320,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": null,
         "renewableEnergyPct": 7.9,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 17.7816665625028,
+        "healthSpendPctGdp": null,
+        "arableLandPct": 0.0510948905109489
       },
       "dominantSector": "services",
       "stabilityScore": 75,
@@ -14736,7 +15391,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": null,
         "renewableEnergyPct": 8.8,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 17.7604660301903,
+        "healthSpendPctGdp": null,
+        "arableLandPct": 11.1111111111111
       },
       "dominantSector": "services",
       "stabilityScore": 76,
@@ -14803,7 +15461,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": null,
         "renewableEnergyPct": 2.8,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 17.3006733625537,
+        "healthSpendPctGdp": null,
+        "arableLandPct": null
       },
       "dominantSector": "services",
       "stabilityScore": 72,
@@ -14868,7 +15529,10 @@
         "rdExpenditurePctGdp": 0.09276,
         "internetUsersPct": 91.27739716,
         "renewableEnergyPct": 82.5,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 6.62730338284496,
+        "healthSpendPctGdp": 4.41551638,
+        "arableLandPct": 2.62191924488726
       },
       "dominantSector": "industrial",
       "stabilityScore": 68,
@@ -14935,7 +15599,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 8.595999718,
         "renewableEnergyPct": 83,
-        "electricityAccessPct": 20.1
+        "electricityAccessPct": 20.1,
+        "pop65PlusPct": 2.54810935578364,
+        "healthSpendPctGdp": 9.09471226,
+        "arableLandPct": 43.6577102803738
       },
       "dominantSector": "extractive",
       "stabilityScore": 43,
@@ -15004,7 +15671,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 80.00582262,
         "renewableEnergyPct": 30.8,
-        "electricityAccessPct": 99.6
+        "electricityAccessPct": 99.6,
+        "pop65PlusPct": 5.22800786902611,
+        "healthSpendPctGdp": 4.14735794,
+        "arableLandPct": 4.5594037702762
       },
       "dominantSector": "services",
       "stabilityScore": 69,
@@ -15072,7 +15742,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": null,
         "renewableEnergyPct": 11.7,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 11.5302854990178,
+        "healthSpendPctGdp": null,
+        "arableLandPct": null
       },
       "dominantSector": "services",
       "stabilityScore": 75,
@@ -15138,7 +15811,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 74.73519897,
         "renewableEnergyPct": 21.8,
-        "electricityAccessPct": 98.4
+        "electricityAccessPct": 98.4,
+        "pop65PlusPct": 7.15393054195179,
+        "healthSpendPctGdp": 5.84791613,
+        "arableLandPct": 17.9727047146402
       },
       "dominantSector": "extractive",
       "stabilityScore": 65,
@@ -15207,7 +15883,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 57.1003917,
         "renewableEnergyPct": 47.7,
-        "electricityAccessPct": 69
+        "electricityAccessPct": 69,
+        "pop65PlusPct": 3.18495882311462,
+        "healthSpendPctGdp": 2.89250112,
+        "arableLandPct": 58.102766798419
       },
       "dominantSector": "agriculture",
       "stabilityScore": 59,
@@ -15276,7 +15955,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 68.20500183,
         "renewableEnergyPct": 9.7,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 9.963696717717,
+        "healthSpendPctGdp": 4.7298274,
+        "arableLandPct": 4.36065573770492
       },
       "dominantSector": "services",
       "stabilityScore": 67,
@@ -15343,7 +16025,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 29.77739906,
         "renewableEnergyPct": 87.4,
-        "electricityAccessPct": 43.7
+        "electricityAccessPct": 43.7,
+        "pop65PlusPct": 3.23723113648942,
+        "healthSpendPctGdp": 8.82204819,
+        "arableLandPct": 16.1219772403983
       },
       "dominantSector": "agriculture",
       "stabilityScore": 66,
@@ -15410,7 +16095,10 @@
         "rdExpenditurePctGdp": 0.094,
         "internetUsersPct": 51.79660034,
         "renewableEnergyPct": 34.9,
-        "electricityAccessPct": 60.6
+        "electricityAccessPct": 60.6,
+        "pop65PlusPct": 3.88046584377219,
+        "healthSpendPctGdp": 12.61182117,
+        "arableLandPct": 19.0052700922266
       },
       "dominantSector": "services",
       "stabilityScore": 65,
@@ -15479,7 +16167,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 87.81800079,
         "renewableEnergyPct": 1.9,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 8.74539176146741,
+        "healthSpendPctGdp": 4.48238087,
+        "arableLandPct": 0.328227571115974
       },
       "dominantSector": "services",
       "stabilityScore": 72,
@@ -15549,7 +16240,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 72.73040009,
         "renewableEnergyPct": 0.9,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 12.3369971923977,
+        "healthSpendPctGdp": 3.91348195,
+        "arableLandPct": 9.08475623327837
       },
       "dominantSector": "services",
       "stabilityScore": 69,
@@ -15616,7 +16310,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 97.35220337,
         "renewableEnergyPct": null,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 23.1484101571226,
+        "healthSpendPctGdp": 6.60829115,
+        "arableLandPct": 20.5375816993464
       },
       "dominantSector": "manufacturing",
       "stabilityScore": 76,
@@ -15683,7 +16380,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 35.04199982,
         "renewableEnergyPct": 11.4,
-        "electricityAccessPct": 94.3
+        "electricityAccessPct": 94.3,
+        "pop65PlusPct": 5.22929748839898,
+        "healthSpendPctGdp": 9.59779453,
+        "arableLandPct": 7.49831876260928
       },
       "dominantSector": "extractive",
       "stabilityScore": 58,
@@ -15752,7 +16452,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 14.34939957,
         "renewableEnergyPct": 80.7,
-        "electricityAccessPct": 55.3
+        "electricityAccessPct": 55.3,
+        "pop65PlusPct": 4.2581056905137,
+        "healthSpendPctGdp": 3.6837678,
+        "arableLandPct": 5.71192052980132
       },
       "dominantSector": "services",
       "stabilityScore": 67,
@@ -15819,7 +16522,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": null,
         "renewableEnergyPct": 0,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 14.4798852537395,
+        "healthSpendPctGdp": null,
+        "arableLandPct": null
       },
       "dominantSector": "services",
       "stabilityScore": 73,
@@ -15884,7 +16590,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": null,
         "renewableEnergyPct": 0.8,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 11.6787074880748,
+        "healthSpendPctGdp": null,
+        "arableLandPct": 1.05459645866509
       },
       "dominantSector": "services",
       "stabilityScore": 76,
@@ -15949,7 +16658,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 32.51750183,
         "renewableEnergyPct": 39.3,
-        "electricityAccessPct": 91.7
+        "electricityAccessPct": 91.7,
+        "pop65PlusPct": 4.45428004270273,
+        "healthSpendPctGdp": 6.55212021,
+        "arableLandPct": 29.6036797347168
       },
       "dominantSector": "agriculture",
       "stabilityScore": 71,
@@ -16017,7 +16729,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 29.04070091,
         "renewableEnergyPct": 50.1,
-        "electricityAccessPct": 81.5
+        "electricityAccessPct": 81.5,
+        "pop65PlusPct": 3.66871341943646,
+        "healthSpendPctGdp": 5.36366177,
+        "arableLandPct": 0.832440157199
       },
       "dominantSector": "extractive",
       "stabilityScore": 74,
@@ -16083,7 +16798,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 70.16159821,
         "renewableEnergyPct": 10,
-        "electricityAccessPct": 95.6
+        "electricityAccessPct": 95.6,
+        "pop65PlusPct": 12.6253692345071,
+        "healthSpendPctGdp": 4.65330839,
+        "arableLandPct": 8.72093023255814
       },
       "dominantSector": "services",
       "stabilityScore": 69,
@@ -16151,7 +16869,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": null,
         "renewableEnergyPct": 25,
-        "electricityAccessPct": 65.5
+        "electricityAccessPct": 65.5,
+        "pop65PlusPct": 4.3788357515164,
+        "healthSpendPctGdp": 4.1186676,
+        "arableLandPct": 1.64082369349413
       },
       "dominantSector": "agriculture",
       "stabilityScore": 74,
@@ -16217,7 +16938,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": null,
         "renewableEnergyPct": 35.9,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 6.06890356646976,
+        "healthSpendPctGdp": 6.78103304,
+        "arableLandPct": 4.06115107913669
       },
       "dominantSector": "extractive",
       "stabilityScore": 75,
@@ -16286,7 +17010,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 76.19010162,
         "renewableEnergyPct": 5.1,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 12.2502489379482,
+        "healthSpendPctGdp": 4.43696308,
+        "arableLandPct": 5.1413881748072
       },
       "dominantSector": "services",
       "stabilityScore": 62,
@@ -16353,7 +17080,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 76.88400269,
         "renewableEnergyPct": 1.5,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 11.720639791993,
+        "healthSpendPctGdp": 5.73595428,
+        "arableLandPct": 19.1570881226054
       },
       "dominantSector": "services",
       "stabilityScore": 74,
@@ -16418,7 +17148,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": null,
         "renewableEnergyPct": 0.5,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 10.7888058244623,
+        "healthSpendPctGdp": null,
+        "arableLandPct": 0.328227571115974
       },
       "dominantSector": "services",
       "stabilityScore": 78,
@@ -16484,7 +17217,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 59.11759949,
         "renewableEnergyPct": 42.5,
-        "electricityAccessPct": 77.7
+        "electricityAccessPct": 77.7,
+        "pop65PlusPct": 3.94457532444829,
+        "healthSpendPctGdp": 5.77292156,
+        "arableLandPct": 4.16666666666667
       },
       "dominantSector": "services",
       "stabilityScore": 57,
@@ -16554,7 +17290,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": null,
         "renewableEnergyPct": 0.4,
-        "electricityAccessPct": null
+        "electricityAccessPct": null,
+        "pop65PlusPct": 8.53818829638159,
+        "healthSpendPctGdp": null,
+        "arableLandPct": 8.44221105527638
       },
       "dominantSector": "services",
       "stabilityScore": 75,
@@ -16620,7 +17359,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 82.04689789,
         "renewableEnergyPct": 8.9,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 13.1984242047016,
+        "healthSpendPctGdp": 5.00757647,
+        "arableLandPct": 7.32356857523302
       },
       "dominantSector": "services",
       "stabilityScore": 67,
@@ -16687,7 +17429,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 67.4417038,
         "renewableEnergyPct": 2.3,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 6.85064872472094,
+        "healthSpendPctGdp": 7.36037779,
+        "arableLandPct": 30.2638888888889
       },
       "dominantSector": "services",
       "stabilityScore": 71,
@@ -16755,7 +17500,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": null,
         "renewableEnergyPct": null,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 19.6547783725266,
+        "healthSpendPctGdp": null,
+        "arableLandPct": null
       },
       "dominantSector": "services",
       "stabilityScore": 77,
@@ -16820,7 +17568,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 39.52360153,
         "renewableEnergyPct": 2,
-        "electricityAccessPct": 88.9
+        "electricityAccessPct": 88.9,
+        "pop65PlusPct": 6.18298250398037,
+        "healthSpendPctGdp": 12.88087559,
+        "arableLandPct": 3.42368045649073
       },
       "dominantSector": "agriculture",
       "stabilityScore": 75,
@@ -16886,7 +17637,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 89.44029999,
         "renewableEnergyPct": 41.9,
-        "electricityAccessPct": 97.7
+        "electricityAccessPct": 97.7,
+        "pop65PlusPct": 4.37509387237753,
+        "healthSpendPctGdp": 10.94525623,
+        "arableLandPct": 2.46609124537608
       },
       "dominantSector": "agriculture",
       "stabilityScore": 61,
@@ -16955,7 +17709,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 83.92549896,
         "renewableEnergyPct": 0.9,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 11.8329794762916,
+        "healthSpendPctGdp": 10.85468197,
+        "arableLandPct": 0.652173913043478
       },
       "dominantSector": "services",
       "stabilityScore": 72,
@@ -17021,7 +17778,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 65.915802,
         "renewableEnergyPct": 12.2,
-        "electricityAccessPct": 97.2
+        "electricityAccessPct": 97.2,
+        "pop65PlusPct": 4.87569593737942,
+        "healthSpendPctGdp": 13.40528965,
+        "arableLandPct": 2.76243093922652
       },
       "dominantSector": "services",
       "stabilityScore": 75,
@@ -17087,7 +17847,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": 83.01170349,
         "renewableEnergyPct": 1.9,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 3.01026984324976,
+        "healthSpendPctGdp": 18.21076012,
+        "arableLandPct": null
       },
       "dominantSector": "services",
       "stabilityScore": 74,
@@ -17153,7 +17916,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": null,
         "renewableEnergyPct": 5.2,
-        "electricityAccessPct": 100
+        "electricityAccessPct": 100,
+        "pop65PlusPct": 7.04277286135693,
+        "healthSpendPctGdp": 27.08968544,
+        "arableLandPct": null
       },
       "dominantSector": "services",
       "stabilityScore": 80,
@@ -17219,7 +17985,10 @@
         "rdExpenditurePctGdp": null,
         "internetUsersPct": null,
         "renewableEnergyPct": 14.7,
-        "electricityAccessPct": 61.4
+        "electricityAccessPct": 61.4,
+        "pop65PlusPct": 12.7100800151323,
+        "healthSpendPctGdp": null,
+        "arableLandPct": 19.0598787476123
       },
       "dominantSector": "services",
       "stabilityScore": 73,
@@ -18005,6 +18774,65 @@
       ],
       "sourceCitation": "World Nuclear Association (2024–25); IAEA Red Book; U.S. EIA Uranium Report",
       "depletionNarrative": "While mined uranium has deep reserves and utilities hold 18-month fuel buffers, centrifuge enrichment and HALEU fabrication for next-gen SMRs remain acutely concentrated in Russia, Europe, and China."
+    },
+    {
+      "id": "pharma_apis",
+      "name": "Active Pharmaceutical Ingredients (APIs) & Biologics",
+      "shortName": "Pharma APIs",
+      "category": "pharma",
+      "unit": "API supply share",
+      "annualGlobalOutput": "$1.6T global pharma market",
+      "knownReserves": "Cold-chain & precursor chemical bottleneck",
+      "reserveToProductionYears": null,
+      "concentrationHhi": 3420,
+      "substitutability": "very_low",
+      "inventoryBufferMonths": 2.4,
+      "topProducers": [
+        {
+          "iso3": "CHN",
+          "name": "China (45% Chemical Precursors)",
+          "sharePct": 45,
+          "stage": "refining"
+        },
+        {
+          "iso3": "IND",
+          "name": "India (40% Generic Volume)",
+          "sharePct": 40,
+          "stage": "fabrication"
+        },
+        {
+          "iso3": "IRL",
+          "name": "Ireland (Biologics Hub)",
+          "sharePct": 12,
+          "stage": "fabrication"
+        },
+        {
+          "iso3": "CHE",
+          "name": "Switzerland (Specialty Pharma)",
+          "sharePct": 11,
+          "stage": "fabrication"
+        },
+        {
+          "iso3": "DEU",
+          "name": "Germany",
+          "sharePct": 10,
+          "stage": "fabrication"
+        },
+        {
+          "iso3": "USA",
+          "name": "United States (Biotech R&D)",
+          "sharePct": 18,
+          "stage": "fabrication"
+        }
+      ],
+      "dependentIndustries": [
+        "Hospital Care & Antibiotics",
+        "Chronic Disease Management",
+        "Vaccines & Biologics",
+        "Workforce Health Stability"
+      ],
+      "sourceCitation": "U.S. FDA Drug Supply Chain Report; EMA Medicine Shortages Catalogue; UN Comtrade HS 30",
+      "depletionNarrative": "Generic antibiotics, anesthetics, and life-saving chronic medicines rely heavily on chemical precursors from China formulated in India, while advanced biologics cluster in Europe and the US."
     }
   ],
   "corridors": [
@@ -18338,7 +19166,7 @@
         "natural_gas"
       ],
       "dataSource": "comtrade",
-      "year": 2023
+      "year": 2024
     },
     {
       "id": "aus-chn-iron",
@@ -18406,7 +19234,7 @@
         "lithium_cobalt"
       ],
       "dataSource": "comtrade",
-      "year": 2024
+      "year": 2023
     },
     {
       "id": "chl-usa-cu",
@@ -18423,7 +19251,7 @@
         "lithium_cobalt"
       ],
       "dataSource": "comtrade",
-      "year": 2024
+      "year": 2023
     },
     {
       "id": "cod-chn-co",
@@ -18569,8 +19397,8 @@
       "resourceIds": [
         "advanced_semiconductors"
       ],
-      "dataSource": "comtrade_modeled",
-      "year": 2024
+      "dataSource": "comtrade",
+      "year": 2023
     },
     {
       "id": "jpn-usa-auto",
@@ -18602,7 +19430,7 @@
         "iron_steel"
       ],
       "dataSource": "comtrade",
-      "year": 2024
+      "year": 2023
     }
   ]
 }

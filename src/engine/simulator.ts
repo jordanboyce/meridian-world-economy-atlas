@@ -29,6 +29,11 @@ const URANIUM_PRODUCER_WEIGHT: Record<string, number> = {
 };
 const HYPERSCALE_GRID_HUBS = new Set(['USA', 'IRL', 'SGP', 'NLD', 'DEU', 'GBR', 'JPN', 'CHN', 'KOR', 'TWN']);
 const BPO_SERVICES_HUBS = new Set(['PHL', 'IND', 'POL', 'ROU', 'COL', 'CRI', 'ZAF', 'EGY', 'IRL', 'GBR', 'USA']);
+const PHARMA_BIOTECH_HUBS = new Set(['USA', 'CHE', 'DNK', 'DEU', 'IRL', 'GBR', 'JPN', 'IND', 'BEL', 'FRA', 'KOR', 'CHN']);
+const TOURISM_OPEN_HUBS = new Set(['THA', 'ESP', 'GRC', 'PRT', 'ITA', 'MEX', 'TUR', 'SGP', 'HRV', 'ISL', 'CRI', 'MAR', 'EGY']);
+const ARID_WATER_HUBS = new Set(['ISR', 'SAU', 'ARE', 'QAT', 'KWT', 'OMN', 'EGY', 'JOR', 'MAR', 'DZA', 'TUN', 'AUS', 'CHL', 'PER', 'ESP', 'IND', 'MEX', 'NAM', 'ZAF']);
+const LOW_WAGE_ASSEMBLY_HUBS = new Set(['BGD', 'VNM', 'KHM', 'IDN', 'MEX', 'MAR', 'PAK', 'LKA', 'PHL', 'THA', 'MYS', 'TUN', 'ETH']);
+const FINANCIAL_CLEARING_HUBS = new Set(['USA', 'GBR', 'CHE', 'SGP', 'LUX', 'JPN', 'NLD', 'DEU', 'FRA', 'CAN', 'AUS', 'IRL', 'KOR']);
 
 function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
@@ -107,13 +112,21 @@ export function runSimulation(
   const aiLabor = (tech.ai_labor_displacement ?? 0) / 100;
   const aiBlackSwan = (tech.ai_black_swan ?? 0) / 100;
   const aiMaterials = (tech.ai_materials_breakthrough ?? 0) / 100;
+  const biotechHealth = (tech.biotech_healthspan_boom ?? 0) / 100;
+  const bioPandemic = (tech.biosecurity_pandemic ?? 0) / 100;
+  const agriTech = (tech.agritech_food_abundance ?? 0) / 100;
+  const desalWater = (tech.desalination_water_tech ?? 0) / 100;
+  const roboticsWave = (tech.humanoid_robotics_wave ?? 0) / 100;
+  const quantumShock = (tech.quantum_crypto_shock ?? 0) / 100;
 
   // Cross-domain interaction multipliers
   const fossilShockDamper = 1 - clamp(nuclear * 0.45 + fusion * 0.65 + gridStorage * 0.3, 0, 0.78);
   const mineralShockDamper = 1 - clamp(aiMaterials * 0.6, 0, 0.62);
+  const foodShockDamper = 1 - clamp(agriTech * 0.55 + desalWater * 0.2, 0, 0.68);
   const gridCrunchMitigation = 1 - clamp(nuclear * 0.55 + fusion * 0.85 + gridStorage * 0.35, 0, 0.9);
-  const aiSemiAmplifier = 1 + aiProd * 0.35;
-  const greenflationAmplifier = 1 + gridStorage * 0.32;
+  const desalPowerSynergy = 1 + clamp(nuclear * 0.35 + fusion * 0.55 + gridStorage * 0.25, 0, 0.75);
+  const aiSemiAmplifier = 1 + aiProd * 0.35 + roboticsWave * 0.2;
+  const greenflationAmplifier = 1 + gridStorage * 0.32 + roboticsWave * 0.25;
 
   const chokepointById = new Map<string, MaritimeChokepoint>(
     dataset.chokepoints.map((cp) => [cp.id, cp])
@@ -134,22 +147,33 @@ export function runSimulation(
 
     for (const cpId of corridor.chokepoints) {
       const sev = (config.chokepointShocks[cpId] ?? 0) / 100;
-      const damp = corridor.category === 'energy' ? fossilShockDamper : 1;
+      const damp =
+        corridor.category === 'energy'
+          ? fossilShockDamper
+          : corridor.category === 'food' || corridor.category === 'fertilizers'
+            ? foodShockDamper
+            : 1;
       disruption = Math.max(disruption, sev * damp);
     }
 
     for (const resId of corridor.resourceIds) {
       let def = (config.resourceShocks[resId] ?? 0) / 100;
       if (resId === 'crude_oil' || resId === 'natural_gas') def *= fossilShockDamper;
-      if (resId === 'rare_earths' || resId === 'lithium_cobalt' || resId === 'fertilizers') {
-        def *= mineralShockDamper;
-      }
+      if (resId === 'rare_earths' || resId === 'lithium_cobalt') def *= mineralShockDamper;
+      if (resId === 'fertilizers') def *= mineralShockDamper * foodShockDamper;
+      if (resId === 'staple_grains') def *= foodShockDamper;
       disruption = Math.max(disruption, def * 0.9);
     }
 
-    // AI cyber black swan directly slows automated container & electronics corridors
+    if (corridor.category === 'pharma' && (config.resourceShocks.pharma_apis ?? 0) > 0) {
+      disruption = Math.max(disruption, ((config.resourceShocks.pharma_apis ?? 0) / 100) * 0.9);
+    }
+
     if (aiBlackSwan > 0 && (corridor.category === 'semiconductors' || corridor.category === 'manufacturing')) {
       disruption = Math.max(disruption, aiBlackSwan * 0.38);
+    }
+    if (bioPandemic > 0) {
+      disruption = Math.max(disruption, bioPandemic * (corridor.category === 'pharma' ? 0.55 : 0.32));
     }
 
     for (const cs of config.countryShocks) {
@@ -237,11 +261,15 @@ export function runSimulation(
     const resourceRents = (m.resourceRentsPctGdp ?? 2.5) / 100;
     const incomeFactor = clamp(Math.log10(Math.max(800, m.gdpPerCapitaUsd ?? 8000)) / 4.8, 0.45, 1.15);
 
-    // Real World Bank Tech, Digital & Energy Readiness proxies
+    // Real World Bank Tech, Digital, Energy, Demographic & Ag Readiness proxies
     const rdShare = clamp((m.rdExpenditurePctGdp ?? (incomeFactor > 0.85 ? 1.8 : 0.45)) / 3.5, 0.08, 1.4);
     const digitalShare = clamp((m.internetUsersPct ?? incomeFactor * 75) / 100, 0.12, 0.99);
     const renewableShare = clamp((m.renewableEnergyPct ?? 20) / 100, 0, 0.95);
     const elecGap = clamp((100 - (m.electricityAccessPct ?? 95)) / 100, 0, 0.85);
+    const pop65Share = clamp((m.pop65PlusPct ?? (incomeFactor > 0.8 ? 16 : 5)) / 30, 0.08, 1.05);
+    const healthSpend = clamp((m.healthSpendPctGdp ?? (incomeFactor > 0.8 ? 9.5 : 5.0)) / 16, 0.12, 1.15);
+    const arableScarcity = clamp(1 - (m.arableLandPct ?? 14) / 35, 0.15, 0.98);
+    const foodExp = (m.foodExportsPct ?? 8) / 100;
     const absLat = Math.abs(country.coords[1] ?? 30);
     const sunBeltFactor = clamp(1 - absLat / 58, 0.25, 1.0);
 
@@ -369,13 +397,20 @@ export function runSimulation(
           exportRevDelta -= def * 12;
         }
       } else if (resId === 'fertilizers' || resId === 'staple_grains') {
-        const damp = resId === 'fertilizers' ? mineralShockDamper : 1;
+        const damp = (resId === 'fertilizers' ? mineralShockDamper : 1) * foodShockDamper;
         const foodVulnerability = 0.2 + foodImp * 3.8 + agrShare * 2.4 + (1.15 - incomeFactor) * 0.75;
         resGdpLoss = def * subW * durMult * foodVulnerability * 2.35 * damp;
         resCpi = def * subW * durMult * (1.8 + foodImp * 10.5 + (1.1 - incomeFactor) * 2.4) * damp;
         importCostSurge += def * foodImp * 75 * damp;
         agrHit -= def * subW * durMult * (resId === 'fertilizers' ? 11.5 : 9.0) * damp;
         srvHit -= resGdpLoss * 0.5;
+      } else if (resId === 'pharma_apis') {
+        const pandemicAmp = 1 + bioPandemic * 0.75;
+        const medicalDependence = 0.25 + pop65Share * 1.45 + healthSpend * 1.3;
+        resGdpLoss = def * subW * durMult * medicalDependence * 1.85 * pandemicAmp;
+        resCpi = def * subW * medicalDependence * 1.7 * pandemicAmp;
+        srvHit -= resGdpLoss * 1.45;
+        extraStabilityPenalty += def * medicalDependence * 4.5 * pandemicAmp;
       }
 
       gdpHit -= resGdpLoss;
@@ -604,6 +639,157 @@ export function runSimulation(
               : 'Synthetic substitutes erode mineral monopoly export rents',
           contributionPct: Number(netDelta.toFixed(2)),
           order: 2,
+        });
+      }
+    }
+
+    if (biotechHealth > 0) {
+      const isPharmaHub = PHARMA_BIOTECH_HUBS.has(country.iso3);
+      const agingRelief = pop65Share * 3.6 + healthSpend * 2.4;
+      const hubExportBoost = isPharmaHub ? 1.55 : 0;
+      const aiBioSynergy = 1 + aiProd * 0.22;
+      const gain = biotechHealth * slowCurve * (0.55 + agingRelief + hubExportBoost) * aiBioSynergy;
+
+      gdpHit += gain;
+      cpiShock -= biotechHealth * slowCurve * (0.45 + healthSpend * 1.4);
+      srvHit += gain * 1.25;
+      mfgHit += hubExportBoost * biotechHealth * 1.6;
+      extraStabilityBonus += Math.min(11, gain * 1.55 + pop65Share * biotechHealth * 5.0);
+
+      if (gain >= 0.45) {
+        channels.push({
+          source: 'Biotech & Health',
+          label: isPharmaHub
+            ? `Healthspan therapies expand aging workforce & pharma exports (${Math.round(pop65Share * 30)}% age 65+)`
+            : `Chronic-disease cures ease fiscal health burden (${Math.round(pop65Share * 30)}% age 65+)`,
+          contributionPct: Number(gain.toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
+    if (bioPandemic > 0) {
+      const isTourism = TOURISM_OPEN_HUBS.has(country.iso3);
+      const weakHealthCapacity = healthSpend < 0.35 ? 1.38 : 1.0;
+      const openExposure = (0.55 + tradeOpenFactor * 0.5 + srvShare * 0.85 + (isTourism ? 0.65 : 0)) * weakHealthCapacity;
+      const pharmaBuffer = PHARMA_BIOTECH_HUBS.has(country.iso3) ? 0.82 : 1.0;
+      const hit = bioPandemic * fastCurve * openExposure * 4.8 * pharmaBuffer;
+
+      gdpHit -= hit;
+      cpiShock += bioPandemic * fastCurve * (1.4 + (1 - healthSpend) * 2.4);
+      tradeDisruptedPct += bioPandemic * tradeOpenFactor * 28;
+      srvHit -= hit * 1.75;
+      mfgHit -= hit * 0.95;
+      extraStabilityPenalty += bioPandemic * fastCurve * openExposure * 6.5;
+
+      if (hit >= 0.5) {
+        channels.push({
+          source: 'Biosecurity',
+          label: isTourism
+            ? 'Pandemic border closures freeze tourism, ports & services'
+            : 'Novel pathogen strains healthcare capacity & labor supply',
+          contributionPct: Number((-hit).toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
+    if (agriTech > 0) {
+      const agroExporterDrag = foodExp > 0.25 ? clamp((foodExp - 0.22) * 5.2, 0, 3.8) : 0;
+      const foodSecurityGain =
+        agriTech * slowCurve * (0.55 + foodImp * 6.5 + arableScarcity * 2.4 + rdShare * 1.1);
+      const netDelta = foodSecurityGain - agriTech * slowCurve * agroExporterDrag;
+
+      gdpHit += netDelta;
+      cpiShock -= agriTech * slowCurve * (0.95 + foodImp * 5.5);
+      agrHit += foodSecurityGain * 1.5 - agriTech * agroExporterDrag * 3.8;
+      mfgHit += agriTech * slowCurve * rdShare * 1.2;
+      if (foodSecurityGain > 1.2) extraStabilityBonus += Math.min(9, foodSecurityGain * 1.4);
+
+      if (Math.abs(netDelta) >= 0.45) {
+        channels.push({
+          source: 'AgTech / Alt-Food',
+          label:
+            netDelta >= 0
+              ? 'CRISPR crops & precision fermentation slash food & fertilizer imports'
+              : 'Alternative proteins & local bio-crops compress bulk agro-export rents',
+          contributionPct: Number(netDelta.toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
+    if (desalWater > 0) {
+      const isAridHub = ARID_WATER_HUBS.has(country.iso3);
+      const waterUrgency = (isAridHub ? 1.65 : 0.3) + arableScarcity * 1.4 + sunBeltFactor * 0.85;
+      const gain = desalWater * slowCurve * waterUrgency * 1.35 * desalPowerSynergy;
+
+      gdpHit += gain;
+      cpiShock -= desalWater * slowCurve * (0.35 + (isAridHub ? 1.15 : 0.25));
+      agrHit += gain * 2.1;
+      energyHit += isAridHub ? gain * 0.9 : 0;
+      if (gain > 1.0) extraStabilityBonus += Math.min(7, gain * 1.3);
+
+      if (gain >= 0.45) {
+        channels.push({
+          source: 'Desalination',
+          label:
+            desalPowerSynergy > 1.1
+              ? 'Cheap power + graphene desalination unlock arid agriculture & mining'
+              : 'Low-energy desalination relieves water stress & boosts arid output',
+          contributionPct: Number(gain.toFixed(2)),
+          order: 2,
+        });
+      }
+    }
+
+    if (roboticsWave > 0) {
+      const isLowWageHub = LOW_WAGE_ASSEMBLY_HUBS.has(country.iso3);
+      const agingMfgDividend = (pop65Share * 2.8 + rdShare * 1.8) * (0.45 + mfgShare * 4.2);
+      const reshoringDisruption = isLowWageHub ? (1.8 + mfgShare * 8.5) * (1.25 - rdShare * 0.45) : 0;
+      const netDelta = roboticsWave * slowCurve * (agingMfgDividend - reshoringDisruption);
+
+      gdpHit += netDelta;
+      cpiShock -= roboticsWave * slowCurve * (0.55 + mfgShare * 2.4);
+      mfgHit += netDelta * 2.1;
+      srvHit += roboticsWave * slowCurve * pop65Share * 1.4; // eldercare & warehouse logistics
+      if (netDelta < -1.0) extraStabilityPenalty += Math.abs(netDelta) * 1.8;
+      if (netDelta > 1.5) extraStabilityBonus += Math.min(9, netDelta * 1.25);
+
+      if (Math.abs(netDelta) >= 0.45) {
+        channels.push({
+          source: 'Humanoid Robotics',
+          label:
+            netDelta >= 0
+              ? 'Autonomous robots solve aging factory shortages & reshore production'
+              : 'Factory reshoring erodes low-wage manual assembly export base',
+          contributionPct: Number(netDelta.toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
+    if (quantumShock > 0) {
+      const isFinHub = FINANCIAL_CLEARING_HUBS.has(country.iso3);
+      const cryptoExposure = (isFinHub ? 1.8 : 0.35) * digitalShare * (0.5 + srvShare);
+      // Acute Q-Day shock peaks early; R&D leaders partly offset at 18-24mo horizon
+      const rdRecovery = config.durationMonths >= 15 ? rdShare * 1.8 * quantumShock : 0;
+      const netDelta = rdRecovery - quantumShock * fastCurve * cryptoExposure * 3.8;
+
+      gdpHit += netDelta;
+      cpiShock += quantumShock * fastCurve * cryptoExposure * 1.2;
+      srvHit += netDelta * 1.6;
+      if (netDelta < -0.8) extraStabilityPenalty += Math.abs(netDelta) * 2.1;
+
+      if (Math.abs(netDelta) >= 0.45) {
+        channels.push({
+          source: 'Quantum / Q-Day',
+          label:
+            netDelta < 0
+              ? 'Post-quantum cryptography panic disrupts financial clearing & digital assets'
+              : 'Fault-tolerant quantum simulation accelerates drug & materials R&D',
+          contributionPct: Number(netDelta.toFixed(2)),
+          order: 1,
         });
       }
     }

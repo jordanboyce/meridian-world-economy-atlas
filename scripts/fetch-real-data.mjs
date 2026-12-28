@@ -51,6 +51,9 @@ const WB_INDICATORS = {
   internetUsersPct: 'IT.NET.USER.ZS',
   renewableEnergyPct: 'EG.FEC.RNEW.ZS',
   electricityAccessPct: 'EG.ELC.ACCS.ZS',
+  pop65PlusPct: 'SP.POP.65UP.TO.ZS',
+  healthSpendPctGdp: 'SH.XPD.CHEX.GD.ZS',
+  arableLandPct: 'AG.LND.ARBL.ZS',
 };
 
 const IMF_INDICATORS = {
@@ -224,6 +227,9 @@ const TWN_STRUCTURAL_FALLBACK = {
   internetUsersPct: 91.5,
   renewableEnergyPct: 9.8,
   electricityAccessPct: 100.0,
+  pop65PlusPct: 19.2,
+  healthSpendPctGdp: 6.7,
+  arableLandPct: 16.5,
 };
 
 async function fetchJson(url, retries = 3) {
@@ -680,6 +686,9 @@ async function main() {
       internetUsersPct: getWb('internetUsersPct')?.value ?? (isTaiwan ? TWN_STRUCTURAL_FALLBACK.internetUsersPct : null),
       renewableEnergyPct: getWb('renewableEnergyPct')?.value ?? (isTaiwan ? TWN_STRUCTURAL_FALLBACK.renewableEnergyPct : null),
       electricityAccessPct: getWb('electricityAccessPct')?.value ?? (isTaiwan ? TWN_STRUCTURAL_FALLBACK.electricityAccessPct : null),
+      pop65PlusPct: getWb('pop65PlusPct')?.value ?? (isTaiwan ? TWN_STRUCTURAL_FALLBACK.pop65PlusPct : null),
+      healthSpendPctGdp: getWb('healthSpendPctGdp')?.value ?? (isTaiwan ? TWN_STRUCTURAL_FALLBACK.healthSpendPctGdp : null),
+      arableLandPct: getWb('arableLandPct')?.value ?? (isTaiwan ? TWN_STRUCTURAL_FALLBACK.arableLandPct : null),
     };
 
     const importCoverMonths =

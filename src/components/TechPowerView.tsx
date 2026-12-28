@@ -1,5 +1,14 @@
-import React from 'react';
-import { ArrowRight, Cpu, RotateCcw, Sparkles, Zap } from 'lucide-react';
+import React, { useState } from 'react';
+import {
+  ArrowRight,
+  Bot,
+  Cpu,
+  HeartPulse,
+  RotateCcw,
+  Sparkles,
+  Wheat,
+  Zap,
+} from 'lucide-react';
 import { COUNTRY_BY_ISO3 } from '../data/dataset';
 import { TECH_SHIFTS } from '../data/reference/techShifts';
 import type { SimulationConfig, TechShiftDefinition } from '../types/economy';
@@ -12,14 +21,33 @@ interface TechPowerViewProps {
   onViewDivergenceOnMap: () => void;
 }
 
+type DomainFilter = 'all' | 'power' | 'ai_mat' | 'bio' | 'food' | 'robotics';
+
 function polarityStyle(p: TechShiftDefinition['polarity']): { label: string; color: string } {
   switch (p) {
     case 'breakthrough':
       return { label: 'Breakthrough', color: '#2d9d78' };
     case 'disruptive':
-      return { label: 'Bottleneck / Stress', color: '#d49a2a' };
+      return { label: 'Structural Shift', color: '#d49a2a' };
     case 'wildcard':
       return { label: 'Unexpected Wildcard', color: '#cf3f3f' };
+  }
+}
+
+function domainIcon(domain: TechShiftDefinition['domain']) {
+  switch (domain) {
+    case 'power':
+      return <Zap size={11} />;
+    case 'ai':
+      return <Cpu size={11} />;
+    case 'bio':
+      return <HeartPulse size={11} />;
+    case 'food':
+      return <Wheat size={11} />;
+    case 'robotics':
+      return <Bot size={11} />;
+    case 'materials':
+      return <Sparkles size={11} />;
   }
 }
 
@@ -30,7 +58,14 @@ export const TechPowerView: React.FC<TechPowerViewProps> = ({
   onInspectCountryOnMap,
   onViewDivergenceOnMap,
 }) => {
+  const [domainFilter, setDomainFilter] = useState<DomainFilter>('all');
   const anyActive = Object.values(simConfig.techShifts ?? {}).some((v) => v > 0);
+
+  const visibleShifts = TECH_SHIFTS.filter((s) => {
+    if (domainFilter === 'all') return true;
+    if (domainFilter === 'ai_mat') return s.domain === 'ai' || s.domain === 'materials';
+    return s.domain === domainFilter;
+  });
 
   return (
     <main className="page-scroll-view" id="tech-power-futures-view">
@@ -42,13 +77,13 @@ export const TechPowerView: React.FC<TechPowerViewProps> = ({
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: 16,
-            marginBottom: 22,
+            marginBottom: 18,
           }}
         >
           <div>
-            <h1 className="page-heading">Tech, Power &amp; AI Paradigm Shifts</h1>
+            <h1 className="page-heading">Frontier Tech, Power, Bio &amp; Food Paradigm Shifts</h1>
             <p className="page-lead" style={{ marginBottom: 0 }}>
-              Explore how nuclear energy takeoffs, commercial fusion, solid-state storage, AI productivity supercycles, and unexpected AI black swans reshape the world economy. Every shift interacts dynamically with real World Bank R&amp;D, internet penetration, energy mix, and any active supply-chain shocks.
+              Simulate how breakthroughs and black swans across nuclear/fusion energy, AI, longevity biotech, precision-fermentation food, desalination, humanoid robotics, and quantum cryptography reshape the world economy. Every shift scales against real World Bank R&amp;D, age 65+, healthcare spend, arable land, and internet penetration—and interacts dynamically with active supply shocks.
             </p>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
@@ -73,8 +108,33 @@ export const TechPowerView: React.FC<TechPowerViewProps> = ({
           </div>
         </div>
 
+        {/* Domain Filter Pills */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 20 }}>
+          {(
+            [
+              ['all', `All Frontiers (${TECH_SHIFTS.length})`],
+              ['power', 'Power & Grid (4)'],
+              ['ai_mat', 'AI & Materials (4)'],
+              ['bio', 'Healthcare & Bio (2)'],
+              ['food', 'Food & Water Tech (2)'],
+              ['robotics', 'Robotics & Quantum (2)'],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              id={`domain-filter-${key}`}
+              type="button"
+              className={`toggle-chip ${domainFilter === key ? 'active' : ''}`}
+              style={{ padding: '6px 11px', fontSize: 12 }}
+              onClick={() => setDomainFilter(key)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
         <div className="resource-grid">
-          {TECH_SHIFTS.map((shift) => {
+          {visibleShifts.map((shift) => {
             const val = simConfig.techShifts?.[shift.id] ?? 0;
             const badge = polarityStyle(shift.polarity);
             const activeBorder =
@@ -112,13 +172,7 @@ export const TechPowerView: React.FC<TechPowerViewProps> = ({
                         gap: 5,
                       }}
                     >
-                      {shift.domain === 'power' ? (
-                        <Zap size={11} />
-                      ) : shift.domain === 'ai' ? (
-                        <Cpu size={11} />
-                      ) : (
-                        <Sparkles size={11} />
-                      )}
+                      {domainIcon(shift.domain)}
                       {badge.label}
                     </span>
                     <span className="preset-tag">{shift.domain}</span>

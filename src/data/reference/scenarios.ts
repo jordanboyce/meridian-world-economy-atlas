@@ -98,6 +98,70 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
     },
   },
   {
+    id: 'biotech_longevity_wave',
+    name: 'Biotech Longevity & Healthspan Boom',
+    tagline: 'Chronic-disease cures & gene therapies rescue aging high-debt nations',
+    category: 'bio',
+    description:
+      'Breakthroughs in metabolic, cardiovascular, and aging biology slash healthcare burn and expand active working years across Japan, Europe, South Korea, China, and the US.',
+    realWorldBasis: 'WHO health-spend share + World Bank Age 65+ demographic pressure modeling.',
+    config: {
+      chokepointShocks: {},
+      resourceShocks: {},
+      techShifts: { biotech_healthspan_boom: 85, ai_productivity_boom: 25 },
+      countryShocks: [],
+      durationMonths: 24,
+    },
+  },
+  {
+    id: 'agritech_food_revolution',
+    name: 'Precision Fermentation & AgTech Revolution',
+    tagline: 'Gene-edited crops & desalination lift arid food importers, disrupt agro-exports',
+    category: 'food',
+    description:
+      'CRISPR drought-proof grains, bioreactor proteins, and cheap graphene desalination slash food import bills across MENA, Africa, and South Asia while pressuring traditional bulk farm exporters.',
+    realWorldBasis: 'World Bank arable land scarcity + FAO import dependence & desalination cost curves.',
+    config: {
+      chokepointShocks: {},
+      resourceShocks: {},
+      techShifts: { agritech_food_abundance: 85, desalination_water_tech: 75 },
+      countryShocks: [],
+      durationMonths: 24,
+    },
+  },
+  {
+    id: 'humanoid_reshoring_wave',
+    name: 'Humanoid Robotics & Factory Reshoring',
+    tagline: 'Physical robots lift aging industrial giants & disrupt low-wage assembly hubs',
+    category: 'ai',
+    description:
+      'Affordable humanoid robots offset severe labor aging in Japan, Germany, South Korea, and China while reshoring manufacturing from low-wage export hubs like Bangladesh and Vietnam.',
+    realWorldBasis: 'IFR robotics density + World Bank demographic aging & manufacturing GDP shares.',
+    config: {
+      chokepointShocks: {},
+      resourceShocks: { copper: 15 },
+      techShifts: { humanoid_robotics_wave: 85, ai_productivity_boom: 35 },
+      countryShocks: [],
+      durationMonths: 18,
+    },
+  },
+  {
+    id: 'biosecurity_pandemic_shock',
+    name: 'Engineered Biosecurity & Pandemic Shock',
+    tagline: 'Novel pathogen freezes borders, tourism & Pharma API corridors',
+    category: 'bio',
+    description:
+      'An emergent biological event closes borders, strains hospital capacity in low-health-spend regions, and turns Chinese/Indian Pharma APIs into acute global chokepoints.',
+    realWorldBasis: 'NTI Biosecurity Index + IMF empirical 2020–21 services & trade contraction patterns.',
+    config: {
+      chokepointShocks: {},
+      resourceShocks: { pharma_apis: 60 },
+      techShifts: { biosecurity_pandemic: 80 },
+      countryShocks: [],
+      durationMonths: 12,
+    },
+  },
+  {
     id: 'suez_panama_dual',
     name: 'Dual Canal Chokepoint Crisis',
     tagline: 'Red Sea closure + severe Panama drought simultaneously',

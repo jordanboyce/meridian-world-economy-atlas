@@ -479,12 +479,28 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
               <div className="metric-cell-val">{formatPct(m.renewableEnergyPct, 0)}</div>
             </div>
             <div className="metric-cell">
+              <div className="metric-cell-label">Age 65+ Share</div>
+              <div className="metric-cell-val">{formatPct(m.pop65PlusPct, 1)}</div>
+            </div>
+            <div className="metric-cell">
+              <div className="metric-cell-label">Health Spend / GDP</div>
+              <div className="metric-cell-val">{formatPct(m.healthSpendPctGdp, 1)}</div>
+            </div>
+            <div className="metric-cell">
+              <div className="metric-cell-label">Arable Land</div>
+              <div className="metric-cell-val">{formatPct(m.arableLandPct, 1)}</div>
+            </div>
+            <div className="metric-cell">
               <div className="metric-cell-label">FX Import Cover</div>
               <div className="metric-cell-val">
                 {selectedCountry.importCoverMonths !== null
                   ? `${selectedCountry.importCoverMonths} mo`
                   : 'N/A'}
               </div>
+            </div>
+            <div className="metric-cell">
+              <div className="metric-cell-label">FX Reserves</div>
+              <div className="metric-cell-val">{formatUsdCompact(m.reservesUsd)}</div>
             </div>
           </div>
         </div>

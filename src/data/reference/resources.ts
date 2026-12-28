@@ -245,4 +245,29 @@ export const CRITICAL_RESOURCES: CriticalResource[] = [
     depletionNarrative:
       'While mined uranium has deep reserves and utilities hold 18-month fuel buffers, centrifuge enrichment and HALEU fabrication for next-gen SMRs remain acutely concentrated in Russia, Europe, and China.',
   },
+  {
+    id: 'pharma_apis',
+    name: 'Active Pharmaceutical Ingredients (APIs) & Biologics',
+    shortName: 'Pharma APIs',
+    category: 'pharma',
+    unit: 'API supply share',
+    annualGlobalOutput: '$1.6T global pharma market',
+    knownReserves: 'Cold-chain & precursor chemical bottleneck',
+    reserveToProductionYears: null,
+    concentrationHhi: 3420,
+    substitutability: 'very_low',
+    inventoryBufferMonths: 2.4,
+    topProducers: [
+      { iso3: 'CHN', name: 'China (45% Chemical Precursors)', sharePct: 45.0, stage: 'refining' },
+      { iso3: 'IND', name: 'India (40% Generic Volume)', sharePct: 40.0, stage: 'fabrication' },
+      { iso3: 'IRL', name: 'Ireland (Biologics Hub)', sharePct: 12.0, stage: 'fabrication' },
+      { iso3: 'CHE', name: 'Switzerland (Specialty Pharma)', sharePct: 11.0, stage: 'fabrication' },
+      { iso3: 'DEU', name: 'Germany', sharePct: 10.0, stage: 'fabrication' },
+      { iso3: 'USA', name: 'United States (Biotech R&D)', sharePct: 18.0, stage: 'fabrication' },
+    ],
+    dependentIndustries: ['Hospital Care & Antibiotics', 'Chronic Disease Management', 'Vaccines & Biologics', 'Workforce Health Stability'],
+    sourceCitation: 'U.S. FDA Drug Supply Chain Report; EMA Medicine Shortages Catalogue; UN Comtrade HS 30',
+    depletionNarrative:
+      'Generic antibiotics, anesthetics, and life-saving chronic medicines rely heavily on chemical precursors from China formulated in India, while advanced biologics cluster in Europe and the US.',
+  },
 ];

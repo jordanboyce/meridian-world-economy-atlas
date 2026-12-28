@@ -148,4 +148,64 @@ describe('Tech, Power & AI Paradigm Shifts and Cross-Interactions', () => {
 
     expect(withAiMaterials.worldGdpDeltaPct).toBeGreaterThan(embargoOnly.worldGdpDeltaPct + 2.5);
   });
+
+  it('gives aging high-health-spend nations a bigger Biotech Healthspan dividend than young economies', () => {
+    const bio = runSimulation(dataset, {
+      ...EMPTY_SIMULATION,
+      techShifts: { biotech_healthspan_boom: 85 },
+      durationMonths: 24,
+    });
+
+    expect(bio.countryImpacts.JPN.gdpDeltaPct).toBeGreaterThan(4.0);
+    expect(bio.countryImpacts.USA.gdpDeltaPct).toBeGreaterThan(4.0);
+    expect(bio.countryImpacts.JPN.gdpDeltaPct).toBeGreaterThan(bio.countryImpacts.NGA.gdpDeltaPct + 2.5);
+  });
+
+  it('neutralizes Global Breadbasket & Fertilizer Crunch when Precision Fermentation & AgTech scale', () => {
+    const foodCrunch = SCENARIO_PRESETS.find((p) => p.id === 'grain_fertilizer_shock')!;
+    const rawShock = runSimulation(dataset, { ...foodCrunch.config, activePresetId: null });
+    const withAgTech = runSimulation(dataset, {
+      ...foodCrunch.config,
+      techShifts: { agritech_food_abundance: 90, desalination_water_tech: 70 },
+      activePresetId: null,
+    });
+
+    // Egypt (arid, food-importing) sees dramatic GDP and CPI relief
+    expect(withAgTech.countryImpacts.EGY.gdpDeltaPct).toBeGreaterThan(
+      rawShock.countryImpacts.EGY.gdpDeltaPct + 4.0
+    );
+    expect(withAgTech.countryImpacts.EGY.inflationDeltaPct).toBeLessThan(
+      rawShock.countryImpacts.EGY.inflationDeltaPct - 3.0
+    );
+  });
+
+  it('amplifies Desalination gains in arid economies when combined with Nuclear or Fusion power', () => {
+    const desalOnly = runSimulation(dataset, {
+      ...EMPTY_SIMULATION,
+      techShifts: { desalination_water_tech: 80 },
+      durationMonths: 24,
+    });
+    const desalPlusNuclear = runSimulation(dataset, {
+      ...EMPTY_SIMULATION,
+      techShifts: { desalination_water_tech: 80, nuclear_renaissance: 80 },
+      durationMonths: 24,
+    });
+
+    expect(desalPlusNuclear.countryImpacts.EGY.gdpDeltaPct).toBeGreaterThan(
+      desalOnly.countryImpacts.EGY.gdpDeltaPct + 1.5
+    );
+  });
+
+  it('models Humanoid Robotics as a boom for aging manufacturing giants and a reshoring headwind for low-wage assembly hubs', () => {
+    const robots = runSimulation(dataset, {
+      ...EMPTY_SIMULATION,
+      techShifts: { humanoid_robotics_wave: 85 },
+      durationMonths: 18,
+    });
+
+    expect(robots.countryImpacts.JPN.gdpDeltaPct).toBeGreaterThan(2.5);
+    expect(robots.countryImpacts.DEU.gdpDeltaPct).toBeGreaterThan(2.0);
+    expect(robots.countryImpacts.BGD.gdpDeltaPct).toBeLessThan(-1.0);
+    expect(robots.countryImpacts.VNM.gdpDeltaPct).toBeLessThan(-1.0);
+  });
 });

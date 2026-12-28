@@ -58,6 +58,9 @@ export interface CountryMacroMetrics {
   internetUsersPct: number | null;
   renewableEnergyPct: number | null;
   electricityAccessPct: number | null;
+  pop65PlusPct: number | null;
+  healthSpendPctGdp: number | null;
+  arableLandPct: number | null;
 }
 
 export interface StabilityPillars {
@@ -147,7 +150,7 @@ export interface TechShiftDefinition {
   id: string;
   name: string;
   shortName: string;
-  domain: 'power' | 'ai' | 'materials';
+  domain: 'power' | 'ai' | 'bio' | 'food' | 'robotics' | 'materials';
   polarity: 'breakthrough' | 'disruptive' | 'wildcard';
   tagline: string;
   description: string;
@@ -241,7 +244,7 @@ export interface ScenarioPreset {
   id: string;
   name: string;
   tagline: string;
-  category: 'chokepoint' | 'resource' | 'compound' | 'power' | 'ai';
+  category: 'chokepoint' | 'resource' | 'compound' | 'power' | 'ai' | 'bio' | 'food';
   description: string;
   realWorldBasis: string;
   config: Omit<SimulationConfig, 'activePresetId'>;
