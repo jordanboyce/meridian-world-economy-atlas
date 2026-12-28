@@ -208,4 +208,13 @@ describe('Tech, Power & AI Paradigm Shifts and Cross-Interactions', () => {
     expect(robots.countryImpacts.BGD.gdpDeltaPct).toBeLessThan(-1.0);
     expect(robots.countryImpacts.VNM.gdpDeltaPct).toBeLessThan(-1.0);
   });
+
+  it('creates food-importer boom (Egypt) vs bulk agro-exporter pressure (Argentina, New Zealand) under AgTech Revolution', () => {
+    const agPreset = SCENARIO_PRESETS.find((p) => p.id === 'agritech_food_revolution')!;
+    const res = runSimulation(dataset, { ...agPreset.config, activePresetId: agPreset.id });
+
+    expect(res.countryImpacts.EGY.gdpDeltaPct).toBeGreaterThan(5.0);
+    expect(res.countryImpacts.ARG.gdpDeltaPct).toBeLessThan(-1.0);
+    expect(res.countryImpacts.NZL.gdpDeltaPct).toBeLessThan(-1.0);
+  });
 });

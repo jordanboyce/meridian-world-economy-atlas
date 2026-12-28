@@ -695,16 +695,19 @@ export function runSimulation(
     }
 
     if (agriTech > 0) {
-      const agroExporterDrag = foodExp > 0.25 ? clamp((foodExp - 0.22) * 5.2, 0, 3.8) : 0;
-      const foodSecurityGain =
-        agriTech * slowCurve * (0.55 + foodImp * 6.5 + arableScarcity * 2.4 + rdShare * 1.1);
+      const isBulkAgroExporter = foodExp > 0.28 && foodImp < 0.12;
+      const agroExporterDrag = foodExp > 0.25 ? clamp((foodExp - 0.22) * 11.5, 0, 7.2) : 0;
+      const foodSecurityGain = isBulkAgroExporter
+        ? agriTech * slowCurve * (0.25 + rdShare * 0.65)
+        : agriTech * slowCurve * (0.35 + foodImp * 6.8 + arableScarcity * 1.9 + rdShare * 0.9);
       const netDelta = foodSecurityGain - agriTech * slowCurve * agroExporterDrag;
 
       gdpHit += netDelta;
-      cpiShock -= agriTech * slowCurve * (0.95 + foodImp * 5.5);
-      agrHit += foodSecurityGain * 1.5 - agriTech * agroExporterDrag * 3.8;
-      mfgHit += agriTech * slowCurve * rdShare * 1.2;
-      if (foodSecurityGain > 1.2) extraStabilityBonus += Math.min(9, foodSecurityGain * 1.4);
+      cpiShock -= agriTech * slowCurve * (0.75 + foodImp * 5.2);
+      agrHit += foodSecurityGain * 1.4 - agriTech * agroExporterDrag * 4.2;
+      mfgHit += agriTech * slowCurve * rdShare * 1.1;
+      if (netDelta > 1.2) extraStabilityBonus += Math.min(9, netDelta * 1.4);
+      if (netDelta < -1.0) extraStabilityPenalty += Math.abs(netDelta) * 1.7;
 
       if (Math.abs(netDelta) >= 0.45) {
         channels.push({
@@ -721,11 +724,12 @@ export function runSimulation(
 
     if (desalWater > 0) {
       const isAridHub = ARID_WATER_HUBS.has(country.iso3);
-      const waterUrgency = (isAridHub ? 1.65 : 0.3) + arableScarcity * 1.4 + sunBeltFactor * 0.85;
-      const gain = desalWater * slowCurve * waterUrgency * 1.35 * desalPowerSynergy;
+      const severeArableScarcity = (m.arableLandPct ?? 14) < 7 ? 1.1 : 0.15;
+      const waterUrgency = isAridHub ? 1.7 + arableScarcity * 1.1 : severeArableScarcity * sunBeltFactor;
+      const gain = desalWater * slowCurve * waterUrgency * 1.25 * desalPowerSynergy;
 
       gdpHit += gain;
-      cpiShock -= desalWater * slowCurve * (0.35 + (isAridHub ? 1.15 : 0.25));
+      cpiShock -= desalWater * slowCurve * (isAridHub ? 1.25 : 0.2);
       agrHit += gain * 2.1;
       energyHit += isAridHub ? gain * 0.9 : 0;
       if (gain > 1.0) extraStabilityBonus += Math.min(7, gain * 1.3);
