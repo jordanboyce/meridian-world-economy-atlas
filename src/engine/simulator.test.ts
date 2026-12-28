@@ -255,4 +255,47 @@ describe('Tech, Power & AI Paradigm Shifts and Cross-Interactions', () => {
     expect(res.countryImpacts.SGP.gdpDeltaPct).toBeLessThan(-3.5);
     expect(res.countryImpacts.GBR.gdpDeltaPct).toBeLessThan(-2.5);
   });
+
+  it('propagates Cuba Strike & Caribbean Escalation across Cuba, Caribbean neighbors, and Gulf LNG corridors', () => {
+    const cubaPreset = SCENARIO_PRESETS.find((p) => p.id === 'cuba_caribbean_escalation')!;
+    const res = runSimulation(dataset, { ...cubaPreset.config, activePresetId: cubaPreset.id });
+
+    expect(res.countryImpacts.CUB.gdpDeltaPct).toBeLessThan(-18);
+    expect(res.countryImpacts.JAM.gdpDeltaPct).toBeLessThan(-5);
+    expect(res.countryImpacts.DOM.gdpDeltaPct).toBeLessThan(-4);
+    expect(res.countryImpacts.MEX.gdpDeltaPct).toBeLessThan(-2);
+    expect(res.severedCorridorIds).toContain('usa-dom-carib');
+    expect(res.severedCorridorIds).toContain('usa-nld-lng');
+  });
+
+  it('spreads regional proximity contagion when War / Strike is triggered on any country', () => {
+    const res = runSimulation(dataset, {
+      ...EMPTY_SIMULATION,
+      countryShocks: [{ iso3: 'CUB', type: 'war_conflict', severity: 85 }],
+      durationMonths: 6,
+    });
+
+    // Nearby Jamaica & Bahamas receive geographic spillover; distant Australia barely affected
+    expect(res.countryImpacts.CUB.gdpDeltaPct).toBeLessThan(-14);
+    expect(res.countryImpacts.JAM.gdpDeltaPct).toBeLessThan(-1.5);
+    expect(res.countryImpacts.JAM.gdpDeltaPct).toBeLessThan(res.countryImpacts.AUS.gdpDeltaPct - 1.0);
+  });
+
+  it('mitigates Undersea Cable sabotage when Orbital LEO Satellite Broadband is active', () => {
+    const sabOnly = runSimulation(dataset, {
+      ...EMPTY_SIMULATION,
+      techShifts: { subsea_sabotage: 85 },
+      durationMonths: 6,
+    });
+    const withLeo = runSimulation(dataset, {
+      ...EMPTY_SIMULATION,
+      techShifts: { subsea_sabotage: 85, orbital_space_broadband: 85 },
+      durationMonths: 6,
+    });
+
+    expect(withLeo.countryImpacts.GBR.gdpDeltaPct).toBeGreaterThan(
+      sabOnly.countryImpacts.GBR.gdpDeltaPct + 1.5
+    );
+    expect(withLeo.activeSynergies.some((s) => s.includes('Subsea Cable'))).toBe(true);
+  });
 });

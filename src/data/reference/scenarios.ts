@@ -2,6 +2,54 @@ import type { ScenarioPreset } from '../../types/economy';
 
 export const SCENARIO_PRESETS: ScenarioPreset[] = [
   {
+    id: 'cuba_caribbean_escalation',
+    name: 'Cuba Strike & Caribbean Escalation (Dec 2026)',
+    tagline: 'Havana airstrikes, fuel blockade, Caribbean war-risk & secondary sanctions',
+    category: 'war',
+    description:
+      'Models repercussions of the Dec 28, 2026 US precision airstrikes on Havana Harbor following the year-long fuel blockade: acute Cuban economic collapse, Straits of Florida & Caribbean shipping/aviation war-risk spikes, secondary sanctions friction, and regional migration & tourism spillovers.',
+    realWorldBasis: 'Dec 28, 2026 Havana Harbor strike, FAA Cuba airspace halt, ECLAC ~12% Cuban contraction & marine war-risk insurance alerts.',
+    config: {
+      chokepointShocks: { florida_caribbean: 65, panama: 25 },
+      resourceShocks: { crude_oil: 6 },
+      techShifts: { caribbean_conflict: 85, settlement_fragmentation: 20 },
+      countryShocks: [{ iso3: 'CUB', type: 'war_conflict', severity: 90 }],
+      durationMonths: 6,
+    },
+  },
+  {
+    id: 'multi_front_war_shock',
+    name: 'Multi-Front Regional War & War-Risk Spike',
+    tagline: 'Simultaneous Persian Gulf, Black Sea & Caribbean kinetic escalation',
+    category: 'war',
+    description:
+      'Escalating regional wars across the Middle East, Eastern Europe, and the Caribbean spike marine war-risk insurance, energy prices, and global fiscal deficits simultaneously.',
+    realWorldBasis: 'IMF geopolitical war spillover stress tests + multi-theater chokepoint risk.',
+    config: {
+      chokepointShocks: { hormuz: 65, suez: 70, bosporus: 75, florida_caribbean: 40 },
+      resourceShocks: { crude_oil: 22, natural_gas: 18, staple_grains: 18 },
+      techShifts: { regional_war_escalation: 85 },
+      countryShocks: [],
+      durationMonths: 12,
+    },
+  },
+  {
+    id: 'sanctions_subsea_hybrid',
+    name: 'Great-Power Trade War & Subsea Sabotage',
+    tagline: 'Secondary sanctions bloc + hybrid attacks on undersea cables & pipelines',
+    category: 'war',
+    description:
+      'Sweeping East-West tariff/sanctions blocs coincide with covert sabotage of subsea fiber cables and offshore energy pipelines, straining global finance and European/Asian grids.',
+    realWorldBasis: 'IMF geoeconomic fragmentation scenarios + NATO critical undersea infrastructure threat models.',
+    config: {
+      chokepointShocks: { danish_straits: 45, taiwan_strait: 40 },
+      resourceShocks: { natural_gas: 15 },
+      techShifts: { sanctions_trade_war: 85, subsea_sabotage: 75, settlement_fragmentation: 45 },
+      countryShocks: [],
+      durationMonths: 12,
+    },
+  },
+  {
     id: 'hormuz_closure',
     name: 'Strait of Hormuz Blockade',
     tagline: '21% of global oil & 20% of LNG severed for 6 months',

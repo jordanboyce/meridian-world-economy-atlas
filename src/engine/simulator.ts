@@ -36,6 +36,24 @@ const LOW_WAGE_ASSEMBLY_HUBS = new Set(['BGD', 'VNM', 'KHM', 'IDN', 'MEX', 'MAR'
 const FINANCIAL_CLEARING_HUBS = new Set(['USA', 'GBR', 'CHE', 'SGP', 'LUX', 'JPN', 'NLD', 'DEU', 'FRA', 'CAN', 'AUS', 'IRL', 'KOR']);
 const SPACE_LAUNCH_HUBS = new Set(['USA', 'CHN', 'FRA', 'IND', 'JPN', 'DEU', 'GBR', 'KOR', 'NZL', 'ITA']);
 const CLEAN_GRID_EXPORTERS = new Set(['NOR', 'SWE', 'FRA', 'CAN', 'CHE', 'ISL', 'CRI', 'BRA', 'NZL', 'AUT', 'FIN']);
+const CARIBBEAN_BASIN_WEIGHT: Record<string, number> = {
+  CUB: 1.4, BHS: 0.95, JAM: 0.9, HTI: 0.88, DOM: 0.8, TTO: 0.72, VEN: 0.78, NIC: 0.68,
+  MEX: 0.52, COL: 0.48, PAN: 0.54, CRI: 0.48, HND: 0.5, GTM: 0.45, USA: 0.28, CAN: 0.2,
+  RUS: 0.24, ESP: 0.18,
+};
+const SANCTION_CONNECTOR_HUBS = new Set(['MEX', 'IND', 'VNM', 'ARE', 'TUR', 'BRA', 'IDN', 'MAR', 'POL']);
+const SUBSEA_CABLE_HUBS = new Set(['GBR', 'IRL', 'NOR', 'DEU', 'NLD', 'SGP', 'JPN', 'TWN', 'USA', 'EGY', 'FRA', 'ITA']);
+
+function haversineKm(a: [number, number], b: [number, number]): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(b[1] - a[1]);
+  const dLon = toRad(b[0] - a[0]);
+  const lat1 = toRad(a[1]);
+  const lat2 = toRad(b[1]);
+  const h =
+    Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
 
 function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
@@ -123,6 +141,10 @@ export function runSimulation(
   const orbitalSpace = (tech.orbital_space_broadband ?? 0) / 100;
   const climateCbam = (tech.climate_carbon_shock ?? 0) / 100;
   const settlementSplit = (tech.settlement_fragmentation ?? 0) / 100;
+  const caribbeanWar = (tech.caribbean_conflict ?? 0) / 100;
+  const multiFrontWar = (tech.regional_war_escalation ?? 0) / 100;
+  const sanctionsWar = (tech.sanctions_trade_war ?? 0) / 100;
+  const subseaSabotage = (tech.subsea_sabotage ?? 0) / 100;
 
   // Cross-domain interaction multipliers
   const fossilShockDamper = 1 - clamp(nuclear * 0.45 + fusion * 0.65 + gridStorage * 0.3, 0, 0.78);
@@ -130,6 +152,7 @@ export function runSimulation(
   const foodShockDamper = 1 - clamp(agriTech * 0.55 + desalWater * 0.2, 0, 0.68);
   const climateDamper = 1 - clamp(nuclear * 0.25 + fusion * 0.45 + gridStorage * 0.25 + agriTech * 0.25, 0, 0.7);
   const gridCrunchMitigation = 1 - clamp(nuclear * 0.55 + fusion * 0.85 + gridStorage * 0.35, 0, 0.9);
+  const subseaSpaceMitigation = 1 - clamp(orbitalSpace * 0.42, 0, 0.42);
   const desalPowerSynergy = 1 + clamp(nuclear * 0.35 + fusion * 0.55 + gridStorage * 0.25, 0, 0.75);
   const aiSemiAmplifier = 1 + aiProd * 0.35 + roboticsWave * 0.2;
   const greenflationAmplifier = 1 + gridStorage * 0.32 + roboticsWave * 0.25;
@@ -174,6 +197,11 @@ export function runSimulation(
   if (climateCbam > 0.2 && climateDamper < 0.88) {
     activeSynergies.push(
       `Clean power & AgTech cut Climate/CBAM damage by ${Math.round((1 - climateDamper) * 100)}%`
+    );
+  }
+  if (subseaSabotage > 0.2 && subseaSpaceMitigation < 0.92) {
+    activeSynergies.push(
+      `LEO Satellite Broadband offsets ${Math.round((1 - subseaSpaceMitigation) * 100)}% of Subsea Cable sabotage`
     );
   }
   if ((config.resourceShocks.advanced_semiconductors ?? 0) > 0 && aiSemiAmplifier > 1.1) {
@@ -232,13 +260,35 @@ export function runSimulation(
     if (settlementSplit > 0) {
       disruption = Math.max(disruption, settlementSplit * 0.24);
     }
+    if (multiFrontWar > 0 && corridor.chokepoints.length > 0) {
+      disruption = Math.max(disruption, multiFrontWar * 0.35);
+    }
+    if (
+      sanctionsWar > 0 &&
+      (corridor.fromIso3 === 'CHN' ||
+        corridor.toIso3 === 'CHN' ||
+        corridor.fromIso3 === 'RUS' ||
+        corridor.toIso3 === 'USA')
+    ) {
+      disruption = Math.max(disruption, sanctionsWar * 0.48);
+    }
+    if (caribbeanWar > 0 && corridor.chokepoints.includes('florida_caribbean')) {
+      disruption = Math.max(disruption, caribbeanWar * 0.58);
+    }
 
     for (const cs of config.countryShocks) {
       if (cs.iso3 === corridor.fromIso3) {
-        const mult = cs.type === 'export_ban' ? 0.95 : cs.type === 'industrial_halt' ? 0.85 : 0.45;
+        const mult =
+          cs.type === 'war_conflict'
+            ? 0.95
+            : cs.type === 'export_ban'
+              ? 0.95
+              : cs.type === 'industrial_halt'
+                ? 0.85
+                : 0.45;
         disruption = Math.max(disruption, (cs.severity / 100) * mult);
-      } else if (cs.iso3 === corridor.toIso3 && cs.type === 'financial_crisis') {
-        disruption = Math.max(disruption, (cs.severity / 100) * 0.5);
+      } else if (cs.iso3 === corridor.toIso3 && (cs.type === 'financial_crisis' || cs.type === 'war_conflict')) {
+        disruption = Math.max(disruption, (cs.severity / 100) * (cs.type === 'war_conflict' ? 0.8 : 0.5));
       }
     }
 
@@ -938,30 +988,151 @@ export function runSimulation(
       }
     }
 
-    // --- 1D. Country-Specific Direct Shocks ---
+    if (caribbeanWar > 0) {
+      const basinW = CARIBBEAN_BASIN_WEIGHT[country.iso3] ?? 0;
+      const regionalHit =
+        basinW > 0
+          ? caribbeanWar * fastCurve * basinW * (country.iso3 === 'CUB' ? 5.8 : 3.2)
+          : caribbeanWar * fastCurve * 0.22 * tradeOpenFactor;
+      gdpHit -= regionalHit;
+      cpiShock +=
+        basinW > 0
+          ? caribbeanWar * fastCurve * basinW * (country.iso3 === 'CUB' ? 6.5 : 2.1)
+          : caribbeanWar * fastCurve * 0.25;
+      tradeDisruptedPct += basinW * caribbeanWar * 34;
+      srvHit -= regionalHit * 1.45;
+      if (basinW >= 0.45) extraStabilityPenalty += regionalHit * 1.7;
+
+      if (regionalHit >= 0.35) {
+        channels.push({
+          source: 'Cuba / Caribbean War',
+          label:
+            country.iso3 === 'CUB'
+              ? 'Havana airstrikes, fuel blockade & airspace/port collapse'
+              : basinW >= 0.45
+                ? 'Caribbean airspace closures, war-risk marine insurance & tourism/migration spillover'
+                : 'Secondary sanctions friction & Western Hemisphere risk-off repricing',
+          contributionPct: Number((-regionalHit).toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
+    if (multiFrontWar > 0) {
+      const emFragility = (country.importCoverMonths ?? 5) < 4 ? 1.45 : 1.0;
+      const energyHitMult = 0.55 + fuelImp * 2.4 + foodImp * 1.6;
+      const warDrag = multiFrontWar * fastCurve * energyHitMult * tradeOpenFactor * 2.1 * emFragility;
+      gdpHit -= warDrag;
+      cpiShock += multiFrontWar * fastCurve * (1.8 + fuelImp * 4.5 + foodImp * 3.0);
+      tradeDisruptedPct += multiFrontWar * 16;
+      mfgHit -= warDrag * 1.3;
+      srvHit -= warDrag * 0.9;
+      extraStabilityPenalty += warDrag * 1.3;
+
+      if (warDrag >= 0.5) {
+        channels.push({
+          source: 'Multi-Front War',
+          label: 'Global marine war-risk insurance spike, energy inflation & flight-to-safety stress',
+          contributionPct: Number((-warDrag).toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
+    if (sanctionsWar > 0) {
+      const isConnector = SANCTION_CONNECTOR_HUBS.has(country.iso3);
+      const blocExposure = (0.45 + tradeOpenFactor * 0.95 + mfgShare * 2.4);
+      const netDelta = isConnector
+        ? sanctionsWar * slowCurve * (0.95 - blocExposure * 0.35)
+        : -sanctionsWar * slowCurve * blocExposure * 1.65;
+      gdpHit += netDelta;
+      cpiShock += sanctionsWar * slowCurve * (1.2 + tradeOpenFactor * 1.1);
+      tradeDisruptedPct += isConnector ? sanctionsWar * 8 : sanctionsWar * 24;
+      mfgHit += netDelta * 1.6;
+
+      if (Math.abs(netDelta) >= 0.4) {
+        channels.push({
+          source: 'Trade War / Sanctions',
+          label:
+            netDelta >= 0
+              ? 'Neutral connector economy captures rerouted supply chains & assembly'
+              : 'Retaliatory tariffs & secondary sanctions fracture export markets',
+          contributionPct: Number(netDelta.toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
+    if (subseaSabotage > 0) {
+      const isSubseaHub = SUBSEA_CABLE_HUBS.has(country.iso3);
+      const cableExposure = (isSubseaHub ? 1.85 : 0.35) * digitalShare * (0.5 + srvShare * 0.8);
+      const hit = subseaSabotage * fastCurve * cableExposure * 3.6 * subseaSpaceMitigation;
+      gdpHit -= hit;
+      cpiShock += subseaSabotage * fastCurve * (isSubseaHub ? 1.6 : 0.45);
+      srvHit -= hit * 1.65;
+      energyHit -= isSubseaHub && country.region.includes('Europe') ? subseaSabotage * 5.0 : 0;
+      extraStabilityPenalty += hit * 1.4;
+
+      if (hit >= 0.45) {
+        channels.push({
+          source: 'Subsea Sabotage',
+          label: 'Undersea fiber-optic & offshore pipeline sabotage disrupts clearing & grids',
+          contributionPct: Number((-hit).toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
+    // --- 1D. Country-Specific Direct Shocks + Geographic War Contagion ---
     for (const cs of config.countryShocks) {
       if (cs.severity <= 0) continue;
       const sev = cs.severity / 100;
       const durMult = durationAmplifier(config.durationMonths, 1.5);
       if (cs.iso3 === country.iso3) {
         const directHit =
-          cs.type === 'industrial_halt'
-            ? 14.5 * sev * durMult
-            : cs.type === 'export_ban'
-              ? 8.5 * sev * tradeOpenFactor * durMult
-              : 10.5 * sev * durMult;
+          cs.type === 'war_conflict'
+            ? 18.5 * sev * durMult
+            : cs.type === 'industrial_halt'
+              ? 14.5 * sev * durMult
+              : cs.type === 'export_ban'
+                ? 8.5 * sev * tradeOpenFactor * durMult
+                : 10.5 * sev * durMult;
         gdpHit -= directHit;
-        cpiShock += (cs.type === 'financial_crisis' ? 7.5 : 4.2) * sev;
-        tradeDisruptedPct += 55 * sev;
-        exportRevDelta -= 42 * sev;
-        mfgHit -= directHit * 1.4;
-        srvHit -= directHit * 0.8;
+        cpiShock += (cs.type === 'war_conflict' ? 9.5 : cs.type === 'financial_crisis' ? 7.5 : 4.2) * sev;
+        tradeDisruptedPct += (cs.type === 'war_conflict' ? 72 : 55) * sev;
+        exportRevDelta -= (cs.type === 'war_conflict' ? 60 : 42) * sev;
+        mfgHit -= directHit * 1.45;
+        srvHit -= directHit * 1.1;
+        if (cs.type === 'war_conflict') extraStabilityPenalty += 14 * sev;
         channels.push({
           source: country.name,
-          label: `Epicenter ${cs.type.replace('_', ' ')} (${cs.severity}% severity)`,
+          label:
+            cs.type === 'war_conflict'
+              ? `Direct kinetic conflict / military strike (${cs.severity}% intensity)`
+              : `Epicenter ${cs.type.replace('_', ' ')} (${cs.severity}% severity)`,
           contributionPct: Number((-directHit).toFixed(2)),
           order: 1,
         });
+      } else if (cs.type === 'war_conflict') {
+        const epicenter = countryByIso3.get(cs.iso3);
+        if (epicenter) {
+          const distKm = haversineKm(country.coords, epicenter.coords);
+          if (distKm <= 1850) {
+            const prox = clamp(1 - distKm / 1850, 0.1, 1);
+            const spilloverHit = prox * sev * 2.8 * (0.7 + tradeOpenFactor * 0.4);
+            gdpHit -= spilloverHit;
+            cpiShock += prox * sev * 1.35;
+            srvHit -= spilloverHit * 1.3;
+            if (spilloverHit >= 0.35) {
+              channels.push({
+                source: `${epicenter.name} Spillover`,
+                label: `Regional conflict contagion (~${Math.round(distKm)} km from ${epicenter.name})`,
+                contributionPct: Number((-spilloverHit).toFixed(2)),
+                order: 2,
+              });
+            }
+          }
+        }
       }
     }
 

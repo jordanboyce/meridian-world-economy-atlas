@@ -60,7 +60,7 @@ export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
       return s.domain === 'ai' || s.domain === 'robotics' || s.domain === 'space' || s.domain === 'materials';
     }
     if (tab === 'bio_food') return s.domain === 'bio' || s.domain === 'food';
-    if (tab === 'finance') return s.domain === 'finance';
+    if (tab === 'finance') return s.domain === 'war' || s.domain === 'finance';
     return false;
   });
 
@@ -155,9 +155,9 @@ export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
                 ['power_climate', 'Power & Climate', <Zap size={12} key="z" />],
                 ['ai_space', 'AI, Robots & Space', <Bot size={12} key="b" />],
                 ['bio_food', 'Bio & Food', <HeartPulse size={12} key="h" />],
-                ['finance', 'Money & Rails', <Landmark size={12} key="f" />],
-                ['reserves', 'Reserves (11)', <Pickaxe size={12} key="p" />],
-                ['chokepoints', 'Chokepoints (7)', <Anchor size={12} key="a" />],
+                ['finance', 'War & Finance', <Landmark size={12} key="f" />],
+                ['reserves', `Reserves (${WORLD_ECONOMY_DATA.resources.length})`, <Pickaxe size={12} key="p" />],
+                ['chokepoints', `Chokepoints (${WORLD_ECONOMY_DATA.chokepoints.length})`, <Anchor size={12} key="a" />],
               ] as const
             ).map(([key, label, icon]) => (
               <button

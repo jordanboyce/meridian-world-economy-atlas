@@ -597,9 +597,21 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                       strokeWidth={isSelected ? 1.8 : 1.2}
                     />
                     <text
-                      x={cp.id === 'hormuz' ? 10 : cp.id === 'suez' ? -10 : 0}
-                      y={cp.id === 'hormuz' ? 14 : -9}
-                      textAnchor={cp.id === 'hormuz' ? 'start' : cp.id === 'suez' ? 'end' : 'middle'}
+                      x={
+                        cp.id === 'hormuz' || cp.id === 'florida_caribbean'
+                          ? 10
+                          : cp.id === 'suez'
+                            ? -10
+                            : 0
+                      }
+                      y={cp.id === 'hormuz' || cp.id === 'panama' ? 14 : -9}
+                      textAnchor={
+                        cp.id === 'hormuz' || cp.id === 'florida_caribbean'
+                          ? 'start'
+                          : cp.id === 'suez'
+                            ? 'end'
+                            : 'middle'
+                      }
                       fill={isDisrupted ? '#f7b2ab' : '#e8dcc2'}
                       fontSize={8.2}
                       fontWeight={600}

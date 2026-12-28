@@ -127,6 +127,24 @@ export const MARITIME_CHOKEPOINTS: MaritimeChokepoint[] = [
       'Primary maritime exit for Baltic industrial trade, Scandinavian forestry/metals, Polish/German port logistics, and Baltic seaborne crude and potash flows.',
     affectedRegions: ['Europe', 'Central Asia'],
   },
+  {
+    id: 'florida_caribbean',
+    name: 'Straits of Florida & Caribbean Sea',
+    shortName: 'Florida / Caribbean',
+    coords: [-81.4, 23.9],
+    region: 'Caribbean / Gulf of Mexico',
+    globalTradeSharePct: 4.8,
+    globalOilSharePct: 3.6,
+    globalLngSharePct: 5.5,
+    dailyValueBillionUsd: 1.85,
+    primaryCommodities: ['energy', 'food', 'manufacturing'],
+    rerouteDaysAdded: 6,
+    rerouteCostMultiplier: 1.75,
+    sourceCitation: 'U.S. EIA Gulf Coast Export Flows; UNCTAD Caribbean Maritime Traffic; Lloyd’s War-Risk Corridors',
+    description:
+      'Critical gateway linking US Gulf Coast LNG, refined fuels, and grain exports with the Atlantic, Panama Canal approaches, and Caribbean island lifelines. Vulnerable to naval blockades, airspace closures, and war-risk insurance spikes.',
+    affectedRegions: ['Latin America & Caribbean', 'North America', 'Europe'],
+  },
 ];
 
 /**
@@ -168,5 +186,10 @@ export const CHOKEPOINT_COUNTRY_EXPOSURE: Record<string, Record<string, number>>
   danish_straits: {
     FIN: 0.62, EST: 0.66, LVA: 0.64, LTU: 0.62, POL: 0.46, SWE: 0.52, DNK: 0.48, RUS: 0.26,
     DEU: 0.22, NOR: 0.20, NLD: 0.18, GBR: 0.14, BLR: 0.34,
+  },
+  florida_caribbean: {
+    CUB: 0.95, BHS: 0.72, JAM: 0.68, HTI: 0.65, DOM: 0.58, TTO: 0.54, VEN: 0.48, NIC: 0.46,
+    PAN: 0.38, MEX: 0.34, COL: 0.32, CRI: 0.34, HND: 0.36, GTM: 0.32, USA: 0.15, CAN: 0.12,
+    ESP: 0.09, NLD: 0.09, GBR: 0.08, RUS: 0.08, BRA: 0.09,
   },
 };

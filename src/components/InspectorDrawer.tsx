@@ -715,9 +715,10 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
               <Flame size={12} /> Shock {selectedCountry.name}
             </h3>
           </div>
-          <div className="shock-action-row">
+          <div className="shock-action-row" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
             {(
               [
+                ['war_conflict', 'War / Strike'],
                 ['export_ban', 'Export Ban'],
                 ['industrial_halt', 'Industry Halt'],
                 ['financial_crisis', 'Debt Crisis'],

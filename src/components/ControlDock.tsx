@@ -52,12 +52,12 @@ const LENS_OPTIONS: { id: MapLens; label: string; icon: React.ReactNode }[] = [
 ];
 
 const FEATURED_PRESET_IDS = [
+  'cuba_caribbean_escalation',
   'hormuz_closure',
   'nuclear_renaissance_wave',
   'commercial_fusion_shock',
   'ai_unexpected_black_swan',
   'agritech_food_revolution',
-  'climate_cbam_crunch',
 ];
 
 export const ControlDock: React.FC<ControlDockProps> = ({
@@ -197,28 +197,35 @@ export const ControlDock: React.FC<ControlDockProps> = ({
           aria-label="Choose a global scenario preset"
         >
           <option value="">Choose any of {SCENARIO_PRESETS.length} global scenarios…</option>
-          <optgroup label="Power & Climate">
+          <optgroup label="War &amp; Geopolitics">
+            {SCENARIO_PRESETS.filter((p) => p.category === 'war').map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="Power &amp; Climate">
             {SCENARIO_PRESETS.filter((p) => p.category === 'power' || p.category === 'climate').map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
               </option>
             ))}
           </optgroup>
-          <optgroup label="AI, Robotics & Finance">
+          <optgroup label="AI, Robotics &amp; Finance">
             {SCENARIO_PRESETS.filter((p) => p.category === 'ai' || p.category === 'finance').map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
               </option>
             ))}
           </optgroup>
-          <optgroup label="Healthcare, Bio & Food">
+          <optgroup label="Healthcare, Bio &amp; Food">
             {SCENARIO_PRESETS.filter((p) => p.category === 'bio' || p.category === 'food').map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
               </option>
             ))}
           </optgroup>
-          <optgroup label="Supply Chain & Resource Shocks">
+          <optgroup label="Supply Chain &amp; Resource Shocks">
             {SCENARIO_PRESETS.filter(
               (p) => p.category === 'chokepoint' || p.category === 'resource' || p.category === 'compound'
             ).map((p) => (
@@ -243,12 +250,12 @@ export const ControlDock: React.FC<ControlDockProps> = ({
                 onClick={() => onApplyPreset(preset)}
               >
                 {preset.name
+                  .replace('Cuba Strike & Caribbean Escalation (Dec 2026)', 'Cuba Strike')
                   .replace('Global Nuclear Renaissance (SMR Takeoff)', 'Nuclear Takeoff')
                   .replace('Commercial Fusion Breakthrough', 'Fusion Power')
                   .replace('Strait of Hormuz Blockade', 'Hormuz Blockade')
                   .replace('Unexpected AI Black Swan (Cyber + Labor)', 'AI Black Swan')
-                  .replace('Precision Fermentation & AgTech Revolution', 'AgTech & Food')
-                  .replace('Climate Shock & Carbon Border Tariffs', 'Climate & CBAM')}
+                  .replace('Precision Fermentation & AgTech Revolution', 'AgTech & Food')}
               </button>
             );
           })}
@@ -286,7 +293,7 @@ export const ControlDock: React.FC<ControlDockProps> = ({
           onClick={onOpenLab}
         >
           <SlidersHorizontal size={12} />
-          <span>Mix 17 Frontiers, 11 Reserves &amp; 7 Chokepoints</span>
+          <span>Mix {TECH_SHIFTS.length} Forces, {WORLD_ECONOMY_DATA.resources.length} Reserves &amp; {WORLD_ECONOMY_DATA.chokepoints.length} Chokepoints</span>
         </button>
       </div>
 
