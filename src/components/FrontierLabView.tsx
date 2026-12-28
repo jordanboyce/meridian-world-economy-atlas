@@ -3,6 +3,7 @@ import {
   Anchor,
   ArrowRight,
   Bot,
+  Eye,
   HeartPulse,
   Landmark,
   Network,
@@ -47,7 +48,15 @@ interface FrontierLabViewProps {
   onReturnToMap: () => void;
 }
 
-type LabTab = 'power_climate' | 'ai_space' | 'bio_food' | 'finance' | 'reserves' | 'chokepoints' | 'graph';
+type LabTab =
+  | 'power_climate'
+  | 'ai_space'
+  | 'bio_food'
+  | 'finance'
+  | 'conspiracy'
+  | 'reserves'
+  | 'chokepoints'
+  | 'graph';
 
 export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
   simConfig,
@@ -89,7 +98,10 @@ export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
       return (
         s.name.toLowerCase().includes(q) ||
         s.tagline.toLowerCase().includes(q) ||
-        s.domain.toLowerCase().includes(q)
+        s.domain.toLowerCase().includes(q) ||
+        s.description.toLowerCase().includes(q) ||
+        (s.realityCheck?.toLowerCase().includes(q) ?? false) ||
+        (s.searchAliases?.some((alias) => alias.toLowerCase().includes(q)) ?? false)
       );
     }
     if (tab === 'power_climate') return s.domain === 'power' || s.domain === 'climate';
@@ -98,6 +110,7 @@ export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
     }
     if (tab === 'bio_food') return s.domain === 'bio' || s.domain === 'food';
     if (tab === 'finance') return s.domain === 'war' || s.domain === 'finance';
+    if (tab === 'conspiracy') return s.domain === 'conspiracy';
     return false;
   });
 
@@ -195,6 +208,7 @@ export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
                 ['ai_space', 'AI, Robots & Space', <Bot size={12} key="b" />],
                 ['bio_food', 'Bio & Food', <HeartPulse size={12} key="h" />],
                 ['finance', 'War & Finance', <Landmark size={12} key="f" />],
+                ['conspiracy', 'Conspiracies', <Eye size={12} key="c" />],
                 ['reserves', `Reserves (${WORLD_ECONOMY_DATA.resources.length})`, <Pickaxe size={12} key="p" />],
                 ['chokepoints', `Chokepoints (${WORLD_ECONOMY_DATA.chokepoints.length})`, <Anchor size={12} key="a" />],
                 ['graph', 'Graph Theory', <Network size={12} key="g" />],
@@ -216,17 +230,37 @@ export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
             ))}
           </div>
 
-          <div className="map-search-box" style={{ width: 220, padding: '5px 10px' }}>
+          <div className="map-search-box" style={{ width: 245, padding: '5px 10px' }}>
             <Search size={13} color="#657c91" />
             <input
+              id="lab-search-input"
               type="text"
               className="map-search-input"
-              placeholder="Filter any force..."
+              placeholder="Search forces or theories (e.g. gold, ufo, bots)..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
         </div>
+
+        {!q && tab === 'conspiracy' && (
+          <div
+            id="conspiracy-framing-banner"
+            style={{
+              marginBottom: 16,
+              padding: '10px 13px',
+              borderRadius: 8,
+              background: 'rgba(76, 156, 178, 0.08)',
+              border: '1px solid rgba(76, 156, 178, 0.28)',
+              fontSize: 12,
+              color: '#b8cddc',
+              lineHeight: 1.5,
+            }}
+          >
+            <strong style={{ color: '#eef0ea' }}>Viral Theories &amp; “What-If” Stress Tests:</strong>{' '}
+            Popular social-media theories modeled strictly as hypothetical economic experiments. Each card includes a factual reality check—drag any slider (or stack with real-world shocks) to watch the world react on the right.
+          </div>
+        )}
 
         {/* Clean Minimalist Cards */}
         <div className="resource-grid">
@@ -269,9 +303,11 @@ export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
                               : '#e0a943',
                         }}
                       >
-                        {shift.polarity}
+                        {shift.domain === 'conspiracy' ? `what-if · ${shift.polarity}` : shift.polarity}
                       </span>
-                      <span className="preset-tag">{shift.domain}</span>
+                      <span className="preset-tag">
+                        {shift.domain === 'conspiracy' ? 'viral theory' : shift.domain}
+                      </span>
                     </div>
                     <h2
                       className="serif"
@@ -289,6 +325,22 @@ export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
                     <span style={{ color: '#e07a52', fontWeight: 600 }}>Exposed: </span>
                     {shift.losersSummary}
                   </div>
+
+                  {shift.realityCheck && (
+                    <div
+                      style={{
+                        fontSize: 11,
+                        color: '#9bb0c2',
+                        lineHeight: 1.45,
+                        padding: '7px 9px',
+                        borderRadius: 6,
+                        background: 'rgba(11, 20, 29, 0.75)',
+                        border: '1px solid var(--border-hairline)',
+                      }}
+                    >
+                      {shift.realityCheck}
+                    </div>
+                  )}
 
                   <div style={{ fontSize: 11, color: '#8ab4cc' }}>
                     <strong style={{ color: '#e0a943' }}>Synergy:</strong> {shift.interactionNote}

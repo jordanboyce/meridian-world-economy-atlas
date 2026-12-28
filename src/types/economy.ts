@@ -151,7 +151,7 @@ export interface TechShiftDefinition {
   id: string;
   name: string;
   shortName: string;
-  domain: 'power' | 'ai' | 'bio' | 'food' | 'robotics' | 'materials' | 'climate' | 'space' | 'finance' | 'war';
+  domain: 'power' | 'ai' | 'bio' | 'food' | 'robotics' | 'materials' | 'climate' | 'space' | 'finance' | 'war' | 'conspiracy';
   polarity: 'breakthrough' | 'disruptive' | 'wildcard';
   tagline: string;
   description: string;
@@ -160,6 +160,8 @@ export interface TechShiftDefinition {
   interactionNote: string;
   keyHubsIso3: string[];
   sourceBasis: string;
+  realityCheck?: string;
+  searchAliases?: string[];
 }
 
 export interface TradeCorridor {
@@ -246,7 +248,7 @@ export interface ScenarioPreset {
   id: string;
   name: string;
   tagline: string;
-  category: 'chokepoint' | 'resource' | 'compound' | 'power' | 'ai' | 'bio' | 'food' | 'climate' | 'finance' | 'war';
+  category: 'chokepoint' | 'resource' | 'compound' | 'power' | 'ai' | 'bio' | 'food' | 'climate' | 'finance' | 'war' | 'conspiracy';
   description: string;
   realWorldBasis: string;
   config: Omit<SimulationConfig, 'activePresetId'>;

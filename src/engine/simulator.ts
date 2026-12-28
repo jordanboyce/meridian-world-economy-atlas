@@ -146,14 +146,25 @@ export function runSimulation(
   const sanctionsWar = (tech.sanctions_trade_war ?? 0) / 100;
   const subseaSabotage = (tech.subsea_sabotage ?? 0) / 100;
 
+  // Viral Conspiracy / "What-If" Theory drivers
+  const fortKnoxEmpty = (tech.fort_knox_empty ?? 0) / 100;
+  const petrodollarCollapse = (tech.petrodollar_secret_pact ?? 0) / 100;
+  const deadInternet = (tech.dead_internet_collapse ?? 0) / 100;
+  const weatherControl = (tech.weather_geoengineering ?? 0) / 100;
+  const zeroPointEnergy = (tech.suppressed_zero_point ?? 0) / 100;
+  const uapDisclosure = (tech.uap_reverse_engineering ?? 0) / 100;
+  const pharmaCureLeak = (tech.pharma_cure_leak ?? 0) / 100;
+  const shadowCartel = (tech.blackrock_shadow_cartel ?? 0) / 100;
+
   // Cross-domain interaction multipliers
-  const fossilShockDamper = 1 - clamp(nuclear * 0.45 + fusion * 0.65 + gridStorage * 0.3, 0, 0.78);
-  const mineralShockDamper = 1 - clamp(aiMaterials * 0.6, 0, 0.62);
+  const fossilShockDamper =
+    1 - clamp(nuclear * 0.45 + fusion * 0.65 + gridStorage * 0.3 + zeroPointEnergy * 0.75 + uapDisclosure * 0.35, 0, 0.85);
+  const mineralShockDamper = 1 - clamp(aiMaterials * 0.6 + uapDisclosure * 0.25, 0, 0.7);
   const foodShockDamper = 1 - clamp(agriTech * 0.55 + desalWater * 0.2, 0, 0.68);
-  const climateDamper = 1 - clamp(nuclear * 0.25 + fusion * 0.45 + gridStorage * 0.25 + agriTech * 0.25, 0, 0.7);
-  const gridCrunchMitigation = 1 - clamp(nuclear * 0.55 + fusion * 0.85 + gridStorage * 0.35, 0, 0.9);
-  const subseaSpaceMitigation = 1 - clamp(orbitalSpace * 0.42, 0, 0.42);
-  const desalPowerSynergy = 1 + clamp(nuclear * 0.35 + fusion * 0.55 + gridStorage * 0.25, 0, 0.75);
+  const climateDamper = 1 - clamp(nuclear * 0.25 + fusion * 0.45 + gridStorage * 0.25 + agriTech * 0.25 + zeroPointEnergy * 0.45, 0, 0.75);
+  const gridCrunchMitigation = 1 - clamp(nuclear * 0.55 + fusion * 0.85 + gridStorage * 0.35 + zeroPointEnergy * 0.9, 0, 0.94);
+  const subseaSpaceMitigation = 1 - clamp(orbitalSpace * 0.42 + uapDisclosure * 0.25, 0, 0.55);
+  const desalPowerSynergy = 1 + clamp(nuclear * 0.35 + fusion * 0.55 + gridStorage * 0.25 + zeroPointEnergy * 0.6, 0, 0.85);
   const aiSemiAmplifier = 1 + aiProd * 0.35 + roboticsWave * 0.2;
   const greenflationAmplifier = 1 + gridStorage * 0.32 + roboticsWave * 0.25;
 
@@ -165,14 +176,14 @@ export function runSimulation(
     (config.resourceShocks.natural_gas ?? 0) > 0;
   if (hasFossilShock && fossilShockDamper < 0.92) {
     activeSynergies.push(
-      `Clean power cushions active oil/gas shocks by ${Math.round((1 - fossilShockDamper) * 100)}%`
+      `${zeroPointEnergy > 0.2 ? 'Zero-Point / Clean power' : 'Clean power'} cushions active oil/gas shocks by ${Math.round((1 - fossilShockDamper) * 100)}%`
     );
   }
   const hasMineralShock =
     (config.resourceShocks.rare_earths ?? 0) > 0 || (config.resourceShocks.lithium_cobalt ?? 0) > 0;
   if (hasMineralShock && mineralShockDamper < 0.92) {
     activeSynergies.push(
-      `AI Materials neutralizes ${Math.round((1 - mineralShockDamper) * 100)}% of mineral bottlenecks`
+      `AI Materials / Frontier tech neutralizes ${Math.round((1 - mineralShockDamper) * 100)}% of mineral bottlenecks`
     );
   }
   const hasFoodShock =
@@ -201,12 +212,27 @@ export function runSimulation(
   }
   if (subseaSabotage > 0.2 && subseaSpaceMitigation < 0.92) {
     activeSynergies.push(
-      `LEO Satellite Broadband offsets ${Math.round((1 - subseaSpaceMitigation) * 100)}% of Subsea Cable sabotage`
+      `LEO / Frontier comms offset ${Math.round((1 - subseaSpaceMitigation) * 100)}% of Subsea Cable sabotage`
     );
   }
   if ((config.resourceShocks.advanced_semiconductors ?? 0) > 0 && aiSemiAmplifier > 1.1) {
     activeSynergies.push(
       `AI/Robotics surge amplifies Semiconductor bottleneck by +${Math.round((aiSemiAmplifier - 1) * 100)}%`
+    );
+  }
+  if (fortKnoxEmpty > 0.2 && (petrodollarCollapse > 0.2 || settlementSplit > 0.2)) {
+    activeSynergies.push(
+      'Gold-vault audit shock compounds Petrodollar flight into an acute sovereign yield repricing'
+    );
+  }
+  if (deadInternet > 0.2 && (aiBlackSwan > 0.2 || aiLabor > 0.2)) {
+    activeSynergies.push(
+      'Dead Internet collapse + AI shock compound digital-ad and white-collar services recession'
+    );
+  }
+  if (pharmaCureLeak > 0.2 && biotechHealth > 0.2) {
+    activeSynergies.push(
+      'Open-source chronic cures multiply Longevity & GLP-1 fiscal dividend across aging economies'
     );
   }
 
@@ -259,6 +285,9 @@ export function runSimulation(
     }
     if (settlementSplit > 0) {
       disruption = Math.max(disruption, settlementSplit * 0.24);
+    }
+    if (petrodollarCollapse > 0 && corridor.category === 'energy') {
+      disruption = Math.max(disruption, petrodollarCollapse * 0.34);
     }
     if (multiFrontWar > 0 && corridor.chokepoints.length > 0) {
       disruption = Math.max(disruption, multiFrontWar * 0.35);
@@ -1078,6 +1107,235 @@ export function runSimulation(
           source: 'Subsea Sabotage',
           label: 'Undersea fiber-optic & offshore pipeline sabotage disrupts clearing & grids',
           contributionPct: Number((-hit).toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
+    // --- 1C-ii. Viral Conspiracies & "What-If" Hypothetical Stress Tests ---
+    if (fortKnoxEmpty > 0) {
+      const goldProducer = new Set(['AUS', 'CAN', 'CHN', 'RUS', 'ZAF', 'PER', 'GHA', 'UZB', 'MEX', 'IDN', 'BRA', 'CHE']);
+      const reserveIssuer = new Set(['USA', 'GBR', 'DEU', 'FRA', 'JPN', 'ITA', 'ESP', 'NLD']);
+      const debt = m.debtToGdpPct ?? 60;
+      const isGold = goldProducer.has(country.iso3);
+      const isIssuer = reserveIssuer.has(country.iso3);
+      const bullionWindfall = isGold ? fortKnoxEmpty * fastCurve * (1.6 + oresExp * 6.5) : 0;
+      const trustHit =
+        fortKnoxEmpty *
+        fastCurve *
+        ((isIssuer ? 2.4 : 0.65) + clamp((debt - 65) / 85, 0, 1.5) * 1.65) *
+        (1 + petrodollarCollapse * 0.3);
+      const netDelta = bullionWindfall - trustHit;
+      gdpHit += netDelta;
+      cpiShock += fortKnoxEmpty * fastCurve * (isIssuer ? 3.2 : 1.45);
+      energyHit += bullionWindfall * 2.2;
+      srvHit -= trustHit * 1.1;
+      if (netDelta < -0.5) extraStabilityPenalty += Math.abs(netDelta) * 1.45;
+      if (netDelta > 0.6) extraStabilityBonus += Math.min(5, netDelta * 0.9);
+
+      if (Math.abs(netDelta) >= 0.4) {
+        channels.push({
+          source: 'Fort Knox Audit (What-If)',
+          label:
+            netDelta >= 0
+              ? 'Physical bullion & hard-asset rush lifts mining/gold export revenues'
+              : 'Reserve-credibility shock spikes sovereign yields & fiat inflation',
+          contributionPct: Number(netDelta.toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
+    if (petrodollarCollapse > 0) {
+      const bricsCommodity = new Set(['SAU', 'ARE', 'QAT', 'BRA', 'ZAF', 'CHN', 'RUS', 'IRN', 'KWT', 'IRQ', 'AUS', 'KAZ']);
+      const usdCore = new Set(['USA', 'GBR', 'CAN', 'AUS', 'JPN', 'DEU', 'FRA', 'ITA', 'ESP']);
+      const debt = m.debtToGdpPct ?? 60;
+      const isBlocGain = bricsCommodity.has(country.iso3) && (fuelExp > 0.15 || oresExp > 0.12);
+      const gain = isBlocGain
+        ? petrodollarCollapse * slowCurve * (1.2 + fuelExp * 3.8 + oresExp * 2.8) * fossilShockDamper
+        : 0;
+      const drag =
+        petrodollarCollapse *
+        slowCurve *
+        ((country.iso3 === 'USA' ? 3.4 : usdCore.has(country.iso3) ? 1.85 : 0.95) +
+          clamp((debt - 70) / 90, 0, 1.3) * 1.4) *
+        (1 + fortKnoxEmpty * 0.25);
+      const netDelta = gain - drag;
+      gdpHit += netDelta;
+      cpiShock +=
+        petrodollarCollapse *
+        slowCurve *
+        (country.iso3 === 'USA' ? 3.8 : 1.1 + fuelImp * 4.2);
+      tradeDisruptedPct += petrodollarCollapse * 18;
+      energyHit += gain * 1.6 - drag * 0.4;
+      srvHit -= drag * 1.15;
+      if (netDelta < -0.4) extraStabilityPenalty += Math.abs(netDelta) * 1.2;
+
+      if (Math.abs(netDelta) >= 0.4) {
+        channels.push({
+          source: 'Petrodollar Collapse (What-If)',
+          label:
+            netDelta >= 0
+              ? 'Commodity-backed settlement switch boosts hard-resource terms of trade'
+              : 'Abrupt USD energy-clearing rupture lifts import costs & funding yields',
+          contributionPct: Number(netDelta.toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
+    if (deadInternet > 0) {
+      const adTechHub = new Set(['USA', 'IRL', 'GBR', 'SGP', 'NLD', 'KOR', 'JPN', 'CAN', 'AUS', 'SWE', 'ISR']);
+      const adExposure = (adTechHub.has(country.iso3) ? 1.6 : 0.55) * digitalShare * srvShare;
+      const aiComp = 1 + (aiBlackSwan + aiLabor) * 0.35;
+      const hit = deadInternet * fastCurve * adExposure * 4.8 * aiComp;
+      gdpHit -= hit;
+      cpiShock -= deadInternet * fastCurve * adExposure * 1.35; // deflationary digital-ad recession
+      srvHit -= hit * 1.95;
+      mfgHit += country.iso3 === 'TWN' || country.iso3 === 'KOR' ? deadInternet * 0.6 : -hit * 0.25;
+      extraStabilityPenalty += hit * 1.05;
+
+      if (hit >= 0.4) {
+        channels.push({
+          source: 'Dead Internet Crash (What-If)',
+          label: 'Synthetic bot traffic revelation crashes digital ads, SaaS & online commerce',
+          contributionPct: Number((-hit).toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
+    if (weatherControl > 0) {
+      const monsoonVulnerable = new Set(['IND', 'BGD', 'PAK', 'VNM', 'THA', 'IDN', 'PHL', 'MMR', 'BRA', 'EGY', 'ETH', 'NGA', 'KEN']);
+      const temperateExporter = new Set(['CAN', 'USA', 'FRA', 'AUS', 'UKR', 'ARG']);
+      const isMonsoon = monsoonVulnerable.has(country.iso3) || (sunBeltFactor > 0.65 && agrShare > 0.1);
+      const isTempExp = temperateExporter.has(country.iso3) && foodExp > 0.08;
+      const cropLoss =
+        weatherControl *
+        fastCurve *
+        ((isMonsoon ? 2.6 + agrShare * 10.5 : 0.5 + foodImp * 4.5) * foodShockDamper);
+      const expGain = isTempExp ? weatherControl * fastCurve * (0.85 + foodExp * 4.2) : 0;
+      const netDelta = expGain - cropLoss;
+      gdpHit += netDelta;
+      cpiShock += weatherControl * fastCurve * (1.25 + foodImp * 9.5) * foodShockDamper;
+      agrHit += expGain * 2.5 - cropLoss * 2.4;
+      if (netDelta < -0.5) extraStabilityPenalty += Math.abs(netDelta) * 1.35;
+
+      if (Math.abs(netDelta) >= 0.4) {
+        channels.push({
+          source: 'Rogue Weather Control (What-If)',
+          label:
+            netDelta >= 0
+              ? 'Temperate irrigated grain exporter captures global food-price surge'
+              : 'Geoengineered monsoon disruption hits harvests & spikes staple food CPI',
+          contributionPct: Number(netDelta.toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
+    if (zeroPointEnergy > 0) {
+      const petroExposure = clamp((fuelExp - 0.16) * 2.2 + resourceRents * 3.6, 0, 2.5);
+      const boom =
+        zeroPointEnergy *
+        slowCurve *
+        (2.1 + fuelImp * 8.2 + mfgShare * 7.6 + elecGap * 4.8);
+      const petroCrash = zeroPointEnergy * slowCurve * petroExposure * 8.4;
+      const netDelta = boom - petroCrash;
+      gdpHit += netDelta;
+      cpiShock -= zeroPointEnergy * slowCurve * (2.1 + fuelImp * 5.2);
+      mfgHit += boom * 1.85;
+      energyHit += boom * 0.7 - petroCrash * 3.4;
+      agrHit += zeroPointEnergy * slowCurve * 2.6;
+      srvHit += netDelta * 0.55;
+      if (netDelta > 1.2) extraStabilityBonus += Math.min(11, netDelta * 1.25);
+      if (netDelta < -1.5) extraStabilityPenalty += Math.min(16, Math.abs(netDelta) * 1.6);
+
+      if (Math.abs(netDelta) >= 0.45) {
+        channels.push({
+          source: 'Free-Energy Leak (What-If)',
+          label:
+            netDelta >= 0
+              ? 'Near-zero marginal power slashes industrial costs & triggers disinflation boom'
+              : 'Overnight fossil-fuel obsolescence collapses hydrocarbon fiscal revenue',
+          contributionPct: Number(netDelta.toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
+    if (uapDisclosure > 0) {
+      const aerospaceHub = new Set(['USA', 'CHN', 'JPN', 'DEU', 'FRA', 'GBR', 'KOR', 'ISR', 'CHE', 'SWE', 'ITA', 'CAN']);
+      const petroDrag = clamp((fuelExp - 0.22) * 1.7 + resourceRents * 2.4, 0, 1.8);
+      const rdBoost =
+        uapDisclosure *
+        slowCurve *
+        ((aerospaceHub.has(country.iso3) ? 1.85 : 0.4) + rdShare * 2.8 + highTechExp * 4.5);
+      const fossilDrag = uapDisclosure * slowCurve * petroDrag * 4.6;
+      const netDelta = rdBoost - fossilDrag;
+      gdpHit += netDelta;
+      cpiShock -= uapDisclosure * slowCurve * (0.65 + fuelImp * 2.4);
+      mfgHit += rdBoost * 1.7;
+      energyHit -= fossilDrag * 2.5;
+      srvHit += rdBoost * 0.65;
+      if (netDelta > 0.8) extraStabilityBonus += Math.min(8, netDelta * 1.1);
+
+      if (Math.abs(netDelta) >= 0.45) {
+        channels.push({
+          source: 'UAP Tech Disclosure (What-If)',
+          label:
+            netDelta >= 0
+              ? 'Declassified propulsion & metamaterials ignite frontier aerospace/R&D boom'
+              : 'Legacy hydrocarbon & conventional transport exporters face disruption',
+          contributionPct: Number(netDelta.toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
+    if (pharmaCureLeak > 0) {
+      const pharmaHub = new Set(['CHE', 'IRL', 'DNK', 'BEL', 'SVN']);
+      const agingDividend =
+        pharmaCureLeak *
+        slowCurve *
+        (0.55 + pop65Share * 3.4 + healthSpend * 3.2) *
+        (1 + biotechHealth * 0.25);
+      const pharmaSqueeze = pharmaHub.has(country.iso3) ? pharmaCureLeak * slowCurve * 3.2 : 0;
+      const netDelta = agingDividend - pharmaSqueeze;
+      gdpHit += netDelta;
+      cpiShock -= pharmaCureLeak * slowCurve * (0.45 + healthSpend * 1.8);
+      srvHit += agingDividend * 1.35 - pharmaSqueeze * 0.8;
+      mfgHit -= pharmaSqueeze * 1.6;
+      if (netDelta > 0.7) extraStabilityBonus += Math.min(7, netDelta * 1.3);
+
+      if (Math.abs(netDelta) >= 0.4) {
+        channels.push({
+          source: 'Suppressed Cure Leak (What-If)',
+          label:
+            netDelta >= 0
+              ? 'Open-source chronic cures slash healthcare deficits & extend workforce life'
+              : 'Patent-pharma export hub experiences sharp legacy drug revenue compression',
+          contributionPct: Number(netDelta.toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
+    if (shadowCartel > 0) {
+      const financialized = new Set(['USA', 'GBR', 'CAN', 'AUS', 'DEU', 'FRA', 'NLD', 'CHE', 'IRL', 'NZL', 'SWE']);
+      const cartelExposure = (financialized.has(country.iso3) ? 1.55 : 0.65) * (0.45 + srvShare * 0.9);
+      const realDrag = shadowCartel * slowCurve * cartelExposure * 2.4;
+      const priceHike = shadowCartel * slowCurve * (1.8 + cartelExposure * 2.1);
+      gdpHit -= realDrag;
+      cpiShock += priceHike;
+      srvHit -= realDrag * 1.4;
+      extraStabilityPenalty += priceHike * 1.35;
+
+      if (realDrag >= 0.35 || priceHike >= 0.8) {
+        channels.push({
+          source: 'Shadow Price Cartel (What-If)',
+          label: 'Coordinated algorithmic rent & grocery pricing squeezes household demand',
+          contributionPct: Number((-realDrag).toFixed(2)),
           order: 1,
         });
       }

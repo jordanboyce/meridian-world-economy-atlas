@@ -234,6 +234,13 @@ export const ControlDock: React.FC<ControlDockProps> = ({
               </option>
             ))}
           </optgroup>
+          <optgroup label="Viral Conspiracies (What-If Stress Tests)">
+            {SCENARIO_PRESETS.filter((p) => p.category === 'conspiracy').map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </optgroup>
         </select>
 
         {/* Quick-Launch Featured Pills */}

@@ -298,4 +298,33 @@ describe('Tech, Power & AI Paradigm Shifts and Cross-Interactions', () => {
     );
     expect(withLeo.activeSynergies.some((s) => s.includes('Subsea Cable'))).toBe(true);
   });
+
+  it('models Fort Knox Empty + Petrodollar Collapse synergy (gold/commodity windfall vs reserve-issuer shock)', () => {
+    const preset = SCENARIO_PRESETS.find((p) => p.id === 'fort_knox_petrodollar_shock')!;
+    const res = runSimulation(dataset, { ...preset.config, activePresetId: preset.id });
+
+    expect(res.countryImpacts.USA.gdpDeltaPct).toBeLessThan(-4.5);
+    expect(res.countryImpacts.USA.inflationDeltaPct).toBeGreaterThan(4.0);
+    expect(res.countryImpacts.ZAF.gdpDeltaPct).toBeGreaterThan(res.countryImpacts.USA.gdpDeltaPct + 4.0);
+    expect(res.activeSynergies.some((s) => s.includes('Gold-vault audit'))).toBe(true);
+  });
+
+  it('hits hyper-digitized ad/services hubs harder under Dead Internet Collapse', () => {
+    const preset = SCENARIO_PRESETS.find((p) => p.id === 'dead_internet_ad_crash')!;
+    const res = runSimulation(dataset, { ...preset.config, activePresetId: preset.id });
+
+    expect(res.countryImpacts.USA.gdpDeltaPct).toBeLessThan(-4.0);
+    expect(res.countryImpacts.IRL.gdpDeltaPct).toBeLessThan(-4.0);
+    expect(res.countryImpacts.USA.gdpDeltaPct).toBeLessThan(res.countryImpacts.ETH.gdpDeltaPct - 2.0);
+    expect(res.activeSynergies.some((s) => s.includes('Dead Internet'))).toBe(true);
+  });
+
+  it('booms energy importers and collapses petrostates under UAP Disclosure & Free-Energy Leak', () => {
+    const preset = SCENARIO_PRESETS.find((p) => p.id === 'uap_free_energy_disclosure')!;
+    const res = runSimulation(dataset, { ...preset.config, activePresetId: preset.id });
+
+    expect(res.worldGdpDeltaPct).toBeGreaterThan(3.0);
+    expect(res.countryImpacts.JPN.gdpDeltaPct).toBeGreaterThan(4.0);
+    expect(res.countryImpacts.IRQ.gdpDeltaPct).toBeLessThan(-5.0);
+  });
 });

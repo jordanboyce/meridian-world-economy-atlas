@@ -312,4 +312,69 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
       durationMonths: 24,
     },
   },
+  // === VIRAL CONSPIRACY "WHAT-IF" SCENARIOS ===
+  {
+    id: 'fort_knox_petrodollar_shock',
+    name: 'Fort Knox Empty + Petrodollar Collapse (What-If)',
+    tagline: 'Viral bullion audit shock meets sudden BRICS gold-currency switch',
+    category: 'conspiracy',
+    description:
+      'Hypothetical stress test of two viral monetary theories colliding: a surprise sovereign gold audit sparks reserve distrust just as oil exporters pivot out of USD settlement—sending gold producers surging and high-debt importers into yield & CPI turmoil.',
+    realWorldBasis: 'Hypothetical what-if stress test (not a real-world event); calibrated using IMF reserve shares, debt/GDP, and commodity trade data.',
+    config: {
+      chokepointShocks: {},
+      resourceShocks: {},
+      techShifts: { fort_knox_empty: 85, petrodollar_secret_pact: 75, settlement_fragmentation: 40 },
+      countryShocks: [],
+      durationMonths: 12,
+    },
+  },
+  {
+    id: 'dead_internet_ad_crash',
+    name: 'Dead Internet Collapse + AI Cyber Spiral (What-If)',
+    tagline: '80%+ fake bot web exposed, crashing digital ads, SaaS & online trust',
+    category: 'conspiracy',
+    description:
+      'Hypothetical stress test of the Dead Internet Theory colliding with an autonomous AI cyber wave: advertisers pull digital spend overnight as proof-of-humanity fails, hammering hyper-digitized services hubs while physical economies stay calmer.',
+    realWorldBasis: 'Hypothetical what-if stress test calibrated on World Bank internet penetration & services GDP share.',
+    config: {
+      chokepointShocks: {},
+      resourceShocks: {},
+      techShifts: { dead_internet_collapse: 90, ai_black_swan: 45 },
+      countryShocks: [],
+      durationMonths: 9,
+    },
+  },
+  {
+    id: 'uap_free_energy_disclosure',
+    name: 'UAP Disclosure & Suppressed Free-Energy Leak (What-If)',
+    tagline: 'Declassified exotic tech & open-sourced free energy boom industry and crash oil',
+    category: 'conspiracy',
+    description:
+      'Hypothetical stress test combining viral UAP defense-patent disclosure with a leaked zero-point energy blueprint: industrial importers and high-R&D hubs boom on near-free power while fossil petrostates suffer an overnight fiscal collapse.',
+    realWorldBasis: 'Hypothetical what-if stress test calibrated on World Bank fuel import/export shares and R&D/GDP.',
+    config: {
+      chokepointShocks: {},
+      resourceShocks: {},
+      techShifts: { uap_reverse_engineering: 80, suppressed_zero_point: 85 },
+      countryShocks: [],
+      durationMonths: 18,
+    },
+  },
+  {
+    id: 'weather_control_shadow_cartel',
+    name: 'Rogue Weather Control + Shadow Price Cartel (What-If)',
+    tagline: 'Geoengineered monsoon failure collides with coordinated algorithmic price-fixing',
+    category: 'conspiracy',
+    description:
+      'Hypothetical stress test combining rogue geoengineering/HAARP monsoon disruption with a coordinated mega-fund algorithmic pricing cartel—spiking global food, rent, and consumer inflation simultaneously.',
+    realWorldBasis: 'Hypothetical what-if stress test calibrated on FAO food-import reliance, arable land, and CPI inflation elasticity.',
+    config: {
+      chokepointShocks: {},
+      resourceShocks: { staple_grains: 25 },
+      techShifts: { weather_geoengineering: 85, blackrock_shadow_cartel: 80 },
+      countryShocks: [],
+      durationMonths: 12,
+    },
+  },
 ];
