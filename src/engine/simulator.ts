@@ -13,6 +13,7 @@ export const EMPTY_SIMULATION: SimulationConfig = {
   resourceShocks: {},
   techShifts: {},
   countryShocks: [],
+  customEvents: [],
   durationMonths: 6,
   activePresetId: null,
 };
@@ -64,7 +65,8 @@ export function hasActiveShock(config: SimulationConfig): boolean {
   const anyRes = Object.values(config.resourceShocks).some((v) => v > 0);
   const anyTech = Object.values(config.techShifts ?? {}).some((v) => v > 0);
   const anyCountry = config.countryShocks.some((c) => c.severity > 0);
-  return anyCp || anyRes || anyTech || anyCountry;
+  const anyCustom = (config.customEvents ?? []).some((e) => e.severity > 0);
+  return anyCp || anyRes || anyTech || anyCountry || anyCustom;
 }
 
 function durationAmplifier(durationMonths: number, bufferMonths: number): number {
@@ -1412,6 +1414,104 @@ export function runSimulation(
           label: `Severed bilateral supply corridors (${(totalCorridorLoss / 1e9).toFixed(1)}B USD at risk)`,
           contributionPct: Number((-corridorGdpDrag).toFixed(2)),
           order: 2,
+        });
+      }
+    }
+
+    // --- 1F. User-Invented Custom Events & Forces ---
+    for (const ev of config.customEvents ?? []) {
+      if (ev.severity <= 0) continue;
+      const sev = clamp(ev.severity, 0, 100) / 100;
+      const sign = ev.polarity === 'boom' ? 1 : -1;
+
+      let exposure = 0;
+      if (ev.targetKind === 'global') {
+        exposure = 0.72 + tradeOpenFactor * 0.28;
+      } else if (ev.targetKind === 'region') {
+        exposure =
+          ev.targetRegion && country.region === ev.targetRegion
+            ? 1.32
+            : 0.14 * tradeOpenFactor;
+      } else if (ev.targetKind === 'countries') {
+        const targets = ev.targetIso3 ?? [];
+        if (targets.includes(country.iso3)) {
+          exposure = 1.55;
+        } else {
+          // Mild proximity spillover for neighbors of directly targeted nations
+          let maxProx = 0;
+          for (const tIso of targets) {
+            const tCountry = countryByIso3.get(tIso);
+            if (!tCountry) continue;
+            const dKm = haversineKm(country.coords, tCountry.coords);
+            if (dKm <= 1600) {
+              maxProx = Math.max(maxProx, clamp(1 - dKm / 1600, 0.1, 1) * 0.35);
+            }
+          }
+          exposure = maxProx;
+        }
+      } else if (ev.targetKind === 'profile') {
+        switch (ev.targetProfile) {
+          case 'energy_exporters':
+            exposure = clamp((fuelExp - 0.12) * 3.1 + resourceRents * 3.2, 0, 1.85);
+            break;
+          case 'energy_importers':
+            exposure = clamp((fuelImp - 0.08) * 5.0, 0, 1.7);
+            break;
+          case 'manufacturing_hubs':
+            exposure = clamp((mfgShare - 0.1) * 6.4, 0, 1.75);
+            break;
+          case 'food_importers':
+            exposure = clamp((foodImp - 0.07) * 5.8, 0, 1.7);
+            break;
+          case 'high_tech_rd':
+            exposure = clamp(rdShare * 1.1 + highTechExp * 2.1, 0, 1.75);
+            break;
+          case 'high_debt':
+            exposure = clamp(((m.debtToGdpPct ?? 55) - 65) / 55, 0, 1.75);
+            break;
+          default:
+            exposure = 0.7;
+        }
+      }
+
+      if (exposure <= 0.04) continue;
+
+      const delta = sign * sev * slowCurve * exposure * 4.4;
+      gdpHit += delta;
+
+      if (ev.inflationEffect === 'up') {
+        cpiShock += sev * slowCurve * exposure * 2.4;
+      } else if (ev.inflationEffect === 'down') {
+        cpiShock -= sev * slowCurve * exposure * 1.8;
+      }
+
+      if (ev.sector === 'manufacturing') {
+        mfgHit += delta * 1.75;
+        srvHit += delta * 0.45;
+      } else if (ev.sector === 'energy') {
+        energyHit += delta * 2.1;
+        mfgHit += delta * 0.55;
+      } else if (ev.sector === 'agriculture') {
+        agrHit += delta * 2.2;
+        srvHit += delta * 0.35;
+      } else if (ev.sector === 'services') {
+        srvHit += delta * 1.65;
+      } else {
+        mfgHit += delta * 1.05;
+        energyHit += delta * 0.85;
+        agrHit += delta * 0.75;
+        srvHit += delta * 1.05;
+      }
+
+      if (delta > 0.6) extraStabilityBonus += Math.min(8, delta * 1.15);
+      if (delta < -0.5) extraStabilityPenalty += Math.min(12, Math.abs(delta) * 1.3);
+
+      if (Math.abs(delta) >= 0.35) {
+        channels.push({
+          source: ev.name,
+          label: `Custom ${ev.polarity === 'boom' ? 'breakthrough' : 'shock'}: ${ev.name} (${ev.severity}%)`,
+          contributionPct: Number(delta.toFixed(2)),
+          order: 1,
         });
       }
     }

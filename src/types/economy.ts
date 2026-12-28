@@ -183,13 +183,47 @@ export interface CountryShockOverride {
   severity: number; // 0..100
 }
 
+export type CustomEventTargetKind = 'global' | 'region' | 'countries' | 'profile';
+
+export type CustomEventProfile =
+  | 'energy_exporters'
+  | 'energy_importers'
+  | 'manufacturing_hubs'
+  | 'food_importers'
+  | 'high_tech_rd'
+  | 'high_debt';
+
+export type CustomEventSector = 'broad' | 'manufacturing' | 'energy' | 'agriculture' | 'services';
+
+export interface CustomEventRule {
+  id: string;
+  name: string;
+  polarity: 'boom' | 'shock';
+  targetKind: CustomEventTargetKind;
+  targetRegion?: string;
+  targetIso3?: string[];
+  targetProfile?: CustomEventProfile;
+  sector: CustomEventSector;
+  inflationEffect: 'up' | 'down' | 'neutral';
+  severity: number; // 10..100
+}
+
 export interface SimulationConfig {
   chokepointShocks: Record<string, number>; // chokepointId -> severity 0..100
   resourceShocks: Record<string, number>;   // resourceId -> supply deficit 0..100
   techShifts: Record<string, number>;       // techShiftId -> adoption/intensity 0..100
   countryShocks: CountryShockOverride[];
+  customEvents?: CustomEventRule[];
   durationMonths: number; // 1..24
   activePresetId: string | null;
+}
+
+export interface SavedCustomScenario {
+  id: string;
+  name: string;
+  tagline: string;
+  createdAt: string;
+  config: Omit<SimulationConfig, 'activePresetId'>;
 }
 
 export interface CountrySimulationImpact {

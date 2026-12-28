@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { geoNaturalEarth1, geoPath } from 'd3-geo';
 import { scaleLinear } from 'd3-scale';
 import { feature } from 'topojson-client';
@@ -7,6 +7,9 @@ import worldAtlasRaw from 'world-atlas/countries-110m.json';
 import {
   Activity,
   ArrowRight,
+  BookmarkPlus,
+  Check,
+  Link2,
   Pause,
   Play,
   RotateCcw,
@@ -26,6 +29,7 @@ import type {
   ScenarioPreset,
   SimulationConfig,
 } from '../types/economy';
+import { encodeSimulationToHash } from '../utils/customScenarios';
 import { formatBillionsUsd, formatPct } from '../utils/format';
 
 interface SimulationImpactPanelProps {
@@ -38,6 +42,8 @@ interface SimulationImpactPanelProps {
   onRemoveResource: (resId: string) => void;
   onRemoveTechShift: (shiftId: string) => void;
   onRemoveCountryShock: (iso3: string) => void;
+  onRemoveCustomEvent: (id: string) => void;
+  onSaveScenario: (name: string, tagline: string) => void;
   onApplyPreset: (preset: ScenarioPreset) => void;
   onResetAll: () => void;
   onInspectCountryOnMap: (iso3: string) => void;
@@ -111,11 +117,18 @@ export const SimulationImpactPanel: React.FC<SimulationImpactPanelProps> = ({
   onRemoveResource,
   onRemoveTechShift,
   onRemoveCountryShock,
+  onRemoveCustomEvent,
+  onSaveScenario,
   onApplyPreset,
   onResetAll,
   onInspectCountryOnMap,
   onReturnToMap,
 }) => {
+  const [showQuickSave, setShowQuickSave] = useState(false);
+  const [quickSaveName, setQuickSaveName] = useState('');
+  const [justSaved, setJustSaved] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+
   const shockActive = hasActiveShock(simConfig);
   const isPositiveWorld = simulation.worldGdpDeltaPct > 0.1;
 
@@ -186,6 +199,28 @@ export const SimulationImpactPanel: React.FC<SimulationImpactPanelProps> = ({
       onRemove: () => onRemoveCountryShock(cs.iso3),
     });
   }
+  for (const ev of simConfig.customEvents ?? []) {
+    if (ev.severity <= 0) continue;
+    activeDriverChips.push({
+      id: `ce-${ev.id}`,
+      label: `${ev.name} ${ev.severity}%`,
+      tone: ev.polarity === 'boom' ? 'good' : 'bad',
+      onRemove: () => onRemoveCustomEvent(ev.id),
+    });
+  }
+
+  const handleCopyShareLink = async () => {
+    const hash = encodeSimulationToHash(simConfig);
+    if (!hash) return;
+    const url = `${window.location.origin}${window.location.pathname}${hash}`;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      window.location.hash = hash;
+    }
+    setCopiedLink(true);
+    window.setTimeout(() => setCopiedLink(false), 2000);
+  };
 
   // Current phase from timelineProjection
   const currentPhase = useMemo(() => {
@@ -359,6 +394,78 @@ export const SimulationImpactPanel: React.FC<SimulationImpactPanelProps> = ({
                 </button>
               ))}
             </div>
+          )}
+
+          {/* Quick Save & Share Link Strip */}
+          <div style={{ display: 'flex', gap: 6 }}>
+            <button
+              id="impact-quick-save-btn"
+              type="button"
+              className="builder-mini-btn"
+              style={{ flex: 1 }}
+              onClick={() => setShowQuickSave((v) => !v)}
+            >
+              {justSaved ? (
+                <>
+                  <Check size={11} color="#38c48d" /> Saved
+                </>
+              ) : (
+                <>
+                  <BookmarkPlus size={11} /> Save Scenario
+                </>
+              )}
+            </button>
+            <button
+              id="impact-share-link-btn"
+              type="button"
+              className="builder-mini-btn"
+              style={{ flex: 1 }}
+              onClick={() => void handleCopyShareLink()}
+            >
+              {copiedLink ? (
+                <>
+                  <Check size={11} color="#38c48d" /> Link Copied
+                </>
+              ) : (
+                <>
+                  <Link2 size={11} /> Share Link
+                </>
+              )}
+            </button>
+          </div>
+
+          {showQuickSave && (
+            <form
+              style={{ display: 'flex', gap: 6 }}
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!quickSaveName.trim()) return;
+                onSaveScenario(quickSaveName.trim(), '');
+                setQuickSaveName('');
+                setShowQuickSave(false);
+                setJustSaved(true);
+                window.setTimeout(() => setJustSaved(false), 2200);
+              }}
+            >
+              <input
+                type="text"
+                className="builder-input"
+                style={{ flex: 1, padding: '5px 8px', fontSize: 11.5 }}
+                placeholder="Scenario name..."
+                value={quickSaveName}
+                onChange={(e) => setQuickSaveName(e.target.value)}
+                maxLength={80}
+                autoFocus
+              />
+              <button
+                type="submit"
+                className="news-sim-btn"
+                style={{ padding: '4px 10px', fontSize: 11 }}
+                disabled={!quickSaveName.trim()}
+              >
+                Save
+              </button>
+            </form>
           )}
 
           {/* Plain-English World Narrative */}

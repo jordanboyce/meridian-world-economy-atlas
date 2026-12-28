@@ -1,9 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Activity,
+  BookmarkPlus,
+  Check,
   Factory,
   Flame,
   Globe2,
+  Link2,
   RotateCcw,
   Scale,
   ShieldAlert,
@@ -18,9 +21,11 @@ import { hasActiveShock } from '../engine/simulator';
 import type {
   GlobalSimulationResult,
   MapLens,
+  SavedCustomScenario,
   ScenarioPreset,
   SimulationConfig,
 } from '../types/economy';
+import { encodeSimulationToHash } from '../utils/customScenarios';
 import { formatBillionsUsd, formatPct } from '../utils/format';
 
 interface ControlDockProps {
@@ -32,12 +37,16 @@ interface ControlDockProps {
   onToggleChokepoints: () => void;
   simConfig: SimulationConfig;
   simulation: GlobalSimulationResult;
+  savedScenarios: SavedCustomScenario[];
   onApplyPreset: (preset: ScenarioPreset) => void;
+  onLoadSavedScenario: (scenario: SavedCustomScenario) => void;
+  onSaveScenario: (name: string, tagline: string) => void;
   onResetSimulation: () => void;
   onRemoveChokepoint: (cpId: string) => void;
   onRemoveResource: (resId: string) => void;
   onRemoveTechShift: (shiftId: string) => void;
   onRemoveCountryShock: (iso3: string) => void;
+  onRemoveCustomEvent: (id: string) => void;
   onOpenLab: () => void;
   onSelectCountry: (iso3: string) => void;
 }
@@ -69,19 +78,28 @@ export const ControlDock: React.FC<ControlDockProps> = ({
   onToggleChokepoints,
   simConfig,
   simulation,
+  savedScenarios,
   onApplyPreset,
+  onLoadSavedScenario,
+  onSaveScenario,
   onResetSimulation,
   onRemoveChokepoint,
   onRemoveResource,
   onRemoveTechShift,
   onRemoveCountryShock,
+  onRemoveCustomEvent,
   onOpenLab,
   onSelectCountry,
 }) => {
+  const [showSaveBar, setShowSaveBar] = useState(false);
+  const [saveName, setSaveName] = useState('');
+  const [copiedLink, setCopiedLink] = useState(false);
+
   const shockActive = hasActiveShock(simConfig);
   const isPositiveWorldShift = simulation.worldGdpDeltaPct > 0.1;
 
   const activePreset = SCENARIO_PRESETS.find((p) => p.id === simConfig.activePresetId) ?? null;
+  const activeSaved = savedScenarios.find((s) => s.id === simConfig.activePresetId) ?? null;
 
   // Gather active drivers as compact removable chips
   const activeDriverChips: { id: string; label: string; tone: 'good' | 'bad'; onRemove: () => void }[] = [];
@@ -125,6 +143,28 @@ export const ControlDock: React.FC<ControlDockProps> = ({
       onRemove: () => onRemoveCountryShock(cs.iso3),
     });
   }
+  for (const ev of simConfig.customEvents ?? []) {
+    if (ev.severity <= 0) continue;
+    activeDriverChips.push({
+      id: `ce-${ev.id}`,
+      label: `${ev.name} ${ev.severity}%`,
+      tone: ev.polarity === 'boom' ? 'good' : 'bad',
+      onRemove: () => onRemoveCustomEvent(ev.id),
+    });
+  }
+
+  const handleCopyShareLink = async () => {
+    const hash = encodeSimulationToHash(simConfig, activeSaved?.name);
+    if (!hash) return;
+    const url = `${window.location.origin}${window.location.pathname}${hash}`;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      window.location.hash = hash;
+    }
+    setCopiedLink(true);
+    window.setTimeout(() => setCopiedLink(false), 2000);
+  };
 
   const featuredPresets = FEATURED_PRESET_IDS.map((id) =>
     SCENARIO_PRESETS.find((p) => p.id === id)
@@ -191,12 +231,29 @@ export const ControlDock: React.FC<ControlDockProps> = ({
           className="simple-select"
           value={simConfig.activePresetId ?? ''}
           onChange={(e) => {
-            const found = SCENARIO_PRESETS.find((p) => p.id === e.target.value);
+            const val = e.target.value;
+            const saved = savedScenarios.find((s) => s.id === val);
+            if (saved) {
+              onLoadSavedScenario(saved);
+              return;
+            }
+            const found = SCENARIO_PRESETS.find((p) => p.id === val);
             if (found) onApplyPreset(found);
           }}
           aria-label="Choose a global scenario preset"
         >
-          <option value="">Choose any of {SCENARIO_PRESETS.length} global scenarios…</option>
+          <option value="">
+            Choose any of {SCENARIO_PRESETS.length + savedScenarios.length} scenarios…
+          </option>
+          {savedScenarios.length > 0 && (
+            <optgroup label="My Saved Scenarios">
+              {savedScenarios.map((s) => (
+                <option key={s.id} value={s.id}>
+                  ★ {s.name}
+                </option>
+              ))}
+            </optgroup>
+          )}
           <optgroup label="War &amp; Geopolitics">
             {SCENARIO_PRESETS.filter((p) => p.category === 'war').map((p) => (
               <option key={p.id} value={p.id}>
@@ -290,6 +347,62 @@ export const ControlDock: React.FC<ControlDockProps> = ({
                 </button>
               ))}
             </div>
+            <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
+              <button
+                type="button"
+                className="builder-mini-btn"
+                style={{ flex: 1 }}
+                onClick={() => setShowSaveBar((v) => !v)}
+              >
+                <BookmarkPlus size={10} /> Save
+              </button>
+              <button
+                type="button"
+                className="builder-mini-btn"
+                style={{ flex: 1 }}
+                onClick={() => void handleCopyShareLink()}
+              >
+                {copiedLink ? (
+                  <>
+                    <Check size={10} color="#38c48d" /> Copied
+                  </>
+                ) : (
+                  <>
+                    <Link2 size={10} /> Share Link
+                  </>
+                )}
+              </button>
+            </div>
+            {showSaveBar && (
+              <form
+                style={{ display: 'flex', gap: 5, marginTop: 6 }}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!saveName.trim()) return;
+                  onSaveScenario(saveName.trim(), '');
+                  setSaveName('');
+                  setShowSaveBar(false);
+                }}
+              >
+                <input
+                  type="text"
+                  className="builder-input"
+                  style={{ flex: 1, padding: '4px 7px', fontSize: 11 }}
+                  placeholder="Name scenario..."
+                  value={saveName}
+                  onChange={(e) => setSaveName(e.target.value)}
+                  maxLength={80}
+                />
+                <button
+                  type="submit"
+                  className="news-sim-btn"
+                  style={{ padding: '4px 8px' }}
+                  disabled={!saveName.trim()}
+                >
+                  Save
+                </button>
+              </form>
+            )}
           </div>
         )}
 
@@ -300,7 +413,7 @@ export const ControlDock: React.FC<ControlDockProps> = ({
           onClick={onOpenLab}
         >
           <SlidersHorizontal size={12} />
-          <span>Mix {TECH_SHIFTS.length} Forces, {WORLD_ECONOMY_DATA.resources.length} Reserves &amp; {WORLD_ECONOMY_DATA.chokepoints.length} Chokepoints</span>
+          <span>Build Custom Scenario or Mix {TECH_SHIFTS.length} Forces</span>
         </button>
       </div>
 

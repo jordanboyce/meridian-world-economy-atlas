@@ -18,24 +18,45 @@ import {
 import { EMPTY_SIMULATION, hasActiveShock, runSimulation } from './engine/simulator';
 import type {
   CountryShockOverride,
+  CustomEventRule,
   MapLens,
+  SavedCustomScenario,
   ScenarioPreset,
   SimulationConfig,
 } from './types/economy';
+import {
+  decodeSimulationFromHash,
+  loadSavedScenarios,
+  persistSavedScenarios,
+} from './utils/customScenarios';
 import { formatPct, formatUsdCompact } from './utils/format';
 
 type AppTab = 'atlas' | 'lab' | 'sources';
 
+function readInitialSimulation(): { config: SimulationConfig; fromShare: boolean } {
+  if (typeof window !== 'undefined' && window.location.hash) {
+    const decoded = decodeSimulationFromHash(window.location.hash);
+    if (decoded && hasActiveShock(decoded.config)) {
+      return { config: decoded.config, fromShare: true };
+    }
+  }
+  return { config: EMPTY_SIMULATION, fromShare: false };
+}
+
 export function App() {
+  const initialSim = useMemo(() => readInitialSimulation(), []);
   const [activeTab, setActiveTab] = useState<AppTab>('atlas');
-  const [lens, setLens] = useState<MapLens>('stability');
+  const [lens, setLens] = useState<MapLens>(initialSim.fromShare ? 'shock' : 'stability');
   const [showCorridors, setShowCorridors] = useState(true);
   const [showChokepoints, setShowChokepoints] = useState(true);
 
   const [selectedCountryIso3, setSelectedCountryIso3] = useState<string | null>(null);
   const [selectedChokepointId, setSelectedChokepointId] = useState<string | null>(null);
 
-  const [simConfig, setSimConfig] = useState<SimulationConfig>(EMPTY_SIMULATION);
+  const [simConfig, setSimConfig] = useState<SimulationConfig>(initialSim.config);
+  const [savedScenarios, setSavedScenarios] = useState<SavedCustomScenario[]>(() =>
+    loadSavedScenarios()
+  );
   const [isPlayingTimeline, setIsPlayingTimeline] = useState(false);
 
   const shockActive = hasActiveShock(simConfig);
@@ -72,6 +93,7 @@ export function App() {
       resourceShocks: { ...preset.config.resourceShocks },
       techShifts: { ...preset.config.techShifts },
       countryShocks: preset.config.countryShocks.map((c) => ({ ...c })),
+      customEvents: (preset.config.customEvents ?? []).map((e) => ({ ...e })),
       durationMonths: preset.config.durationMonths,
       activePresetId: preset.id,
     });
@@ -79,10 +101,71 @@ export function App() {
     setIsPlayingTimeline(false);
   };
 
+  const handleLoadSavedScenario = (scenario: SavedCustomScenario) => {
+    setSimConfig({
+      chokepointShocks: { ...scenario.config.chokepointShocks },
+      resourceShocks: { ...scenario.config.resourceShocks },
+      techShifts: { ...scenario.config.techShifts },
+      countryShocks: scenario.config.countryShocks.map((c) => ({ ...c })),
+      customEvents: (scenario.config.customEvents ?? []).map((e) => ({ ...e })),
+      durationMonths: scenario.config.durationMonths,
+      activePresetId: scenario.id,
+    });
+    setLens('shock');
+    setIsPlayingTimeline(false);
+  };
+
+  const handleSaveCurrentScenario = (name: string, tagline: string) => {
+    const cleanName = name.trim();
+    if (!cleanName || !hasActiveShock(simConfig)) return;
+    const { activePresetId: _ignored, ...restCfg } = simConfig;
+    const newScenario: SavedCustomScenario = {
+      id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+      name: cleanName.slice(0, 80),
+      tagline: tagline.trim().slice(0, 140),
+      createdAt: new Date().toISOString(),
+      config: {
+        chokepointShocks: { ...restCfg.chokepointShocks },
+        resourceShocks: { ...restCfg.resourceShocks },
+        techShifts: { ...restCfg.techShifts },
+        countryShocks: restCfg.countryShocks.map((c) => ({ ...c })),
+        customEvents: (restCfg.customEvents ?? []).map((e) => ({ ...e })),
+        durationMonths: restCfg.durationMonths,
+      },
+    };
+    setSavedScenarios((prev) => {
+      const next = [newScenario, ...prev];
+      persistSavedScenarios(next);
+      return next;
+    });
+    setSimConfig((prev) => ({ ...prev, activePresetId: newScenario.id }));
+  };
+
+  const handleImportScenario = (scenario: SavedCustomScenario) => {
+    setSavedScenarios((prev) => {
+      const next = [scenario, ...prev];
+      persistSavedScenarios(next);
+      return next;
+    });
+    handleLoadSavedScenario(scenario);
+  };
+
+  const handleDeleteSavedScenario = (id: string) => {
+    setSavedScenarios((prev) => {
+      const next = prev.filter((s) => s.id !== id);
+      persistSavedScenarios(next);
+      return next;
+    });
+    setSimConfig((prev) => (prev.activePresetId === id ? { ...prev, activePresetId: null } : prev));
+  };
+
   const handleResetSimulation = () => {
     setSimConfig(EMPTY_SIMULATION);
     setIsPlayingTimeline(false);
     if (lens === 'shock') setLens('stability');
+    if (typeof window !== 'undefined' && window.location.hash.startsWith('#sim=')) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
   };
 
   const handleSetChokepointShock = (cpId: string, severity: number) => {
@@ -112,6 +195,18 @@ export function App() {
     if (intensity > 0 && lens === 'stability') setLens('shock');
   };
 
+  const handleAddOrUpdateCountryShock = (shock: CountryShockOverride) => {
+    setSimConfig((prev) => ({
+      ...prev,
+      activePresetId: null,
+      countryShocks: [
+        ...prev.countryShocks.filter((s) => s.iso3 !== shock.iso3),
+        shock,
+      ],
+    }));
+    setLens('shock');
+  };
+
   const handleToggleCountryShock = (
     iso3: string,
     type: CountryShockOverride['type']
@@ -135,6 +230,33 @@ export function App() {
       ...prev,
       activePresetId: null,
       countryShocks: prev.countryShocks.filter((s) => s.iso3 !== iso3),
+    }));
+  };
+
+  const handleAddCustomEvent = (event: CustomEventRule) => {
+    setSimConfig((prev) => ({
+      ...prev,
+      activePresetId: null,
+      customEvents: [...(prev.customEvents ?? []), event],
+    }));
+    setLens('shock');
+  };
+
+  const handleUpdateCustomEventSeverity = (id: string, severity: number) => {
+    setSimConfig((prev) => ({
+      ...prev,
+      activePresetId: null,
+      customEvents: (prev.customEvents ?? []).map((e) =>
+        e.id === id ? { ...e, severity } : e
+      ),
+    }));
+  };
+
+  const handleRemoveCustomEvent = (id: string) => {
+    setSimConfig((prev) => ({
+      ...prev,
+      activePresetId: null,
+      customEvents: (prev.customEvents ?? []).filter((e) => e.id !== id),
     }));
   };
 
@@ -302,12 +424,16 @@ export function App() {
             onToggleChokepoints={() => setShowChokepoints((v) => !v)}
             simConfig={simConfig}
             simulation={simulation}
+            savedScenarios={savedScenarios}
             onApplyPreset={handleApplyPreset}
+            onLoadSavedScenario={handleLoadSavedScenario}
+            onSaveScenario={handleSaveCurrentScenario}
             onResetSimulation={handleResetSimulation}
             onRemoveChokepoint={(id) => handleSetChokepointShock(id, 0)}
             onRemoveResource={(id) => handleSetResourceShock(id, 0)}
             onRemoveTechShift={(id) => handleSetTechShift(id, 0)}
             onRemoveCountryShock={handleRemoveCountryShock}
+            onRemoveCustomEvent={handleRemoveCustomEvent}
             onOpenLab={() => setActiveTab('lab')}
             onSelectCountry={handleSelectCountry}
           />
@@ -352,13 +478,22 @@ export function App() {
           activeSynergies={simulation.activeSynergies}
           supplyGraph={supplyGraph}
           graphAnalytics={graphAnalytics}
+          savedScenarios={savedScenarios}
           isPlayingTimeline={isPlayingTimeline}
           onTogglePlayTimeline={() => setIsPlayingTimeline((v) => !v)}
           onChangeDuration={(m) => setSimConfig((prev) => ({ ...prev, durationMonths: m }))}
           onSetTechShift={handleSetTechShift}
           onSetResourceShock={handleSetResourceShock}
           onSetChokepointShock={handleSetChokepointShock}
+          onAddOrUpdateCountryShock={handleAddOrUpdateCountryShock}
           onRemoveCountryShock={handleRemoveCountryShock}
+          onAddCustomEvent={handleAddCustomEvent}
+          onUpdateCustomEventSeverity={handleUpdateCustomEventSeverity}
+          onRemoveCustomEvent={handleRemoveCustomEvent}
+          onSaveScenario={handleSaveCurrentScenario}
+          onImportScenario={handleImportScenario}
+          onLoadSavedScenario={handleLoadSavedScenario}
+          onDeleteSavedScenario={handleDeleteSavedScenario}
           onApplyPreset={handleApplyPreset}
           onResetAll={handleResetSimulation}
           onInspectCountryOnMap={(iso3) => {

@@ -10,6 +10,7 @@ import {
   Pickaxe,
   RotateCcw,
   Search,
+  Wrench,
   Zap,
 } from 'lucide-react';
 import { WORLD_ECONOMY_DATA } from '../data/dataset';
@@ -22,10 +23,14 @@ import {
   type SupplyGraph,
 } from '../engine/graphAnalytics';
 import type {
+  CountryShockOverride,
+  CustomEventRule,
   GlobalSimulationResult,
+  SavedCustomScenario,
   ScenarioPreset,
   SimulationConfig,
 } from '../types/economy';
+import { CustomScenarioBuilder } from './CustomScenarioBuilder';
 import { SimulationImpactPanel } from './SimulationImpactPanel';
 
 interface FrontierLabViewProps {
@@ -34,13 +39,22 @@ interface FrontierLabViewProps {
   activeSynergies: string[];
   supplyGraph: SupplyGraph;
   graphAnalytics: GlobalGraphAnalytics;
+  savedScenarios: SavedCustomScenario[];
   isPlayingTimeline: boolean;
   onTogglePlayTimeline: () => void;
   onChangeDuration: (months: number) => void;
   onSetTechShift: (shiftId: string, intensity: number) => void;
   onSetResourceShock: (resId: string, deficit: number) => void;
   onSetChokepointShock: (cpId: string, severity: number) => void;
+  onAddOrUpdateCountryShock: (shock: CountryShockOverride) => void;
   onRemoveCountryShock: (iso3: string) => void;
+  onAddCustomEvent: (event: CustomEventRule) => void;
+  onUpdateCustomEventSeverity: (id: string, severity: number) => void;
+  onRemoveCustomEvent: (id: string) => void;
+  onSaveScenario: (name: string, tagline: string) => void;
+  onImportScenario: (scenario: SavedCustomScenario) => void;
+  onLoadSavedScenario: (scenario: SavedCustomScenario) => void;
+  onDeleteSavedScenario: (id: string) => void;
   onApplyPreset: (preset: ScenarioPreset) => void;
   onResetAll: () => void;
   onInspectCountryOnMap: (iso3: string) => void;
@@ -49,6 +63,7 @@ interface FrontierLabViewProps {
 }
 
 type LabTab =
+  | 'builder'
   | 'power_climate'
   | 'ai_space'
   | 'bio_food'
@@ -64,13 +79,22 @@ export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
   activeSynergies,
   supplyGraph,
   graphAnalytics,
+  savedScenarios,
   isPlayingTimeline,
   onTogglePlayTimeline,
   onChangeDuration,
   onSetTechShift,
   onSetResourceShock,
   onSetChokepointShock,
+  onAddOrUpdateCountryShock,
   onRemoveCountryShock,
+  onAddCustomEvent,
+  onUpdateCustomEventSeverity,
+  onRemoveCustomEvent,
+  onSaveScenario,
+  onImportScenario,
+  onLoadSavedScenario,
+  onDeleteSavedScenario,
   onApplyPreset,
   onResetAll,
   onInspectCountryOnMap,
@@ -89,7 +113,9 @@ export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
   const activeCount =
     Object.values(simConfig.techShifts ?? {}).filter((v) => v > 0).length +
     Object.values(simConfig.resourceShocks).filter((v) => v > 0).length +
-    Object.values(simConfig.chokepointShocks).filter((v) => v > 0).length;
+    Object.values(simConfig.chokepointShocks).filter((v) => v > 0).length +
+    simConfig.countryShocks.filter((c) => c.severity > 0).length +
+    (simConfig.customEvents ?? []).filter((e) => e.severity > 0).length;
 
   const q = query.trim().toLowerCase();
 
@@ -122,10 +148,13 @@ export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
     (cp) => !q || cp.name.toLowerCase().includes(q) || cp.region.toLowerCase().includes(q)
   );
 
-  const showShifts = q ? filteredShifts.length > 0 : tab !== 'reserves' && tab !== 'chokepoints' && tab !== 'graph';
+  const showShifts = q
+    ? filteredShifts.length > 0
+    : tab !== 'reserves' && tab !== 'chokepoints' && tab !== 'graph' && tab !== 'builder';
   const showResources = q ? filteredResources.length > 0 : tab === 'reserves';
   const showChokepoints = q ? filteredChokepoints.length > 0 : tab === 'chokepoints';
   const showGraph = !q && tab === 'graph';
+  const showBuilder = !q && tab === 'builder';
 
   return (
     <main className="lab-workspace" id="frontier-lab-view">
@@ -204,6 +233,7 @@ export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {(
               [
+                ['builder', 'Build Your Own', <Wrench size={12} key="w" />],
                 ['power_climate', 'Power & Climate', <Zap size={12} key="z" />],
                 ['ai_space', 'AI, Robots & Space', <Bot size={12} key="b" />],
                 ['bio_food', 'Bio & Food', <HeartPulse size={12} key="h" />],
@@ -682,6 +712,22 @@ export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
             </div>
           </div>
         )}
+
+        {showBuilder && (
+          <CustomScenarioBuilder
+            simConfig={simConfig}
+            savedScenarios={savedScenarios}
+            onAddCustomEvent={onAddCustomEvent}
+            onUpdateCustomEventSeverity={onUpdateCustomEventSeverity}
+            onRemoveCustomEvent={onRemoveCustomEvent}
+            onAddOrUpdateCountryShock={onAddOrUpdateCountryShock}
+            onRemoveCountryShock={onRemoveCountryShock}
+            onSaveScenario={onSaveScenario}
+            onImportScenario={onImportScenario}
+            onLoadSavedScenario={onLoadSavedScenario}
+            onDeleteSavedScenario={onDeleteSavedScenario}
+          />
+        )}
         </div>
       </div>
 
@@ -695,6 +741,8 @@ export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
         onRemoveResource={(id) => onSetResourceShock(id, 0)}
         onRemoveTechShift={(id) => onSetTechShift(id, 0)}
         onRemoveCountryShock={onRemoveCountryShock}
+        onRemoveCustomEvent={onRemoveCustomEvent}
+        onSaveScenario={onSaveScenario}
         onApplyPreset={onApplyPreset}
         onResetAll={onResetAll}
         onInspectCountryOnMap={onInspectCountryOnMap}
