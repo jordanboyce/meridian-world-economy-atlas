@@ -159,11 +159,11 @@ export function App() {
 
         <div className="kpi-strip" aria-label="Live global economic telemetry">
           <div className="kpi-chip">
-            <span className="kpi-label">Global GDP (Live WB/IMF)</span>
+            <span className="kpi-label">Global GDP</span>
             <span className="kpi-value">{formatUsdCompact(TOTAL_WORLD_GDP_USD)}</span>
           </div>
           <div className="kpi-chip">
-            <span className="kpi-label">World Stability</span>
+            <span className="kpi-label">Stability</span>
             <span
               className={`kpi-value ${
                 postShockWeightedStability >= 65
@@ -184,13 +184,13 @@ export function App() {
           {shockActive ? (
             <>
               <div className="kpi-chip">
-                <span className="kpi-label">Simulated Δ World GDP</span>
+                <span className="kpi-label">Δ World GDP</span>
                 <span className="kpi-value negative">
                   {formatPct(simulation.worldGdpDeltaPct, 2, true)}
                 </span>
               </div>
               <div className="kpi-chip">
-                <span className="kpi-label">Global CPI Shock</span>
+                <span className="kpi-label">CPI Shock</span>
                 <span className="kpi-value warning">
                   +{simulation.globalInflationSpikePct.toFixed(2)} pp
                 </span>
@@ -204,9 +204,9 @@ export function App() {
             </>
           ) : (
             <div className="kpi-chip">
-              <span className="kpi-label">Data Snapshot</span>
+              <span className="kpi-label">Live Coverage</span>
               <span className="kpi-value" style={{ fontSize: 11.5, color: '#9bb0c2' }}>
-                {WORLD_ECONOMY_DATA.provenance.countryCount} Economies · Live WB/IMF/Comtrade
+                {WORLD_ECONOMY_DATA.provenance.countryCount} Economies · WB / IMF / Comtrade
               </span>
             </div>
           )}

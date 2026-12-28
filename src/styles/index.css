@@ -168,6 +168,7 @@ select {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--ink-muted);
+  white-space: nowrap;
 }
 
 .kpi-value {
@@ -600,8 +601,8 @@ input[type='range']::-webkit-slider-thumb {
   position: absolute;
   top: 14px;
   left: 14px;
-  width: 268px;
-  z-index: 15;
+  width: 236px;
+  z-index: 16;
 }
 
 .map-search-box {
@@ -748,18 +749,17 @@ input[type='range']::-webkit-slider-thumb {
 .shock-timeline-bar {
   position: absolute;
   top: 14px;
-  left: 50%;
-  transform: translateX(-50%);
+  right: 14px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 7px 14px;
+  gap: 10px;
+  padding: 7px 12px;
   background: rgba(24, 15, 18, 0.94);
   border: 1px solid rgba(207, 63, 63, 0.55);
   border-radius: var(--radius-md);
   backdrop-filter: blur(8px);
   z-index: 15;
-  max-width: calc(100% - 340px);
+  max-width: calc(100% - 270px);
 }
 
 .timeline-play-btn {

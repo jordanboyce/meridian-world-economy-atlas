@@ -57,11 +57,11 @@ function stressFromImpact(
   gdpDeltaPct: number,
   inflationDeltaPct: number
 ): CountrySimulationImpact['stressLevel'] {
-  const compositeStress = Math.abs(Math.min(0, gdpDeltaPct)) * 2.2 + inflationDeltaPct * 1.1;
-  if (compositeStress >= 14 || postStability < 28) return 'critical';
-  if (compositeStress >= 8.5 || postStability < 40) return 'severe';
-  if (compositeStress >= 4.5 || postStability < 52) return 'strained';
-  if (compositeStress >= 1.8) return 'elevated';
+  const compositeStress = Math.abs(Math.min(0, gdpDeltaPct)) * 2.2 + inflationDeltaPct * 1.05;
+  if (compositeStress >= 20 || postStability < 24) return 'critical';
+  if (compositeStress >= 14.5 || postStability < 34) return 'severe';
+  if (compositeStress >= 8.0 || postStability < 48) return 'strained';
+  if (compositeStress >= 2.5) return 'elevated';
   return 'stable';
 }
 
