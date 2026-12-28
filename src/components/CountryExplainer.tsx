@@ -30,6 +30,7 @@ export const CountryExplainer: React.FC<CountryExplainerProps> = ({
   const [aiStatus, setAiStatus] = useState<BrowserAiAvailability>('unavailable');
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState<{
+    contextKey: string;
     question: string;
     text: string;
     engine: 'browser_ai' | 'deterministic';
@@ -39,6 +40,8 @@ export const CountryExplainer: React.FC<CountryExplainerProps> = ({
 
   const abortRef = useRef<AbortController | null>(null);
   const shockActive = hasActiveShock(simConfig);
+  const contextKey = `${country.iso3}|${simConfig.activePresetId ?? 'custom'}|${simConfig.durationMonths}|${Object.entries(simConfig.chokepointShocks).join(',')}|${Object.entries(simConfig.techShifts ?? {}).join(',')}`;
+  const visibleAnswer = answer && answer.contextKey === contextKey ? answer : null;
 
   useEffect(() => {
     let mounted = true;
@@ -50,13 +53,11 @@ export const CountryExplainer: React.FC<CountryExplainerProps> = ({
     };
   }, []);
 
-  // Reset inline answer when switching countries or scenarios
   useEffect(() => {
-    abortRef.current?.abort();
-    setAnswer(null);
-    setQuestion('');
-    setIsLoading(false);
-  }, [country.iso3, simConfig]);
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, [contextKey]);
 
   const brief = useMemo(
     () => buildDeterministicExplanation(country, impact, simConfig, lens),
@@ -78,7 +79,12 @@ export const CountryExplainer: React.FC<CountryExplainerProps> = ({
 
     setIsLoading(true);
     setQuestion('');
-    setAnswer({ question: trimmed, text: '', engine: aiStatus === 'available' ? 'browser_ai' : 'deterministic' });
+    setAnswer({
+      contextKey,
+      question: trimmed,
+      text: '',
+      engine: aiStatus === 'available' ? 'browser_ai' : 'deterministic',
+    });
 
     const res = await answerCountryQuestion({
       question: trimmed,
@@ -92,6 +98,7 @@ export const CountryExplainer: React.FC<CountryExplainerProps> = ({
       onStreamChunk: (partial) => {
         if (!controller.signal.aborted) {
           setAnswer({
+            contextKey,
             question: trimmed,
             text: partial,
             engine: aiStatus === 'available' || allowDownload ? 'browser_ai' : 'deterministic',
@@ -101,7 +108,7 @@ export const CountryExplainer: React.FC<CountryExplainerProps> = ({
     });
 
     if (!controller.signal.aborted) {
-      setAnswer({ question: trimmed, text: res.text, engine: res.engine });
+      setAnswer({ contextKey, question: trimmed, text: res.text, engine: res.engine });
       setIsLoading(false);
       setDownloadPct(null);
       if (res.engine === 'browser_ai') setAiStatus('available');
@@ -175,7 +182,7 @@ export const CountryExplainer: React.FC<CountryExplainerProps> = ({
       </form>
 
       {/* Subtle Suggested Prompts (only when no answer is open) */}
-      {!answer && (
+      {!visibleAnswer && (
         <div className="explainer-prompts">
           {suggestedQuestions.slice(0, 2).map((sq) => (
             <button
@@ -191,10 +198,10 @@ export const CountryExplainer: React.FC<CountryExplainerProps> = ({
       )}
 
       {/* Grounded Answer Box */}
-      {answer && (
+      {visibleAnswer && (
         <div className="explainer-answer-box" id="explainer-answer-box">
           <div className="explainer-answer-head">
-            <span>{answer.question}</span>
+            <span>{visibleAnswer.question}</span>
             <button
               type="button"
               onClick={() => {
@@ -209,7 +216,7 @@ export const CountryExplainer: React.FC<CountryExplainerProps> = ({
             </button>
           </div>
           <p className="explainer-copy" style={{ marginBottom: 0 }}>
-            {answer.text || (downloadPct !== null ? `Downloading local browser model (${downloadPct}%)…` : 'Analyzing live figures…')}
+            {visibleAnswer.text || (downloadPct !== null ? `Downloading local browser model (${downloadPct}%)…` : 'Analyzing live figures…')}
           </p>
         </div>
       )}
