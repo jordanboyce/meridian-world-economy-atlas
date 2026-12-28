@@ -1,0 +1,23 @@
+# Keep dist/, server.mjs, package.json, and node_modules/ for Cloud Run --no-build
+.git/
+.gitignore
+.env*
+.venv/
+venv/
+__pycache__/
+*.pyc
+.next/cache/
+node_modules/.cache/
+.cache/
+.turbo/
+coverage/
+*.map
+*.d.ts
+*.tsbuildinfo
+README.md
+scripts/
+src/
+public/
+tsconfig*.json
+vite.config.ts
+.oxlintrc.json
