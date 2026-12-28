@@ -351,6 +351,43 @@ export const ControlDock: React.FC<ControlDockProps> = ({
             </div>
           )}
 
+          <div style={{ marginBottom: 10 }}>
+            <div className="metric-cell-label" style={{ marginBottom: 5 }}>
+              Global Sector Shifts
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              {simulation.sectorGlobalImpacts.map((sec) => {
+                const maxAbs = Math.max(
+                  2.5,
+                  ...simulation.sectorGlobalImpacts.map((s) => Math.abs(s.deltaPct))
+                );
+                const wPct = Math.min(100, (Math.abs(sec.deltaPct) / maxAbs) * 100);
+                const isUp = sec.deltaPct >= 0;
+                return (
+                  <div key={sec.sector}>
+                    <div className="slider-label-row" style={{ fontSize: 10.5, marginBottom: 2 }}>
+                      <span style={{ color: '#9bb0c2' }}>{sec.sector}</span>
+                      <span className="mono" style={{ fontSize: 10.5, color: isUp ? '#38c48d' : '#e0524c' }}>
+                        {formatPct(sec.deltaPct, 1, true)}
+                      </span>
+                    </div>
+                    <div className="sector-div-track">
+                      <div className="sector-div-mid" />
+                      <div
+                        className="sector-div-fill"
+                        style={
+                          isUp
+                            ? { left: '50%', width: `${wPct / 2}%`, background: '#2d9d78' }
+                            : { right: '50%', width: `${wPct / 2}%`, background: '#cf3f3f' }
+                        }
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
           {simulation.topGainingCountries.length > 0 && (
             <div style={{ marginBottom: 10 }}>
               <div className="metric-cell-label" style={{ marginBottom: 5, color: '#45b88f' }}>

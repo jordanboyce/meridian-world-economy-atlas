@@ -20,16 +20,27 @@ import {
   type GlobalGraphAnalytics,
   type SupplyGraph,
 } from '../engine/graphAnalytics';
-import type { SimulationConfig } from '../types/economy';
+import type {
+  GlobalSimulationResult,
+  ScenarioPreset,
+  SimulationConfig,
+} from '../types/economy';
+import { SimulationImpactPanel } from './SimulationImpactPanel';
 
 interface FrontierLabViewProps {
   simConfig: SimulationConfig;
+  simulation: GlobalSimulationResult;
   activeSynergies: string[];
   supplyGraph: SupplyGraph;
   graphAnalytics: GlobalGraphAnalytics;
+  isPlayingTimeline: boolean;
+  onTogglePlayTimeline: () => void;
+  onChangeDuration: (months: number) => void;
   onSetTechShift: (shiftId: string, intensity: number) => void;
   onSetResourceShock: (resId: string, deficit: number) => void;
   onSetChokepointShock: (cpId: string, severity: number) => void;
+  onRemoveCountryShock: (iso3: string) => void;
+  onApplyPreset: (preset: ScenarioPreset) => void;
   onResetAll: () => void;
   onInspectCountryOnMap: (iso3: string) => void;
   onInspectChokepointOnMap: (cpId: string) => void;
@@ -40,12 +51,18 @@ type LabTab = 'power_climate' | 'ai_space' | 'bio_food' | 'finance' | 'reserves'
 
 export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
   simConfig,
+  simulation,
   activeSynergies,
   supplyGraph,
   graphAnalytics,
+  isPlayingTimeline,
+  onTogglePlayTimeline,
+  onChangeDuration,
   onSetTechShift,
   onSetResourceShock,
   onSetChokepointShock,
+  onRemoveCountryShock,
+  onApplyPreset,
   onResetAll,
   onInspectCountryOnMap,
   onInspectChokepointOnMap,
@@ -98,19 +115,20 @@ export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
   const showGraph = !q && tab === 'graph';
 
   return (
-    <main className="page-scroll-view" id="frontier-lab-view">
-      <div className="page-container">
-        {/* Clean Header */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 14,
-            marginBottom: 18,
-          }}
-        >
+    <main className="lab-workspace" id="frontier-lab-view">
+      <div className="lab-main-scroll">
+        <div className="lab-main-inner">
+          {/* Clean Header */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 14,
+              marginBottom: 18,
+            }}
+          >
           <div>
             <h1 className="page-heading" style={{ marginBottom: 4 }}>
               Simulation Lab
@@ -612,7 +630,24 @@ export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
             </div>
           </div>
         )}
+        </div>
       </div>
+
+      <SimulationImpactPanel
+        simConfig={simConfig}
+        simulation={simulation}
+        isPlayingTimeline={isPlayingTimeline}
+        onTogglePlayTimeline={onTogglePlayTimeline}
+        onChangeDuration={onChangeDuration}
+        onRemoveChokepoint={(id) => onSetChokepointShock(id, 0)}
+        onRemoveResource={(id) => onSetResourceShock(id, 0)}
+        onRemoveTechShift={(id) => onSetTechShift(id, 0)}
+        onRemoveCountryShock={onRemoveCountryShock}
+        onApplyPreset={onApplyPreset}
+        onResetAll={onResetAll}
+        onInspectCountryOnMap={onInspectCountryOnMap}
+        onReturnToMap={onReturnToMap}
+      />
     </main>
   );
 };

@@ -348,18 +348,26 @@ export function App() {
       {activeTab === 'lab' && (
         <FrontierLabView
           simConfig={simConfig}
+          simulation={simulation}
           activeSynergies={simulation.activeSynergies}
           supplyGraph={supplyGraph}
           graphAnalytics={graphAnalytics}
+          isPlayingTimeline={isPlayingTimeline}
+          onTogglePlayTimeline={() => setIsPlayingTimeline((v) => !v)}
+          onChangeDuration={(m) => setSimConfig((prev) => ({ ...prev, durationMonths: m }))}
           onSetTechShift={handleSetTechShift}
           onSetResourceShock={handleSetResourceShock}
           onSetChokepointShock={handleSetChokepointShock}
+          onRemoveCountryShock={handleRemoveCountryShock}
+          onApplyPreset={handleApplyPreset}
           onResetAll={handleResetSimulation}
           onInspectCountryOnMap={(iso3) => {
+            if (hasActiveShock(simConfig)) setLens('shock');
             handleSelectCountry(iso3);
             setActiveTab('atlas');
           }}
           onInspectChokepointOnMap={(cpId) => {
+            if (hasActiveShock(simConfig)) setLens('shock');
             handleSelectChokepoint(cpId);
             setActiveTab('atlas');
           }}
