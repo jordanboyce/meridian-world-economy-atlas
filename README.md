@@ -1,30 +1,31 @@
 # MERIDIAN — Global Economy & Supply Chain Resilience Atlas
 
-An interactive world economic stability map and multi-order supply chain disruption & resource depletion simulator powered by **real international economic datasets**.
+An interactive world economic stability atlas and bidirectional geoeconomic simulator powered by **live international economic datasets**—modeling supply chain disruptions, resource exhaustion, warfare/sanctions, and frontier breakthroughs in power, AI, biotech, food, climate, and finance.
 
 ## Live Real Data Sources
 
-Run `npm run fetch-data` at any time to refresh `src/data/generated/world-economy.json` directly from official public APIs:
+Run `npm run fetch-data` anytime to refresh `src/data/generated/world-economy.json` directly from official public APIs:
 
 1. **World Bank Open Data API v2** (`https://api.worldbank.org/v2`)
-   - 21 live macroeconomic, industrial sector, and trade structure indicators across 214 economies (GDP, real growth, GDP/capita, CPI inflation, unemployment, current account, FX reserves, trade openness, merchandise exports/imports, agriculture/industry/manufacturing/services % of GDP, fuel/ores/food/high-tech export shares, fuel/food import shares, natural resource rents).
+   - **29 live indicators across 214 economies** (170 mapped directly to Natural Earth 110m geometry): GDP, real growth, GDP/capita, CPI inflation, unemployment, current account, FX reserves, trade openness, merchandise exports/imports, sector value-added shares (Services, Manufacturing, Industry, Agriculture), fuel/ores/food/high-tech trade shares, natural resource rents, R&D spend (% GDP), internet penetration, renewable energy share, electricity access, population age 65+ (%), health spend (% GDP), arable land (%), and CO₂ emissions per capita.
 2. **IMF World Economic Outlook (WEO) DataMapper API** (`https://www.imf.org/external/datamapper/api/v1`)
-   - General government gross debt (% of GDP across 226 economies), real GDP growth, CPI inflation, current account, unemployment, and Taiwan macroeconomic series.
+   - General government gross debt (% GDP across 226 economies), real growth, CPI inflation, current account, unemployment, and Taiwan macroeconomic series.
 3. **UN Comtrade Public API v1** (`https://comtradeapi.un.org/public/v1/preview/C/A/HS`)
-   - Annual HS-2 commodity trade chapters (Mineral Fuels `27`, Electrical/Semiconductors `85`, Machinery `84`, Vehicles `87`, Ores/Minerals `26`, Cereals `10`, Fertilizers `31`, Pharmaceuticals `30`, Iron & Steel `72`, Copper `74`, Rare Earths/Inorganic Chemicals `28`) across major global trading hubs.
-4. **Curated Geospatial & Physical Reserve Reference Layer**
-   - **7 Maritime Chokepoints** (Hormuz, Malacca, Suez/Bab el-Mandeb, Taiwan Strait, Panama Canal, Bosporus, Danish Straits) cited to U.S. EIA World Oil Transit Chokepoints & UNCTAD Review of Maritime Transport.
-   - **9 Critical Resource Reserves & Concentration Profiles** (Crude Oil, Natural Gas/LNG, Advanced Semiconductors <7nm, Rare Earths, Copper, Lithium & Cobalt, Fertilizers, Staple Grains, Iron & Steel) cited to USGS Mineral Commodity Summaries (2025), Energy Institute Statistical Review, SIA, and FAO AMIS.
+   - Annual HS-2 commodity trade chapters (Mineral Fuels `27`, Electrical/Semiconductors `85`, Machinery `84`, Vehicles `87`, Metal Ores `26`, Cereals `10`, Fertilizers `31`, Pharmaceuticals `30`, Iron & Steel `72`, Copper `74`, Inorganic/Rare Earth Chemicals `28`) across major trading hubs.
+4. **Cited Geospatial & Physical Reserve Reference Layer**
+   - **8 Maritime Chokepoints**: Hormuz, Malacca, Suez / Red Sea, Taiwan Strait, Panama Canal, Bosporus, Danish Straits, and Straits of Florida & Caribbean Sea (EIA, UNCTAD, Lloyd's War-Risk).
+   - **11 Critical Physical Reserves**: Crude Oil, Natural Gas/LNG, Advanced Semiconductors `<7nm`, Rare Earths, Copper, Lithium & Cobalt, Fertilizers, Staple Grains, Iron & Steel, Uranium & Nuclear Fuel (HALEU), and Active Pharmaceutical Ingredients (USGS 2025, WNA, Energy Institute, SIA, FAO, FDA/EMA).
 
-## Key Capabilities
+## Core Capabilities
 
-- **6 Interactive Choropleth Map Lenses**: Economic Stability Score (0–100), Shock Cascade (`Δ GDP`), GDP Scale, Dominant Economic Sector, Current Account / Trade Balance, and Import Vulnerability.
-- **Interactive Overlays**: Animated great-circle bilateral trade corridors (which turn dashed crimson when disrupted), clickable maritime chokepoint beacons, and critical resource hub markers.
-- **Country Deep-Dive Intelligence Brief**: Click any country to inspect live World Bank & IMF metrics, 5-pillar Stability Score breakdown, GDP sector composition bar, top export/import pillars, UN Comtrade HS-chapter breakdown, chokepoint exposure, and one-click domestic shock triggers (*Export Ban*, *Industrial Halt*, *Debt Crisis*).
-- **Multi-Order Supply Chain & Resource Depletion Simulator**:
-  - 6 real-world stress-test presets (*Strait of Hormuz Blockade*, *Taiwan Strait Semiconductor Freeze*, *Dual Canal Chokepoint Crisis*, *Rare Earths & Battery Metals Embargo*, *Global Breadbasket & Fertilizer Crunch*, *Long-Term Resource Depletion Crunch*).
-  - Stackable custom sliders for all 7 maritime chokepoints, all 9 critical resources, and shock duration (1–24 months) with an animated timeline scrubber.
-  - Quantifies Order-1 transit/corridor severance, Order-2 industrial sector contraction, and Order-3 global demand & fiscal contagion per country.
+- **Bidirectional Multi-Order Simulation Engine** (`src/engine/simulator.ts`):
+  - Models **21 stackable macro forces** across **War & Geopolitics** (*Cuba Strike & Caribbean Escalation*, *Multi-Front Regional War*, *Trade War / Secondary Sanctions*, *Subsea Cable Sabotage*), **Power & Climate** (*Nuclear SMR Takeoff*, *Commercial Fusion*, *Solar + Solid-State Storage*, *AI Grid Power Crunch*, *Climate & CBAM Carbon Tariffs*), **AI, Robotics & Space** (*AI Productivity Boom*, *AI Labor Displacement Cliff*, *AI Cyber Black Swan*, *AI Materials Discovery*, *Humanoid Robotics Reshoring*, *Quantum / Q-Day*, *Orbital LEO Space Broadband*), **Biotech & Food** (*Longevity/GLP-1 Healthspan Boom*, *Biosecurity Pandemic*, *Precision Fermentation & CRISPR Crops*, *Low-Energy Desalination*), and **Money & Rails** (*Dollar / SWIFT Multi-CBDC Fragmentation*).
+  - **Automatic Cross-System Synergies**: Nuclear/Fusion cushion active oil/Hormuz shocks & multiply Desalination output; AgTech neutralizes food/fertilizer crunches; AI Materials neutralize mineral embargoes; LEO Satellite Broadband offsets Subsea Cable sabotage.
+  - **Any-Country Kinetic & Economic Shocks**: Click any country on the map to trigger `War / Strike` (with automatic ~1,850 km great-circle regional spillover contagion), `Export Ban`, `Industry Halt`, or `Debt Crisis`.
+- **Quiet Built-in Browser AI + Universal Plain-English Explainer** (`src/ai/localExplainer.ts`):
+  - Understated **Understand Why** editorial brief inside every Country Inspector with 3 reading lenses: **Plain English**, **Households (Socioeconomic)**, and **Politics (Political Science)**.
+  - Uses **Chrome/Edge Built-in AI (`window.LanguageModel`)** locally on-device when available—strictly grounded in the selected country's live numbers with zero server cost or API keys—and falls back seamlessly to a deterministic grounded explainer on Firefox, Safari, and mobile.
+- **Minimalist 3-View UI**: **Map** (Natural Earth vector choropleth with diverging contraction-to-boom color scale, animated corridors, and clickable chokepoints), **Lab** (unified searchable builder for all 21 forces, 11 reserves, and 8 chokepoints), and **Sources** (live provenance & methodology).
 
 ## Getting Started
 
@@ -38,36 +39,9 @@ npm run fetch-data
 # Start development server
 npm run dev
 
-# Run dataset integrity & simulation engine tests
+# Run all 25 unit tests (dataset integrity, simulator & local explainer)
 npm test
 
 # Type-check & build production bundle
 npm run build
-```
-
-## Project Structure
-
-```text
-scripts/
-  fetch-real-data.mjs         # Live World Bank, IMF & UN Comtrade ingestion pipeline
-src/
-  types/economy.ts            # Core TypeScript domain & simulation models
-  data/
-    dataset.ts                # Indexed typed accessors over generated dataset
-    generated/
-      world-economy.json      # Live fetched provenance-stamped snapshot
-    reference/
-      chokepoints.ts          # Maritime chokepoints & bilateral exposure weights
-      resources.ts            # Critical resource reserves, R/P horizons & HHI
-      scenarios.ts            # Curated real-world stress-test presets
-  engine/
-    simulator.ts              # 3-order cascading disruption & depletion engine
-    simulator.test.ts         # Vitest integrity & invariant test suite
-  components/
-    WorldMap.tsx              # D3 Natural Earth interactive SVG map + overlays
-    ControlDock.tsx           # Map lenses, scenario presets & custom shock controls
-    InspectorDrawer.tsx       # Country, chokepoint & global overview briefs
-    ResourcesView.tsx         # Critical resource reserves & depletion matrix
-    SourcesView.tsx           # Data provenance & mathematical methodology
-  styles/index.css            # Precision Maritime Cartography design system
 ```

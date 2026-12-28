@@ -32,6 +32,7 @@ import {
   sectorDisplayName,
   stabilityLabel,
 } from '../utils/format';
+import { CountryExplainer } from './CountryExplainer';
 
 interface InspectorDrawerProps {
   selectedCountryIso3: string | null;
@@ -511,6 +512,13 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
             </div>
           </details>
         </div>
+
+        {/* Quiet Plain-English, Household & Political-Science Explainer (Built-in Browser AI + Fallback) */}
+        <CountryExplainer
+          country={selectedCountry}
+          impact={imp}
+          simConfig={simConfig}
+        />
 
         {/* Economic Backbone: Industries, Exports & Imports */}
         <div className="dock-section">
