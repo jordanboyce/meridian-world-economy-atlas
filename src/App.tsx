@@ -3,6 +3,7 @@ import { Database, Globe2, SlidersHorizontal } from 'lucide-react';
 import { ControlDock } from './components/ControlDock';
 import { FrontierLabView } from './components/FrontierLabView';
 import { InspectorDrawer } from './components/InspectorDrawer';
+import type { SuggestedNewsShock } from './components/LiveNewsPanel';
 import { SourcesView } from './components/SourcesView';
 import { WorldMap } from './components/WorldMap';
 import {
@@ -10,6 +11,10 @@ import {
   WEIGHTED_WORLD_STABILITY,
   WORLD_ECONOMY_DATA,
 } from './data/dataset';
+import {
+  buildSupplyGraph,
+  computeGlobalGraphAnalytics,
+} from './engine/graphAnalytics';
 import { EMPTY_SIMULATION, hasActiveShock, runSimulation } from './engine/simulator';
 import type {
   CountryShockOverride,
@@ -37,6 +42,16 @@ export function App() {
 
   const simulation = useMemo(
     () => runSimulation(WORLD_ECONOMY_DATA, simConfig),
+    [simConfig]
+  );
+
+  const supplyGraph = useMemo(
+    () => buildSupplyGraph(WORLD_ECONOMY_DATA, simConfig),
+    [simConfig]
+  );
+
+  const graphAnalytics = useMemo(
+    () => computeGlobalGraphAnalytics(WORLD_ECONOMY_DATA, simConfig),
     [simConfig]
   );
 
@@ -121,6 +136,21 @@ export function App() {
       activePresetId: null,
       countryShocks: prev.countryShocks.filter((s) => s.iso3 !== iso3),
     }));
+  };
+
+  const handleApplyNewsShock = (shock: SuggestedNewsShock) => {
+    if (shock.kind === 'chokepoint') {
+      handleSetChokepointShock(shock.targetId, 70);
+      setLens('shock');
+    } else if (shock.kind === 'resource') {
+      handleSetResourceShock(shock.targetId, 45);
+      setLens('shock');
+    } else if (shock.kind === 'tech') {
+      handleSetTechShift(shock.targetId, 65);
+      setLens('shock');
+    } else if (shock.kind === 'country_war') {
+      handleToggleCountryShock(shock.targetId, 'war_conflict');
+    }
   };
 
   const handleSelectCountry = (iso3: string) => {
@@ -303,11 +333,14 @@ export function App() {
             selectedChokepointId={selectedChokepointId}
             simulation={simulation}
             simConfig={simConfig}
+            supplyGraph={supplyGraph}
+            graphAnalytics={graphAnalytics}
             onSelectCountry={handleSelectCountry}
             onSelectChokepoint={handleSelectChokepoint}
             onClearSelection={handleClearSelection}
             onToggleCountryShock={handleToggleCountryShock}
             onSetChokepointShock={handleSetChokepointShock}
+            onApplyNewsShock={handleApplyNewsShock}
           />
         </div>
       )}
@@ -316,12 +349,18 @@ export function App() {
         <FrontierLabView
           simConfig={simConfig}
           activeSynergies={simulation.activeSynergies}
+          supplyGraph={supplyGraph}
+          graphAnalytics={graphAnalytics}
           onSetTechShift={handleSetTechShift}
           onSetResourceShock={handleSetResourceShock}
           onSetChokepointShock={handleSetChokepointShock}
           onResetAll={handleResetSimulation}
           onInspectCountryOnMap={(iso3) => {
             handleSelectCountry(iso3);
+            setActiveTab('atlas');
+          }}
+          onInspectChokepointOnMap={(cpId) => {
+            handleSelectChokepoint(cpId);
             setActiveTab('atlas');
           }}
           onReturnToMap={() => {

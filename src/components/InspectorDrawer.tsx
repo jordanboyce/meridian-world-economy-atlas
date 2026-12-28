@@ -8,6 +8,7 @@ import {
   Flame,
   Globe,
   Layers,
+  Network,
   Shield,
   X,
 } from 'lucide-react';
@@ -17,6 +18,12 @@ import {
   WEIGHTED_WORLD_STABILITY,
   WORLD_ECONOMY_DATA,
 } from '../data/dataset';
+import {
+  countryNodeId,
+  findContagionPaths,
+  type GlobalGraphAnalytics,
+  type SupplyGraph,
+} from '../engine/graphAnalytics';
 import { hasActiveShock } from '../engine/simulator';
 import type {
   CountryProfile,
@@ -33,17 +40,21 @@ import {
   stabilityLabel,
 } from '../utils/format';
 import { CountryExplainer } from './CountryExplainer';
+import { LiveNewsPanel, type SuggestedNewsShock } from './LiveNewsPanel';
 
 interface InspectorDrawerProps {
   selectedCountryIso3: string | null;
   selectedChokepointId: string | null;
   simulation: GlobalSimulationResult;
   simConfig: SimulationConfig;
+  supplyGraph: SupplyGraph;
+  graphAnalytics: GlobalGraphAnalytics;
   onSelectCountry: (iso3: string) => void;
   onSelectChokepoint: (cpId: string) => void;
   onClearSelection: () => void;
   onToggleCountryShock: (iso3: string, type: CountryShockOverride['type']) => void;
   onSetChokepointShock: (cpId: string, severity: number) => void;
+  onApplyNewsShock: (shock: SuggestedNewsShock) => void;
 }
 
 function tierColor(tier: ReturnType<typeof stabilityLabel>['tier']): string {
@@ -66,11 +77,14 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
   selectedChokepointId,
   simulation,
   simConfig,
+  supplyGraph,
+  graphAnalytics,
   onSelectCountry,
   onSelectChokepoint,
   onClearSelection,
   onToggleCountryShock,
   onSetChokepointShock,
+  onApplyNewsShock,
 }) => {
   const shockActive = hasActiveShock(simConfig);
   const selectedCountry: CountryProfile | null = selectedCountryIso3
@@ -208,6 +222,62 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
               );
             })}
           </div>
+        </div>
+
+        {(() => {
+          const cpGraph = graphAnalytics.chokepointAnalysisById[selectedChokepoint.id];
+          if (!cpGraph) return null;
+          return (
+            <div className="dock-section">
+              <div className="section-header">
+                <h3 className="section-title">
+                  <Network size={12} /> Graph Criticality &amp; Min-Cut
+                </h3>
+                <span className="mono" style={{ fontSize: 11, color: '#e0a943' }}>
+                  Rank #{cpGraph.betweennessRank} / {graphAnalytics.topChokepoints.length}
+                </span>
+              </div>
+              <div className="metric-grid-2" style={{ marginBottom: 8 }}>
+                <div className="metric-cell">
+                  <div className="metric-cell-label">Betweenness</div>
+                  <div className="metric-cell-val">{cpGraph.betweennessScore}/100</div>
+                </div>
+                <div className="metric-cell">
+                  <div className="metric-cell-label">Min-Cut At Risk</div>
+                  <div className="metric-cell-val" style={{ color: cpGraph.minCutBillionUsd > 0 ? '#e0524c' : '#2d9d78' }}>
+                    ${cpGraph.minCutBillionUsd}B/yr
+                  </div>
+                </div>
+              </div>
+              {cpGraph.reroutes.slice(0, 3).map((rr) => (
+                <div key={rr.corridorId} className="graph-path-row">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11 }}>
+                    <span style={{ color: '#eef0ea' }}>
+                      {rr.fromName} → {rr.toName}
+                    </span>
+                    <span className="mono" style={{ color: rr.hasAlternatePath ? '#4c9cb2' : '#e0524c' }}>
+                      {rr.hasAlternatePath ? 'Reroute' : 'No bypass'}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: 10.5, color: '#657c91', marginTop: 2 }}>
+                    {rr.hasAlternatePath
+                      ? `Alt: ${rr.alternateNodeLabels.join(' → ')} (+${rr.rerouteDaysAdded}d)`
+                      : `Single-point min-cut · $${rr.annualValueBillionUsd}B/yr severed`}
+                  </div>
+                </div>
+              ))}
+            </div>
+          );
+        })()}
+
+        <div className="dock-section">
+          <LiveNewsPanel
+            chokepoint={selectedChokepoint.id}
+            name={selectedChokepoint.name}
+            title="Live Strait Headlines"
+            defaultOpen={true}
+            onApplyShock={onApplyNewsShock}
+          />
         </div>
 
         <div className="dock-section">
@@ -520,6 +590,17 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           simConfig={simConfig}
         />
 
+        {/* Reliable Live News & World-Event Feed for Selected Country */}
+        <div className="dock-section">
+          <LiveNewsPanel
+            iso3={selectedCountry.iso3}
+            name={selectedCountry.name}
+            title={`Live Headlines · ${selectedCountry.name}`}
+            defaultOpen={true}
+            onApplyShock={onApplyNewsShock}
+          />
+        </div>
+
         {/* Economic Backbone: Industries, Exports & Imports */}
         <div className="dock-section">
           <div className="section-header">
@@ -714,6 +795,72 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
               </div>
             </details>
           )}
+          {(() => {
+            const cScore = graphAnalytics.nodeScores[countryNodeId(selectedCountry.iso3)];
+            const paths = findContagionPaths(supplyGraph, countryNodeId(selectedCountry.iso3), 3, 4);
+            if (!cScore) return null;
+            const lev = cScore.leverageDelta ?? 0;
+            return (
+              <details className="clean-details" id="country-graph-details">
+                <summary>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                    <Network size={11} /> Network Graph &amp; Multi-Hop Paths
+                  </span>
+                </summary>
+                <div style={{ marginTop: 8 }}>
+                  <div className="metric-grid-2" style={{ marginBottom: 8 }}>
+                    <div className="metric-cell">
+                      <div className="metric-cell-label">Systemic PageRank</div>
+                      <div className="metric-cell-val">
+                        #{cScore.pageRankRank ?? '—'}
+                        <span style={{ fontSize: 10.5, color: '#657c91', marginLeft: 4 }}>
+                          ({cScore.pageRankScore}/100)
+                        </span>
+                      </div>
+                    </div>
+                    <div className="metric-cell">
+                      <div className="metric-cell-label">Network vs. GDP</div>
+                      <div
+                        className="metric-cell-val"
+                        style={{ color: lev >= 6 ? '#38c48d' : lev <= -10 ? '#d49a2a' : '#9bb0c2' }}
+                      >
+                        {lev > 0 ? `+${lev} ranks` : lev < 0 ? `${lev} ranks` : 'In line'}
+                      </div>
+                    </div>
+                  </div>
+                  {paths.length > 0 ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                      <div className="metric-cell-label">Top Multi-Hop Contagion Chains</div>
+                      {paths.map((p) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          className="graph-path-row graph-path-btn"
+                          onClick={() => p.targetIso3 && onSelectCountry(p.targetIso3)}
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11 }}>
+                            <span style={{ color: '#eef0ea' }}>
+                              {selectedCountry.iso3} → {p.hops.map((h) => h.toLabel).join(' → ')}
+                            </span>
+                            <span className="mono" style={{ color: '#e0a943', flexShrink: 0, marginLeft: 6 }}>
+                              {p.hops.length}h
+                            </span>
+                          </div>
+                          <div style={{ fontSize: 10, color: '#657c91', marginTop: 2 }}>
+                            {p.hops[0]?.edgeLabel}
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div style={{ fontSize: 11, color: '#657c91' }}>
+                      Peripheral node ({cScore.inDegree} in · {cScore.outDegree} out edges).
+                    </div>
+                  )}
+                </div>
+              </details>
+            );
+          })()}
         </div>
 
         {/* Interactive Country Shock Trigger */}
@@ -780,6 +927,47 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
               {WEIGHTED_WORLD_STABILITY}/100
             </div>
           </div>
+        </div>
+      </div>
+
+      <div className="dock-section">
+        <LiveNewsPanel
+          topic="global"
+          title="Live World Events"
+          defaultOpen={true}
+          onApplyShock={onApplyNewsShock}
+        />
+      </div>
+
+      <div className="dock-section">
+        <div className="section-header">
+          <h3 className="section-title">
+            <Network size={12} /> Graph Bottlenecks (Betweenness)
+          </h3>
+        </div>
+        <div className="impact-rank-list">
+          {graphAnalytics.topChokepoints.slice(0, 4).map((cp) => (
+            <button
+              key={cp.chokepointId}
+              type="button"
+              className="impact-rank-row"
+              onClick={() => onSelectChokepoint(cp.chokepointId)}
+            >
+              <div>
+                <div style={{ fontSize: 12, color: '#eef0ea' }}>
+                  #{cp.betweennessRank} {cp.shortName}
+                </div>
+                <div style={{ fontSize: 10, color: '#657c91' }}>
+                  {cp.singlePointCorridorCount > 0
+                    ? `$${cp.minCutBillionUsd}B/yr min-cut exposure`
+                    : `${cp.totalTransitingCorridors} strategic corridors`}
+                </div>
+              </div>
+              <span className="mono" style={{ fontSize: 11.5, color: '#e0a943', fontWeight: 600 }}>
+                {cp.betweennessScore}/100
+              </span>
+            </button>
+          ))}
         </div>
       </div>
 

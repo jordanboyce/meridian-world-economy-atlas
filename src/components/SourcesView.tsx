@@ -1,6 +1,7 @@
 import React from 'react';
-import { Database, ExternalLink, ShieldCheck, Terminal } from 'lucide-react';
+import { Database, ExternalLink, Network, Newspaper, ShieldCheck, Terminal } from 'lucide-react';
 import { WORLD_ECONOMY_DATA } from '../data/dataset';
+import { SPANNER_GRAPH_DDL, SPANNER_SAMPLE_GQL } from '../engine/graphAnalytics';
 
 export const SourcesView: React.FC = () => {
   const { provenance } = WORLD_ECONOMY_DATA;
@@ -82,6 +83,44 @@ export const SourcesView: React.FC = () => {
         ))}
 
         <section className="source-card" style={{ marginTop: 20 }}>
+          <h3 style={{ margin: '0 0 8px', fontSize: 15, display: 'flex', alignItems: 'center', gap: 7 }}>
+            <Newspaper size={15} color="#4c9cb2" /> Live Country &amp; World-Event News Feeds
+          </h3>
+          <p style={{ margin: '0 0 8px', fontSize: 12.5, color: '#9bb0c2', lineHeight: 1.55 }}>
+            Real-time country, chokepoint, and global headlines are fetched server-side through MERIDIAN’s cached <code>/api/news</code> proxy (15-minute TTL, zero tracking, zero API keys) combining:
+          </p>
+          <ul style={{ margin: 0, paddingLeft: 20, fontSize: 12.5, color: '#9bb0c2', lineHeight: 1.6 }}>
+            <li>
+              <strong style={{ color: '#eef0ea' }}>GDELT 2.0 DOC API</strong> — Global geopolitical, trade, energy, and conflict event stream.
+            </li>
+            <li>
+              <strong style={{ color: '#eef0ea' }}>UN ReliefWeb API (OCHA)</strong> — Official United Nations humanitarian, conflict, disaster, and food-security briefs indexed by ISO-3 country code.
+            </li>
+            <li>
+              <strong style={{ color: '#eef0ea' }}>Authoritative Wire &amp; Press RSS</strong> — BBC World, UN News, and Google News country/economy feeds linking directly to Reuters, AP, Financial Times, Bloomberg, and regional outlets.
+            </li>
+          </ul>
+        </section>
+
+        <section className="source-card">
+          <h3 style={{ margin: '0 0 8px', fontSize: 15, display: 'flex', alignItems: 'center', gap: 7 }}>
+            <Network size={15} color="#2d9d78" /> Supply-Chain Graph Theory &amp; Spanner Graph Schema
+          </h3>
+          <p style={{ margin: '0 0 10px', fontSize: 12.5, color: '#9bb0c2', lineHeight: 1.6 }}>
+            MERIDIAN models the global economy as a directed, weighted property graph (<code>Country</code>, <code>Chokepoint</code>, and <code>Resource</code> nodes connected by bilateral trade, transit, and supply-reliance edges). It executes <strong style={{ color: '#eef0ea' }}>Weighted PageRank</strong>, <strong style={{ color: '#eef0ea' }}>Brandes Betweenness Centrality</strong>, <strong style={{ color: '#eef0ea' }}>Min-Cut / Dijkstra Alternate Rerouting</strong>, and <strong style={{ color: '#eef0ea' }}>Multi-Hop Blast-Radius Traversal</strong> locally at zero database cost using a schema aligned 1:1 with Google Cloud Spanner Graph (ISO GQL).
+          </p>
+          <details className="clean-details">
+            <summary>View Spanner Graph DDL &amp; ISO GQL Reference Schema</summary>
+            <pre className="code-block" style={{ marginTop: 8, overflowX: 'auto', fontSize: 11 }}>
+              {SPANNER_GRAPH_DDL}
+            </pre>
+            <pre className="code-block" style={{ marginTop: 8, overflowX: 'auto', fontSize: 11 }}>
+              {SPANNER_SAMPLE_GQL}
+            </pre>
+          </details>
+        </section>
+
+        <section className="source-card">
           <h3 style={{ margin: '0 0 8px', fontSize: 15, display: 'flex', alignItems: 'center', gap: 7 }}>
             <ShieldCheck size={15} color="#e0a943" /> Composite Economic Stability &amp; Multi-Order Cascade Model
           </h3>

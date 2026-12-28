@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Anchor,
   ArrowRight,
   Bot,
   HeartPulse,
   Landmark,
+  Network,
   Pickaxe,
   RotateCcw,
   Search,
@@ -12,33 +13,52 @@ import {
 } from 'lucide-react';
 import { WORLD_ECONOMY_DATA } from '../data/dataset';
 import { TECH_SHIFTS } from '../data/reference/techShifts';
+import {
+  chokepointNodeId,
+  countryNodeId,
+  findContagionPaths,
+  type GlobalGraphAnalytics,
+  type SupplyGraph,
+} from '../engine/graphAnalytics';
 import type { SimulationConfig } from '../types/economy';
 
 interface FrontierLabViewProps {
   simConfig: SimulationConfig;
   activeSynergies: string[];
+  supplyGraph: SupplyGraph;
+  graphAnalytics: GlobalGraphAnalytics;
   onSetTechShift: (shiftId: string, intensity: number) => void;
   onSetResourceShock: (resId: string, deficit: number) => void;
   onSetChokepointShock: (cpId: string, severity: number) => void;
   onResetAll: () => void;
   onInspectCountryOnMap: (iso3: string) => void;
+  onInspectChokepointOnMap: (cpId: string) => void;
   onReturnToMap: () => void;
 }
 
-type LabTab = 'power_climate' | 'ai_space' | 'bio_food' | 'finance' | 'reserves' | 'chokepoints';
+type LabTab = 'power_climate' | 'ai_space' | 'bio_food' | 'finance' | 'reserves' | 'chokepoints' | 'graph';
 
 export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
   simConfig,
   activeSynergies,
+  supplyGraph,
+  graphAnalytics,
   onSetTechShift,
   onSetResourceShock,
   onSetChokepointShock,
   onResetAll,
   onInspectCountryOnMap,
+  onInspectChokepointOnMap,
   onReturnToMap,
 }) => {
   const [tab, setTab] = useState<LabTab>('power_climate');
   const [query, setQuery] = useState('');
+  const [blastOriginId, setBlastOriginId] = useState<string>(countryNodeId('TWN'));
+
+  const blastPaths = useMemo(
+    () => findContagionPaths(supplyGraph, blastOriginId, 3, 6),
+    [supplyGraph, blastOriginId]
+  );
 
   const activeCount =
     Object.values(simConfig.techShifts ?? {}).filter((v) => v > 0).length +
@@ -72,9 +92,10 @@ export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
     (cp) => !q || cp.name.toLowerCase().includes(q) || cp.region.toLowerCase().includes(q)
   );
 
-  const showShifts = q ? filteredShifts.length > 0 : tab !== 'reserves' && tab !== 'chokepoints';
+  const showShifts = q ? filteredShifts.length > 0 : tab !== 'reserves' && tab !== 'chokepoints' && tab !== 'graph';
   const showResources = q ? filteredResources.length > 0 : tab === 'reserves';
   const showChokepoints = q ? filteredChokepoints.length > 0 : tab === 'chokepoints';
+  const showGraph = !q && tab === 'graph';
 
   return (
     <main className="page-scroll-view" id="frontier-lab-view">
@@ -158,6 +179,7 @@ export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
                 ['finance', 'War & Finance', <Landmark size={12} key="f" />],
                 ['reserves', `Reserves (${WORLD_ECONOMY_DATA.resources.length})`, <Pickaxe size={12} key="p" />],
                 ['chokepoints', `Chokepoints (${WORLD_ECONOMY_DATA.chokepoints.length})`, <Anchor size={12} key="a" />],
+                ['graph', 'Graph Theory', <Network size={12} key="g" />],
               ] as const
             ).map(([key, label, icon]) => (
               <button
@@ -419,6 +441,177 @@ export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
               );
             })}
         </div>
+
+        {showGraph && (
+          <div id="graph-theory-lab" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div className="metric-grid-2" style={{ gridTemplateColumns: 'repeat(4, 1fr)' }}>
+              <div className="metric-cell">
+                <div className="metric-cell-label">Graph Nodes</div>
+                <div className="metric-cell-val">{graphAnalytics.nodeCount}</div>
+              </div>
+              <div className="metric-cell">
+                <div className="metric-cell-label">Directed Edges</div>
+                <div className="metric-cell-val">{graphAnalytics.edgeCount}</div>
+              </div>
+              <div className="metric-cell">
+                <div className="metric-cell-label">#1 Bottleneck</div>
+                <div className="metric-cell-val" style={{ fontSize: 13, color: '#e0a943' }}>
+                  {graphAnalytics.topChokepoints[0]?.shortName ?? '—'}
+                </div>
+              </div>
+              <div className="metric-cell">
+                <div className="metric-cell-label">Schema Mode</div>
+                <div className="metric-cell-val" style={{ fontSize: 12, color: '#4c9cb2' }}>
+                  Spanner-Ready GQL
+                </div>
+              </div>
+            </div>
+
+            <div className="resource-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))' }}>
+              {/* Card 1: Chokepoint Betweenness & Min-Cut */}
+              <article className="resource-card">
+                <div>
+                  <div className="metric-cell-label" style={{ color: '#e0a943', marginBottom: 3 }}>
+                    BRANDES SHORTEST-PATH CENTRALITY
+                  </div>
+                  <h2 className="serif" style={{ margin: 0, fontSize: 21, fontWeight: 400, color: '#eef0ea' }}>
+                    Chokepoint Bottlenecks &amp; Min-Cut
+                  </h2>
+                  <p style={{ margin: '4px 0 0', fontSize: 11.5, color: '#9bb0c2' }}>
+                    Ranked by the share of weighted shortest supply paths traversing each maritime strait.
+                  </p>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {graphAnalytics.topChokepoints.map((cp) => (
+                    <button
+                      key={cp.chokepointId}
+                      type="button"
+                      className="impact-rank-row"
+                      onClick={() => onInspectChokepointOnMap(cp.chokepointId)}
+                    >
+                      <div style={{ textAlign: 'left' }}>
+                        <div style={{ fontSize: 12, color: '#eef0ea' }}>
+                          #{cp.betweennessRank} {cp.name}
+                        </div>
+                        <div style={{ fontSize: 10.5, color: '#657c91' }}>
+                          {cp.singlePointCorridorCount > 0
+                            ? `${cp.singlePointCorridorCount} min-cut corridor · $${cp.minCutBillionUsd}B/yr no bypass`
+                            : `${cp.totalTransitingCorridors} corridors · reroutable`}
+                        </div>
+                      </div>
+                      <span className="mono" style={{ fontSize: 12, color: '#e0a943', fontWeight: 600 }}>
+                        {cp.betweennessScore}/100
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </article>
+
+              {/* Card 2: Hidden Leverage Hubs (PageRank vs GDP) */}
+              <article className="resource-card">
+                <div>
+                  <div className="metric-cell-label" style={{ color: '#2d9d78', marginBottom: 3 }}>
+                    WEIGHTED SYSTEMIC PAGERANK VS. GDP
+                  </div>
+                  <h2 className="serif" style={{ margin: 0, fontSize: 21, fontWeight: 400, color: '#eef0ea' }}>
+                    Hidden Leverage Economies
+                  </h2>
+                  <p style={{ margin: '4px 0 0', fontSize: 11.5, color: '#9bb0c2' }}>
+                    Nations whose structural supply-chain centrality dramatically exceeds their raw nominal GDP rank.
+                  </p>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {graphAnalytics.hiddenLeverageHubs.map((hub) => (
+                    <button
+                      key={hub.nodeId}
+                      type="button"
+                      className="impact-rank-row"
+                      onClick={() => hub.iso3 && onInspectCountryOnMap(hub.iso3)}
+                    >
+                      <div style={{ textAlign: 'left' }}>
+                        <div style={{ fontSize: 12, color: '#eef0ea' }}>
+                          {hub.label}{' '}
+                          <span className="mono" style={{ fontSize: 10, color: '#657c91' }}>
+                            ({hub.iso3})
+                          </span>
+                        </div>
+                        <div style={{ fontSize: 10.5, color: '#657c91' }}>
+                          PageRank #{hub.pageRankRank} vs. GDP #{hub.gdpRank}
+                        </div>
+                      </div>
+                      <span className="mono" style={{ fontSize: 12, color: '#38c48d', fontWeight: 600 }}>
+                        +{hub.leverageDelta} ranks
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </article>
+
+              {/* Card 3: Interactive Multi-Hop Blast Radius Explorer */}
+              <article className="resource-card">
+                <div>
+                  <div className="metric-cell-label" style={{ color: '#4c9cb2', marginBottom: 3 }}>
+                    MULTI-HOP TRAVERSAL (1–3 HOPS)
+                  </div>
+                  <h2 className="serif" style={{ margin: 0, fontSize: 21, fontWeight: 400, color: '#eef0ea' }}>
+                    Blast-Radius Contagion Paths
+                  </h2>
+                  <p style={{ margin: '4px 0 0', fontSize: 11.5, color: '#9bb0c2' }}>
+                    Trace downstream economies exposed through chokepoints and critical resources.
+                  </p>
+                </div>
+
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+                  {(
+                    [
+                      [countryNodeId('TWN'), 'Taiwan'],
+                      [chokepointNodeId('hormuz'), 'Hormuz'],
+                      [chokepointNodeId('suez'), 'Suez / Red Sea'],
+                      [chokepointNodeId('florida_caribbean'), 'Caribbean / Cuba'],
+                      [countryNodeId('SAU'), 'Saudi Arabia'],
+                      [countryNodeId('CHN'), 'China'],
+                      [countryNodeId('USA'), 'United States'],
+                    ] as const
+                  ).map(([nid, label]) => (
+                    <button
+                      key={nid}
+                      type="button"
+                      className={`toggle-chip ${blastOriginId === nid ? 'active' : ''}`}
+                      style={{ padding: '4px 9px', fontSize: 11 }}
+                      onClick={() => setBlastOriginId(nid)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {blastPaths.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className="graph-path-row graph-path-btn"
+                      onClick={() => p.targetIso3 && onInspectCountryOnMap(p.targetIso3)}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5 }}>
+                        <span style={{ color: '#eef0ea' }}>
+                          {supplyGraph.nodes.get(blastOriginId)?.shortLabel} →{' '}
+                          {p.hops.map((h) => h.toLabel).join(' → ')}
+                        </span>
+                        <span className="mono" style={{ color: '#e0a943', flexShrink: 0, marginLeft: 8 }}>
+                          {p.impactScore}/100
+                        </span>
+                      </div>
+                      <div style={{ fontSize: 10.5, color: '#657c91', marginTop: 2 }}>
+                        {p.hops[0]?.edgeLabel}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </article>
+            </div>
+          </div>
+        )}
       </div>
     </main>
   );

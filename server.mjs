@@ -2,6 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { getLiveNews } from './newsProxy.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.join(__dirname, 'dist');
@@ -26,11 +27,30 @@ const MIME_TYPES = {
 const server = http.createServer(async (req, res) => {
   try {
     const rawUrl = req.url || '/';
-    const pathname = decodeURIComponent(rawUrl.split('?')[0]);
+    const parsedUrl = new URL(rawUrl, 'http://localhost');
+    const pathname = decodeURIComponent(parsedUrl.pathname);
 
     if (pathname === '/healthz') {
       res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('ok');
+      return;
+    }
+
+    if (pathname === '/api/news') {
+      const payload = await getLiveNews({
+        iso3: parsedUrl.searchParams.get('iso3') || '',
+        name: parsedUrl.searchParams.get('name') || '',
+        chokepoint: parsedUrl.searchParams.get('chokepoint') || '',
+        topic: parsedUrl.searchParams.get('topic') || '',
+      });
+      const body = JSON.stringify(payload);
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Content-Length': Buffer.byteLength(body),
+        'Cache-Control': 'public, max-age=300',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      res.end(body);
       return;
     }
 
