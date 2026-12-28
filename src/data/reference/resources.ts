@@ -220,4 +220,29 @@ export const CRITICAL_RESOURCES: CriticalResource[] = [
     depletionNarrative:
       'Seaborne iron ore is a duopoly of Western Australia and Brazil feeding East Asian blast furnaces; disruptions ripple immediately into global construction, vehicles, and maritime shipbuilding.',
   },
+  {
+    id: 'uranium_nuclear_fuel',
+    name: 'Uranium & Enriched Nuclear Fuel (HALEU)',
+    shortName: 'Uranium / Fuel',
+    category: 'energy',
+    unit: 'kt U/yr',
+    annualGlobalOutput: '58 kt U mined (2024)',
+    knownReserves: '6.1 million metric tons U',
+    reserveToProductionYears: 90,
+    concentrationHhi: 2540,
+    substitutability: 'very_low',
+    inventoryBufferMonths: 18.0,
+    topProducers: [
+      { iso3: 'KAZ', name: 'Kazakhstan (43% Mined)', sharePct: 43.0, stage: 'extraction' },
+      { iso3: 'CAN', name: 'Canada (15% Mined)', sharePct: 15.0, stage: 'extraction' },
+      { iso3: 'NAM', name: 'Namibia (11% Mined)', sharePct: 11.0, stage: 'extraction' },
+      { iso3: 'AUS', name: 'Australia (9% Mined)', sharePct: 9.0, stage: 'extraction' },
+      { iso3: 'RUS', name: 'Russia (44% Enrichment)', sharePct: 44.0, stage: 'refining' },
+      { iso3: 'FRA', name: 'France (Conversion/Enrichment)', sharePct: 12.0, stage: 'refining' },
+    ],
+    dependentIndustries: ['Baseload Nuclear Power', 'SMR & Data Center Power', 'Medical Isotopes', 'Naval Propulsion'],
+    sourceCitation: 'World Nuclear Association (2024–25); IAEA Red Book; U.S. EIA Uranium Report',
+    depletionNarrative:
+      'While mined uranium has deep reserves and utilities hold 18-month fuel buffers, centrifuge enrichment and HALEU fabrication for next-gen SMRs remain acutely concentrated in Russia, Europe, and China.',
+  },
 ];

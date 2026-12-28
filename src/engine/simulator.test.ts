@@ -7,15 +7,18 @@ import { EMPTY_SIMULATION, runSimulation } from './simulator';
 const dataset = rawDataset as unknown as WorldEconomyDataset;
 
 describe('Real World Economy Dataset Integrity', () => {
-  it('contains real macroeconomic profiles from World Bank, IMF, and UN Comtrade', () => {
+  it('contains real macroeconomic, R&D, digital, and energy profiles from WB, IMF & UN Comtrade', () => {
     expect(dataset.countries.length).toBeGreaterThanOrEqual(170);
     expect(dataset.provenance.sources.length).toBeGreaterThanOrEqual(4);
     expect(dataset.provenance.comtradeRecordsFetched).toBeGreaterThan(200);
+    expect(dataset.resources.some((r) => r.id === 'uranium_nuclear_fuel')).toBe(true);
 
     const usa = dataset.countries.find((c) => c.iso3 === 'USA');
     const chn = dataset.countries.find((c) => c.iso3 === 'CHN');
     const twn = dataset.countries.find((c) => c.iso3 === 'TWN');
     expect(usa?.metrics.gdpUsd).toBeGreaterThan(20e12);
+    expect(usa?.metrics.rdExpenditurePctGdp).toBeGreaterThan(2.0);
+    expect(usa?.metrics.internetUsersPct).toBeGreaterThan(80);
     expect(chn?.metrics.gdpUsd).toBeGreaterThan(15e12);
     expect(twn?.metrics.gdpUsd).toBeGreaterThan(500e9);
   });
@@ -48,11 +51,9 @@ describe('Cascading Supply-Chain & Resource Depletion Engine', () => {
     expect(res.severedCorridorIds).toContain('sau-jpn-oil');
     expect(res.severedCorridorIds).toContain('qat-chn-lng');
 
-    // Qatar and Japan should both experience significant negative stability & GDP shocks
     expect(res.countryImpacts.QAT.gdpDeltaPct).toBeLessThan(-5);
     expect(res.countryImpacts.JPN.gdpDeltaPct).toBeLessThan(-2);
     expect(res.countryImpacts.IND.inflationDeltaPct).toBeGreaterThan(2);
-    // Transmission channels must explain why
     expect(res.countryImpacts.JPN.transmissionChannels.length).toBeGreaterThan(0);
   });
 
@@ -81,5 +82,70 @@ describe('Cascading Supply-Chain & Resource Depletion Engine', () => {
     expect(res.countryImpacts.KOR.gdpDeltaPct).toBeLessThan(-3);
     expect(res.countryImpacts.USA.gdpDeltaPct).toBeLessThan(-1.5);
     expect(res.sectorGlobalImpacts[0].sector).toBe('Manufacturing & Tech');
+  });
+});
+
+describe('Tech, Power & AI Paradigm Shifts and Cross-Interactions', () => {
+  it('models Nuclear Renaissance as a boom for energy importers & uranium miners while stranding petrostates', () => {
+    const nucPreset = SCENARIO_PRESETS.find((p) => p.id === 'nuclear_renaissance_wave')!;
+    const res = runSimulation(dataset, { ...nucPreset.config, activePresetId: nucPreset.id });
+
+    expect(res.worldGdpDeltaPct).toBeGreaterThan(1.5);
+    expect(res.globalInflationSpikePct).toBeLessThan(-0.5);
+    expect(res.topGainingCountries.length).toBeGreaterThan(5);
+
+    // Uranium powerhouse Namibia & energy-importing Japan boom; Kazakhstan stays net positive despite oil headwind
+    expect(res.countryImpacts.NAM.gdpDeltaPct).toBeGreaterThan(3.5);
+    expect(res.countryImpacts.KAZ.gdpDeltaPct).toBeGreaterThan(1.0);
+    expect(res.countryImpacts.JPN.gdpDeltaPct).toBeGreaterThan(2.5);
+    // Undiversified hydrocarbon petrostate Iraq contracts
+    expect(res.countryImpacts.IRQ.gdpDeltaPct).toBeLessThan(-1.0);
+  });
+
+  it('cushions an active Strait of Hormuz oil shock when Nuclear Renaissance is deployed', () => {
+    const hormuzPreset = SCENARIO_PRESETS.find((p) => p.id === 'hormuz_closure')!;
+    const pureHormuz = runSimulation(dataset, { ...hormuzPreset.config, activePresetId: null });
+    const cushioned = runSimulation(dataset, {
+      ...hormuzPreset.config,
+      techShifts: { nuclear_renaissance: 85 },
+      activePresetId: null,
+    });
+
+    // Japan's GDP contraction and CPI shock are dramatically reduced with nuclear power
+    expect(cushioned.countryImpacts.JPN.gdpDeltaPct).toBeGreaterThan(
+      pureHormuz.countryImpacts.JPN.gdpDeltaPct + 3.0
+    );
+    expect(cushioned.countryImpacts.JPN.inflationDeltaPct).toBeLessThan(
+      pureHormuz.countryImpacts.JPN.inflationDeltaPct
+    );
+  });
+
+  it('inverts digital exposure under an AI Cyber Black Swan (digitized hubs hit harder than agrarian states)', () => {
+    const swan = runSimulation(dataset, {
+      ...EMPTY_SIMULATION,
+      techShifts: { ai_black_swan: 85 },
+      durationMonths: 6,
+    });
+
+    // Hyper-digitized Singapore / USA suffer much steeper contractions than low-internet agrarian Chad/Burundi
+    expect(swan.countryImpacts.SGP.gdpDeltaPct).toBeLessThan(-5);
+    expect(swan.countryImpacts.USA.gdpDeltaPct).toBeLessThan(-3);
+    expect(swan.countryImpacts.SGP.gdpDeltaPct).toBeLessThan(swan.countryImpacts.TCD.gdpDeltaPct - 3);
+  });
+
+  it('neutralizes Rare Earths & Cobalt embargo impacts when AI Materials Discovery breaks through', () => {
+    const embargoOnly = runSimulation(dataset, {
+      ...EMPTY_SIMULATION,
+      resourceShocks: { rare_earths: 85, lithium_cobalt: 70 },
+      durationMonths: 12,
+    });
+    const withAiMaterials = runSimulation(dataset, {
+      ...EMPTY_SIMULATION,
+      resourceShocks: { rare_earths: 85, lithium_cobalt: 70 },
+      techShifts: { ai_materials_breakthrough: 90 },
+      durationMonths: 12,
+    });
+
+    expect(withAiMaterials.worldGdpDeltaPct).toBeGreaterThan(embargoOnly.worldGdpDeltaPct + 2.5);
   });
 });

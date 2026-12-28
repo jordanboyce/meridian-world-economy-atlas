@@ -47,6 +47,10 @@ const WB_INDICATORS = {
   fuelImportsPct: 'TM.VAL.FUEL.ZS.UN',
   foodImportsPct: 'TM.VAL.FOOD.ZS.UN',
   resourceRentsPctGdp: 'NY.GDP.TOTL.RT.ZS',
+  rdExpenditurePctGdp: 'GB.XPD.RSDV.GD.ZS',
+  internetUsersPct: 'IT.NET.USER.ZS',
+  renewableEnergyPct: 'EG.FEC.RNEW.ZS',
+  electricityAccessPct: 'EG.ELC.ACCS.ZS',
 };
 
 const IMF_INDICATORS = {
@@ -216,6 +220,10 @@ const TWN_STRUCTURAL_FALLBACK = {
   fuelImportsPct: 16.5,
   foodImportsPct: 4.8,
   resourceRentsPctGdp: 0.05,
+  rdExpenditurePctGdp: 3.96,
+  internetUsersPct: 91.5,
+  renewableEnergyPct: 9.8,
+  electricityAccessPct: 100.0,
 };
 
 async function fetchJson(url, retries = 3) {
@@ -668,6 +676,10 @@ async function main() {
       fuelImportsPct: getWb('fuelImportsPct')?.value ?? (isTaiwan ? TWN_STRUCTURAL_FALLBACK.fuelImportsPct : null),
       foodImportsPct: getWb('foodImportsPct')?.value ?? (isTaiwan ? TWN_STRUCTURAL_FALLBACK.foodImportsPct : null),
       resourceRentsPctGdp: getWb('resourceRentsPctGdp')?.value ?? (isTaiwan ? TWN_STRUCTURAL_FALLBACK.resourceRentsPctGdp : null),
+      rdExpenditurePctGdp: getWb('rdExpenditurePctGdp')?.value ?? (isTaiwan ? TWN_STRUCTURAL_FALLBACK.rdExpenditurePctGdp : null),
+      internetUsersPct: getWb('internetUsersPct')?.value ?? (isTaiwan ? TWN_STRUCTURAL_FALLBACK.internetUsersPct : null),
+      renewableEnergyPct: getWb('renewableEnergyPct')?.value ?? (isTaiwan ? TWN_STRUCTURAL_FALLBACK.renewableEnergyPct : null),
+      electricityAccessPct: getWb('electricityAccessPct')?.value ?? (isTaiwan ? TWN_STRUCTURAL_FALLBACK.electricityAccessPct : null),
     };
 
     const importCoverMonths =

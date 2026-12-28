@@ -302,8 +302,15 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
             </div>
             {shockActive && imp && imp.stabilityDelta !== 0 && (
               <div style={{ textAlign: 'right' }}>
-                <div className="metric-cell-label">Shock Shift</div>
-                <div className="mono" style={{ fontSize: 15, fontWeight: 600, color: '#e0524c' }}>
+                <div className="metric-cell-label">Stability Shift</div>
+                <div
+                  className="mono"
+                  style={{
+                    fontSize: 15,
+                    fontWeight: 600,
+                    color: imp.stabilityDelta > 0 ? '#38c48d' : '#e0524c',
+                  }}
+                >
                   {imp.stabilityDelta > 0 ? `+${imp.stabilityDelta}` : imp.stabilityDelta} pts
                 </div>
               </div>
@@ -311,92 +318,120 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           </div>
         </div>
 
-        {/* Shock Impact Cascade Box (when active) */}
-        {shockActive && imp && (
-          <div
-            className="dock-section"
-            style={{ background: 'rgba(207, 63, 63, 0.08)', borderBottomColor: 'rgba(207, 63, 63, 0.3)' }}
-          >
-            <div className="section-header">
-              <h3 className="section-title" style={{ color: '#f3b1a8' }}>
-                <AlertTriangle size={12} /> Simulated Shock Impact ({simConfig.durationMonths}mo)
-              </h3>
-              <span
-                className="preset-tag"
-                style={{
-                  background: 'rgba(207, 63, 63, 0.25)',
-                  color: '#ffd6d1',
-                }}
-              >
-                {imp.stressLevel}
-              </span>
-            </div>
+        {/* Simulation Impact Cascade Box (when active) */}
+        {shockActive && imp && (() => {
+          const isBoom = imp.gdpDeltaPct > 0.4;
+          return (
+            <div
+              className="dock-section"
+              style={
+                isBoom
+                  ? {
+                      background: 'rgba(45, 157, 120, 0.09)',
+                      borderBottomColor: 'rgba(45, 157, 120, 0.32)',
+                    }
+                  : {
+                      background: 'rgba(207, 63, 63, 0.08)',
+                      borderBottomColor: 'rgba(207, 63, 63, 0.3)',
+                    }
+              }
+            >
+              <div className="section-header">
+                <h3 className="section-title" style={{ color: isBoom ? '#9ee8cc' : '#f3b1a8' }}>
+                  <AlertTriangle size={12} />{' '}
+                  {isBoom ? 'Simulated Paradigm Boom' : 'Simulated Shock Impact'} ({simConfig.durationMonths}mo)
+                </h3>
+                <span
+                  className="preset-tag"
+                  style={
+                    isBoom
+                      ? { background: 'rgba(45, 157, 120, 0.25)', color: '#c4f7e4' }
+                      : { background: 'rgba(207, 63, 63, 0.25)', color: '#ffd6d1' }
+                  }
+                >
+                  {imp.stressLevel}
+                </span>
+              </div>
 
-            <div className="metric-grid-2" style={{ marginBottom: 10 }}>
-              <div className="metric-cell">
-                <div className="metric-cell-label">Annualized Δ GDP</div>
-                <div className="metric-cell-val" style={{ color: '#e0524c' }}>
-                  {formatPct(imp.gdpDeltaPct, 2, true)}
+              <div className="metric-grid-2" style={{ marginBottom: 10 }}>
+                <div className="metric-cell">
+                  <div className="metric-cell-label">Annualized Δ GDP</div>
+                  <div
+                    className="metric-cell-val"
+                    style={{ color: imp.gdpDeltaPct >= 0 ? '#38c48d' : '#e0524c' }}
+                  >
+                    {formatPct(imp.gdpDeltaPct, 2, true)}
+                  </div>
+                </div>
+                <div className="metric-cell">
+                  <div className="metric-cell-label">CPI Inflation Shift</div>
+                  <div
+                    className="metric-cell-val"
+                    style={{ color: imp.inflationDeltaPct > 0 ? '#e0a943' : '#4cc9b0' }}
+                  >
+                    {imp.inflationDeltaPct > 0 ? '+' : ''}
+                    {imp.inflationDeltaPct.toFixed(1)} pp
+                  </div>
+                </div>
+                <div className="metric-cell">
+                  <div className="metric-cell-label">Trade Disrupted</div>
+                  <div className="metric-cell-val">{imp.tradeDisruptedPct.toFixed(0)}%</div>
+                </div>
+                <div className="metric-cell">
+                  <div className="metric-cell-label">FX Import Cover</div>
+                  <div className="metric-cell-val">
+                    {imp.postShockImportCoverMonths !== null
+                      ? `${imp.postShockImportCoverMonths} mo`
+                      : 'N/A'}
+                  </div>
                 </div>
               </div>
-              <div className="metric-cell">
-                <div className="metric-cell-label">CPI Inflation Surge</div>
-                <div className="metric-cell-val" style={{ color: '#e0a943' }}>
-                  +{imp.inflationDeltaPct.toFixed(1)} pp
-                </div>
-              </div>
-              <div className="metric-cell">
-                <div className="metric-cell-label">Trade Disrupted</div>
-                <div className="metric-cell-val">{imp.tradeDisruptedPct.toFixed(0)}%</div>
-              </div>
-              <div className="metric-cell">
-                <div className="metric-cell-label">FX Import Cover</div>
-                <div className="metric-cell-val">
-                  {imp.postShockImportCoverMonths !== null
-                    ? `${imp.postShockImportCoverMonths} mo`
-                    : 'N/A'}
-                </div>
-              </div>
-            </div>
 
-            {imp.transmissionChannels.length > 0 && (
-              <div>
-                <div className="metric-cell-label" style={{ marginBottom: 5 }}>
-                  Cascade Transmission Chain
+              {imp.transmissionChannels.length > 0 && (
+                <div>
+                  <div className="metric-cell-label" style={{ marginBottom: 5 }}>
+                    Cascade Transmission Chain
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    {imp.transmissionChannels.slice(0, 5).map((ch, idx) => (
+                      <div
+                        key={`${ch.source}-${idx}`}
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          gap: 8,
+                          fontSize: 11.5,
+                          padding: '5px 8px',
+                          borderRadius: 4,
+                          background: 'rgba(8, 16, 24, 0.65)',
+                        }}
+                      >
+                        <span style={{ color: '#dbe4ec' }}>
+                          <strong style={{ color: '#e0a943', marginRight: 5 }}>O{ch.order}</strong>
+                          {ch.label}
+                        </span>
+                        <span
+                          className="mono"
+                          style={{
+                            color: ch.contributionPct >= 0 ? '#38c48d' : '#e0524c',
+                            flexShrink: 0,
+                          }}
+                        >
+                          {formatPct(ch.contributionPct, 1, true)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  {imp.transmissionChannels.slice(0, 5).map((ch, idx) => (
-                    <div
-                      key={`${ch.source}-${idx}`}
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        gap: 8,
-                        fontSize: 11.5,
-                        padding: '5px 8px',
-                        borderRadius: 4,
-                        background: 'rgba(8, 16, 24, 0.65)',
-                      }}
-                    >
-                      <span style={{ color: '#dbe4ec' }}>
-                        <strong style={{ color: '#e0a943', marginRight: 5 }}>O{ch.order}</strong>
-                        {ch.label}
-                      </span>
-                      <span className="mono" style={{ color: '#e0524c', flexShrink: 0 }}>
-                        {formatPct(ch.contributionPct, 1, true)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
+              )}
+            </div>
+          );
+        })()}
 
         {/* Real Macroeconomic Scorecard */}
         <div className="dock-section">
           <div className="section-header">
-            <h3 className="section-title">Live Macro Indicators (WB / IMF)</h3>
+            <h3 className="section-title">Live Macro &amp; Tech Readiness (WB / IMF)</h3>
           </div>
           <div className="metric-grid-2">
             <div className="metric-cell">
@@ -432,11 +467,19 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
               <div className="metric-cell-val">{formatUsdCompact(m.merchImportsUsd)}</div>
             </div>
             <div className="metric-cell">
-              <div className="metric-cell-label">FX Reserves</div>
-              <div className="metric-cell-val">{formatUsdCompact(m.reservesUsd)}</div>
+              <div className="metric-cell-label">R&amp;D Spend / GDP</div>
+              <div className="metric-cell-val">{formatPct(m.rdExpenditurePctGdp, 2)}</div>
             </div>
             <div className="metric-cell">
-              <div className="metric-cell-label">Import Cover</div>
+              <div className="metric-cell-label">Internet / Digital</div>
+              <div className="metric-cell-val">{formatPct(m.internetUsersPct, 0)}</div>
+            </div>
+            <div className="metric-cell">
+              <div className="metric-cell-label">Renewable Energy</div>
+              <div className="metric-cell-val">{formatPct(m.renewableEnergyPct, 0)}</div>
+            </div>
+            <div className="metric-cell">
+              <div className="metric-cell-label">FX Import Cover</div>
               <div className="metric-cell-val">
                 {selectedCountry.importCoverMonths !== null
                   ? `${selectedCountry.importCoverMonths} mo`

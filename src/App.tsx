@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Database, Globe2, Pickaxe } from 'lucide-react';
+import { Database, Globe2, Pickaxe, Zap } from 'lucide-react';
 import { ControlDock } from './components/ControlDock';
 import { InspectorDrawer } from './components/InspectorDrawer';
 import { ResourcesView } from './components/ResourcesView';
 import { SourcesView } from './components/SourcesView';
+import { TechPowerView } from './components/TechPowerView';
 import { WorldMap } from './components/WorldMap';
 import {
   TOTAL_WORLD_GDP_USD,
@@ -19,7 +20,7 @@ import type {
 } from './types/economy';
 import { formatBillionsUsd, formatPct, formatUsdCompact } from './utils/format';
 
-type AppTab = 'atlas' | 'resources' | 'sources';
+type AppTab = 'atlas' | 'tech' | 'resources' | 'sources';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('atlas');
@@ -41,7 +42,7 @@ export function App() {
     [simConfig]
   );
 
-  // Animate 1 -> 24 month shockwave progression when playing
+  // Animate 1 -> 24 month progression when playing
   useEffect(() => {
     if (!isPlayingTimeline || !shockActive) return;
     const timer = window.setInterval(() => {
@@ -57,6 +58,7 @@ export function App() {
     setSimConfig({
       chokepointShocks: { ...preset.config.chokepointShocks },
       resourceShocks: { ...preset.config.resourceShocks },
+      techShifts: { ...preset.config.techShifts },
       countryShocks: preset.config.countryShocks.map((c) => ({ ...c })),
       durationMonths: preset.config.durationMonths,
       activePresetId: preset.id,
@@ -94,6 +96,20 @@ export function App() {
         [resId]: deficit,
       },
     }));
+  };
+
+  const handleSetTechShift = (shiftId: string, intensity: number) => {
+    setSimConfig((prev) => ({
+      ...prev,
+      activePresetId: null,
+      techShifts: {
+        ...prev.techShifts,
+        [shiftId]: intensity,
+      },
+    }));
+    if (intensity > 0 && lens === 'stability') {
+      setLens('shock');
+    }
   };
 
   const handleToggleCountryShock = (
@@ -148,6 +164,8 @@ export function App() {
     return Math.round(weighted / Math.max(1, total));
   }, [shockActive, simulation.countryImpacts]);
 
+  const stabilityDeltaWorld = postShockWeightedStability - WEIGHTED_WORLD_STABILITY;
+
   return (
     <div className="atlas-shell">
       {/* Top Global Telemetry Header */}
@@ -174,9 +192,14 @@ export function App() {
               }`}
             >
               {postShockWeightedStability}/100
-              {shockActive && postShockWeightedStability !== WEIGHTED_WORLD_STABILITY && (
-                <span style={{ fontSize: 11, color: '#e0524c' }}>
-                  ({postShockWeightedStability - WEIGHTED_WORLD_STABILITY})
+              {shockActive && stabilityDeltaWorld !== 0 && (
+                <span
+                  style={{
+                    fontSize: 11,
+                    color: stabilityDeltaWorld > 0 ? '#38c48d' : '#e0524c',
+                  }}
+                >
+                  ({stabilityDeltaWorld > 0 ? `+${stabilityDeltaWorld}` : stabilityDeltaWorld})
                 </span>
               )}
             </span>
@@ -185,20 +208,43 @@ export function App() {
             <>
               <div className="kpi-chip">
                 <span className="kpi-label">Δ World GDP</span>
-                <span className="kpi-value negative">
+                <span
+                  className={`kpi-value ${
+                    simulation.worldGdpDeltaPct > 0.1
+                      ? 'positive'
+                      : simulation.worldGdpDeltaPct < -0.1
+                        ? 'negative'
+                        : ''
+                  }`}
+                >
                   {formatPct(simulation.worldGdpDeltaPct, 2, true)}
                 </span>
               </div>
               <div className="kpi-chip">
-                <span className="kpi-label">CPI Shock</span>
-                <span className="kpi-value warning">
-                  +{simulation.globalInflationSpikePct.toFixed(2)} pp
+                <span className="kpi-label">CPI Shift</span>
+                <span
+                  className={`kpi-value ${
+                    simulation.globalInflationSpikePct > 0.2
+                      ? 'warning'
+                      : simulation.globalInflationSpikePct < -0.2
+                        ? 'positive'
+                        : ''
+                  }`}
+                >
+                  {simulation.globalInflationSpikePct > 0 ? '+' : ''}
+                  {simulation.globalInflationSpikePct.toFixed(2)} pp
                 </span>
               </div>
               <div className="kpi-chip">
-                <span className="kpi-label">Trade at Risk</span>
+                <span className="kpi-label">
+                  {simulation.countriesBooming > 0 && simulation.globalTradeAtRiskBillionUsd === 0
+                    ? 'Boom / Stress'
+                    : 'Trade at Risk'}
+                </span>
                 <span className="kpi-value warning">
-                  {formatBillionsUsd(simulation.globalTradeAtRiskBillionUsd)}
+                  {simulation.countriesBooming > 0 && simulation.globalTradeAtRiskBillionUsd === 0
+                    ? `${simulation.countriesBooming} / ${simulation.countriesInSevereStress}`
+                    : formatBillionsUsd(simulation.globalTradeAtRiskBillionUsd)}
                 </span>
               </div>
             </>
@@ -219,7 +265,15 @@ export function App() {
             className={`view-tab-btn ${activeTab === 'atlas' ? 'active' : ''}`}
             onClick={() => setActiveTab('atlas')}
           >
-            <Globe2 size={14} /> Atlas &amp; Simulator
+            <Globe2 size={14} /> Atlas
+          </button>
+          <button
+            id="tab-tech"
+            type="button"
+            className={`view-tab-btn ${activeTab === 'tech' ? 'active' : ''}`}
+            onClick={() => setActiveTab('tech')}
+          >
+            <Zap size={14} /> Tech &amp; Power
           </button>
           <button
             id="tab-resources"
@@ -227,7 +281,7 @@ export function App() {
             className={`view-tab-btn ${activeTab === 'resources' ? 'active' : ''}`}
             onClick={() => setActiveTab('resources')}
           >
-            <Pickaxe size={14} /> Resource Reserves
+            <Pickaxe size={14} /> Reserves
           </button>
           <button
             id="tab-sources"
@@ -235,7 +289,7 @@ export function App() {
             className={`view-tab-btn ${activeTab === 'sources' ? 'active' : ''}`}
             onClick={() => setActiveTab('sources')}
           >
-            <Database size={14} /> Live Sources
+            <Database size={14} /> Sources
           </button>
         </nav>
       </header>
@@ -258,6 +312,7 @@ export function App() {
             onResetSimulation={handleResetSimulation}
             onSetChokepointShock={handleSetChokepointShock}
             onSetResourceShock={handleSetResourceShock}
+            onSetTechShift={handleSetTechShift}
             onChangeDuration={(m) => setSimConfig((prev) => ({ ...prev, durationMonths: m }))}
             onSelectCountry={handleSelectCountry}
           />
@@ -290,6 +345,24 @@ export function App() {
             onSetChokepointShock={handleSetChokepointShock}
           />
         </div>
+      )}
+
+      {activeTab === 'tech' && (
+        <TechPowerView
+          simConfig={simConfig}
+          onSetTechShift={handleSetTechShift}
+          onResetTechShifts={() =>
+            setSimConfig((prev) => ({ ...prev, activePresetId: null, techShifts: {} }))
+          }
+          onInspectCountryOnMap={(iso3) => {
+            handleSelectCountry(iso3);
+            setActiveTab('atlas');
+          }}
+          onViewDivergenceOnMap={() => {
+            if (hasActiveShock(simConfig)) setLens('shock');
+            setActiveTab('atlas');
+          }}
+        />
       )}
 
       {activeTab === 'resources' && (

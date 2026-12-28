@@ -11,10 +11,24 @@ import type {
 export const EMPTY_SIMULATION: SimulationConfig = {
   chokepointShocks: {},
   resourceShocks: {},
+  techShifts: {},
   countryShocks: [],
   durationMonths: 6,
   activePresetId: null,
 };
+
+const NUCLEAR_ENGINEERING_HUBS = new Set(['FRA', 'KOR', 'USA', 'CHN', 'JPN', 'GBR', 'RUS', 'CAN', 'IND']);
+const URANIUM_PRODUCER_WEIGHT: Record<string, number> = {
+  KAZ: 1.0,
+  CAN: 0.72,
+  NAM: 0.85,
+  AUS: 0.45,
+  UZB: 0.65,
+  NER: 0.6,
+  ZAF: 0.25,
+};
+const HYPERSCALE_GRID_HUBS = new Set(['USA', 'IRL', 'SGP', 'NLD', 'DEU', 'GBR', 'JPN', 'CHN', 'KOR', 'TWN']);
+const BPO_SERVICES_HUBS = new Set(['PHL', 'IND', 'POL', 'ROU', 'COL', 'CRI', 'ZAF', 'EGY', 'IRL', 'GBR', 'USA']);
 
 function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
@@ -23,20 +37,27 @@ function clamp(v: number, min: number, max: number): number {
 export function hasActiveShock(config: SimulationConfig): boolean {
   const anyCp = Object.values(config.chokepointShocks).some((v) => v > 0);
   const anyRes = Object.values(config.resourceShocks).some((v) => v > 0);
+  const anyTech = Object.values(config.techShifts ?? {}).some((v) => v > 0);
   const anyCountry = config.countryShocks.some((c) => c.severity > 0);
-  return anyCp || anyRes || anyCountry;
+  return anyCp || anyRes || anyTech || anyCountry;
 }
 
 function durationAmplifier(durationMonths: number, bufferMonths: number): number {
-  // Short shocks (< buffer) are partially cushioned by stockpiles; prolonged shocks compound sharply
   if (durationMonths <= bufferMonths) {
     return 0.45 + 0.55 * (durationMonths / Math.max(0.5, bufferMonths));
   }
   const excess = durationMonths - bufferMonths;
-  // Peaks around 12–15 months, slight structural adaptation beyond 18 months
   const ramp = 1.0 + Math.min(excess, 10) * 0.055;
   const adaptation = excess > 14 ? (excess - 14) * 0.015 : 0;
   return clamp(ramp - adaptation, 0.5, 1.55);
+}
+
+function techAdoptionCurve(durationMonths: number, fastRamp = false): number {
+  // Tech/power transitions compound over 6-24 months; cyber/AI wildcards hit rapidly within 1-6 months
+  if (fastRamp) {
+    return clamp(0.65 + (Math.min(durationMonths, 9) / 9) * 0.55, 0.65, 1.2);
+  }
+  return clamp(0.45 + (Math.min(durationMonths, 24) / 24) * 0.85, 0.45, 1.3);
 }
 
 function substitutabilityWeight(sub: CriticalResource['substitutability']): number {
@@ -55,9 +76,11 @@ function substitutabilityWeight(sub: CriticalResource['substitutability']): numb
 function stressFromImpact(
   postStability: number,
   gdpDeltaPct: number,
-  inflationDeltaPct: number
+  inflationDeltaPct: number,
+  stabilityDelta: number
 ): CountrySimulationImpact['stressLevel'] {
-  const compositeStress = Math.abs(Math.min(0, gdpDeltaPct)) * 2.2 + inflationDeltaPct * 1.05;
+  if (gdpDeltaPct >= 2.0 && stabilityDelta >= 2) return 'booming';
+  const compositeStress = Math.abs(Math.min(0, gdpDeltaPct)) * 2.2 + Math.max(0, inflationDeltaPct) * 1.05;
   if (compositeStress >= 20 || postStability < 24) return 'critical';
   if (compositeStress >= 14.5 || postStability < 34) return 'severe';
   if (compositeStress >= 8.0 || postStability < 48) return 'strained';
@@ -66,15 +89,32 @@ function stressFromImpact(
 }
 
 /**
- * Multi-order global supply-chain & resource depletion propagation engine.
- * Order 1: Direct chokepoint transit halts, corridor severances, resource deficits & country epicenters.
- * Order 2: Industrial sector contractions weighted by real World Bank sector GDP shares & import structures.
- * Order 3: Macro feedback (CPI stagflation pass-through, bilateral trade demand spillover, FX reserve drawdown).
+ * Bidirectional multi-order global supply-chain, resource depletion & tech/power paradigm shift engine.
+ * - Cross-interactions: Nuclear/Fusion cushion active Oil/LNG/Hormuz shocks & relieve AI Grid Crunches;
+ *   AI Materials Discovery neutralizes Rare Earth / Cobalt / Fertilizer shortages;
+ *   AI Productivity Boom amplifies Semiconductor dependency; Solar+Storage amplifies Copper/Lithium needs.
  */
 export function runSimulation(
   dataset: WorldEconomyDataset,
   config: SimulationConfig
 ): GlobalSimulationResult {
+  const tech = config.techShifts ?? {};
+  const nuclear = (tech.nuclear_renaissance ?? 0) / 100;
+  const fusion = (tech.fusion_breakthrough ?? 0) / 100;
+  const gridStorage = (tech.grid_storage_leap ?? 0) / 100;
+  const gridOverload = (tech.grid_overload ?? 0) / 100;
+  const aiProd = (tech.ai_productivity_boom ?? 0) / 100;
+  const aiLabor = (tech.ai_labor_displacement ?? 0) / 100;
+  const aiBlackSwan = (tech.ai_black_swan ?? 0) / 100;
+  const aiMaterials = (tech.ai_materials_breakthrough ?? 0) / 100;
+
+  // Cross-domain interaction multipliers
+  const fossilShockDamper = 1 - clamp(nuclear * 0.45 + fusion * 0.65 + gridStorage * 0.3, 0, 0.78);
+  const mineralShockDamper = 1 - clamp(aiMaterials * 0.6, 0, 0.62);
+  const gridCrunchMitigation = 1 - clamp(nuclear * 0.55 + fusion * 0.85 + gridStorage * 0.35, 0, 0.9);
+  const aiSemiAmplifier = 1 + aiProd * 0.35;
+  const greenflationAmplifier = 1 + gridStorage * 0.32;
+
   const chokepointById = new Map<string, MaritimeChokepoint>(
     dataset.chokepoints.map((cp) => [cp.id, cp])
   );
@@ -94,12 +134,22 @@ export function runSimulation(
 
     for (const cpId of corridor.chokepoints) {
       const sev = (config.chokepointShocks[cpId] ?? 0) / 100;
-      disruption = Math.max(disruption, sev);
+      const damp = corridor.category === 'energy' ? fossilShockDamper : 1;
+      disruption = Math.max(disruption, sev * damp);
     }
 
     for (const resId of corridor.resourceIds) {
-      const def = (config.resourceShocks[resId] ?? 0) / 100;
+      let def = (config.resourceShocks[resId] ?? 0) / 100;
+      if (resId === 'crude_oil' || resId === 'natural_gas') def *= fossilShockDamper;
+      if (resId === 'rare_earths' || resId === 'lithium_cobalt' || resId === 'fertilizers') {
+        def *= mineralShockDamper;
+      }
       disruption = Math.max(disruption, def * 0.9);
+    }
+
+    // AI cyber black swan directly slows automated container & electronics corridors
+    if (aiBlackSwan > 0 && (corridor.category === 'semiconductors' || corridor.category === 'manufacturing')) {
+      disruption = Math.max(disruption, aiBlackSwan * 0.38);
     }
 
     for (const cs of config.countryShocks) {
@@ -115,7 +165,6 @@ export function runSimulation(
     if (disruption >= 0.2) severedCorridorIds.push(corridor.id);
   }
 
-  // Pre-index bilateral corridor losses per country
   const corridorInboundLossUsd = new Map<string, number>();
   const corridorOutboundLossUsd = new Map<string, number>();
   let globalTradeAtRiskBillionUsd = 0;
@@ -135,20 +184,16 @@ export function runSimulation(
     );
   }
 
-  // Add unmodeled multilateral maritime trade at risk from chokepoints
   for (const [cpId, sevPct] of Object.entries(config.chokepointShocks)) {
     if (sevPct <= 0) continue;
     const cp = chokepointById.get(cpId);
     if (!cp) continue;
-    // Annualized daily transit value * severity * non-corridor portion
     const annualizedB = cp.dailyValueBillionUsd * 365 * (sevPct / 100) * 0.45;
     globalTradeAtRiskBillionUsd += annualizedB;
   }
 
   const active = hasActiveShock(config);
   const countryImpacts: Record<string, CountrySimulationImpact> = {};
-
-  // First pass: direct + resource + industrial impacts per country
   const firstPassGdpDelta = new Map<string, number>();
 
   for (const country of dataset.countries) {
@@ -183,11 +228,22 @@ export function runSimulation(
     const mfgShare = (m.manufacturingPctGdp ?? 13) / 100;
     const indShare = (m.industryPctGdp ?? 26) / 100;
     const agrShare = (m.agriculturePctGdp ?? 8) / 100;
+    const srvShare = (m.servicesPctGdp ?? 56) / 100;
     const fuelImp = (m.fuelImportsPct ?? 12) / 100;
     const foodImp = (m.foodImportsPct ?? 10) / 100;
     const fuelExp = (m.fuelExportsPct ?? 8) / 100;
+    const oresExp = (m.oresMetalsExportsPct ?? 4) / 100;
     const highTechExp = (m.highTechExportsPct ?? 10) / 100;
+    const resourceRents = (m.resourceRentsPctGdp ?? 2.5) / 100;
     const incomeFactor = clamp(Math.log10(Math.max(800, m.gdpPerCapitaUsd ?? 8000)) / 4.8, 0.45, 1.15);
+
+    // Real World Bank Tech, Digital & Energy Readiness proxies
+    const rdShare = clamp((m.rdExpenditurePctGdp ?? (incomeFactor > 0.85 ? 1.8 : 0.45)) / 3.5, 0.08, 1.4);
+    const digitalShare = clamp((m.internetUsersPct ?? incomeFactor * 75) / 100, 0.12, 0.99);
+    const renewableShare = clamp((m.renewableEnergyPct ?? 20) / 100, 0, 0.95);
+    const elecGap = clamp((100 - (m.electricityAccessPct ?? 95)) / 100, 0, 0.85);
+    const absLat = Math.abs(country.coords[1] ?? 30);
+    const sunBeltFactor = clamp(1 - absLat / 58, 0.25, 1.0);
 
     const channels: CountrySimulationImpact['transmissionChannels'] = [];
 
@@ -196,6 +252,8 @@ export function runSimulation(
     let tradeDisruptedPct = 0;
     let exportRevDelta = 0;
     let importCostSurge = 0;
+    let extraStabilityPenalty = 0;
+    let extraStabilityBonus = 0;
 
     let mfgHit = 0;
     let energyHit = 0;
@@ -210,33 +268,35 @@ export function runSimulation(
       const sev = sevPct / 100;
       const exposure = country.chokepointExposure[cpId] ?? 0.03;
       const durMult = durationAmplifier(config.durationMonths, 2.2);
+      const energyCpDamper = cp.globalOilSharePct > 15 ? fossilShockDamper : 1;
 
-      // Direct trade & freight shock
       const cpTradeHit = exposure * sev * 100;
       tradeDisruptedPct += cpTradeHit * 0.72;
 
       const reroutePenalty = (cp.rerouteCostMultiplier - 1) * sev * exposure;
-      importCostSurge += reroutePenalty * 38;
+      importCostSurge += reroutePenalty * 38 * energyCpDamper;
 
-      // Export choke for countries locked behind chokepoint (high exposure > 0.5)
       const exportLock = exposure >= 0.55 ? exposure * sev * 9.5 * durMult : exposure * sev * 2.4 * durMult;
       exportRevDelta -= exportLock * (1 + fuelExp * 0.6);
 
-      // GDP impact from chokepoint
       const cpGdpLoss =
-        exposure * sev * tradeOpenFactor * durMult * (2.6 + (cp.globalOilSharePct > 15 ? fuelImp * 8.5 : 0));
+        exposure *
+        sev *
+        tradeOpenFactor *
+        durMult *
+        (2.6 * (cp.id === 'taiwan_strait' ? aiSemiAmplifier : 1) +
+          (cp.globalOilSharePct > 15 ? fuelImp * 8.5 * energyCpDamper : 0));
       gdpHit -= cpGdpLoss;
 
-      // Inflation spike from energy + container freight rerouting
       const energyFreightCpi =
         sev *
         durMult *
-        (cp.globalOilSharePct * 0.045 * (0.6 + fuelImp * 2.4) +
+        (cp.globalOilSharePct * 0.045 * (0.6 + fuelImp * 2.4) * energyCpDamper +
           cp.globalTradeSharePct * 0.035 * exposure * cp.rerouteCostMultiplier);
       cpiShock += energyFreightCpi;
 
       mfgHit -= cpGdpLoss * (1.25 + mfgShare);
-      energyHit -= exposure * sev * (cp.globalOilSharePct > 10 ? 7.5 : 2.5) * durMult;
+      energyHit -= exposure * sev * (cp.globalOilSharePct > 10 ? 7.5 * energyCpDamper : 2.5) * durMult;
       srvHit -= cpGdpLoss * 0.55;
 
       if (cpGdpLoss >= 0.25 || energyFreightCpi >= 0.3) {
@@ -264,42 +324,57 @@ export function runSimulation(
       let resCpi = 0;
 
       if (resId === 'crude_oil' || resId === 'natural_gas') {
-        const netExporterCushion = fuelExp > 0.35 && !Object.values(config.chokepointShocks).some((v) => v > 50) ? 0.38 : 1.0;
+        const netExporterCushion =
+          fuelExp > 0.35 && !Object.values(config.chokepointShocks).some((v) => v > 50) ? 0.38 : 1.0;
         const energyIntensity = 0.45 + fuelImp * 3.1 + indShare * 1.1;
-        resGdpLoss = def * subW * durMult * energyIntensity * 3.2 * netExporterCushion;
-        resCpi = def * subW * durMult * (2.6 + fuelImp * 7.2) * (netExporterCushion < 1 ? 0.55 : 1);
-        importCostSurge += def * fuelImp * 85;
-        energyHit -= def * durMult * 9.5;
+        resGdpLoss = def * subW * durMult * energyIntensity * 3.2 * netExporterCushion * fossilShockDamper;
+        resCpi =
+          def *
+          subW *
+          durMult *
+          (2.6 + fuelImp * 7.2) *
+          (netExporterCushion < 1 ? 0.55 : 1) *
+          fossilShockDamper;
+        importCostSurge += def * fuelImp * 85 * fossilShockDamper;
+        energyHit -= def * durMult * 9.5 * fossilShockDamper;
         mfgHit -= resGdpLoss * 1.4;
         agrHit -= resGdpLoss * 0.85;
         srvHit -= resGdpLoss * 0.65;
+      } else if (resId === 'uranium_nuclear_fuel') {
+        const nucDependence = (NUCLEAR_ENGINEERING_HUBS.has(country.iso3) ? 0.85 : 0.18) * (1 + nuclear * 1.4);
+        resGdpLoss = def * subW * durMult * nucDependence * 2.2;
+        resCpi = def * subW * nucDependence * 1.5;
+        energyHit -= def * durMult * nucDependence * 8.5;
+        mfgHit -= resGdpLoss * 1.2;
       } else if (resId === 'advanced_semiconductors') {
-        const techExposure = 0.22 + highTechExp * 2.4 + mfgShare * 2.6 + incomeFactor * 0.55;
+        const techExposure = (0.22 + highTechExp * 2.4 + mfgShare * 2.6 + incomeFactor * 0.55) * aiSemiAmplifier;
         resGdpLoss = def * subW * durMult * techExposure * 3.4;
         if (country.iso3 === 'TWN' || country.iso3 === 'KOR') {
           resGdpLoss += def * durMult * 4.2;
         }
-        resCpi = def * subW * (1.2 + incomeFactor * 1.1);
+        resCpi = def * subW * (1.2 + incomeFactor * 1.1) * aiSemiAmplifier;
         mfgHit -= resGdpLoss * 2.1;
         srvHit -= resGdpLoss * 0.7;
       } else if (resId === 'rare_earths' || resId === 'copper' || resId === 'lithium_cobalt' || resId === 'iron_steel') {
+        const damp = resId === 'rare_earths' || resId === 'lithium_cobalt' ? mineralShockDamper : 1;
+        const amp = resId === 'copper' || resId === 'lithium_cobalt' ? greenflationAmplifier : 1;
         const metalExposure = 0.18 + mfgShare * 2.8 + indShare * 1.4 + highTechExp * 1.2;
-        resGdpLoss = def * subW * durMult * metalExposure * 2.15;
-        resCpi = def * subW * (0.75 + mfgShare * 2.5);
+        resGdpLoss = def * subW * durMult * metalExposure * 2.15 * damp * amp;
+        resCpi = def * subW * (0.75 + mfgShare * 2.5) * damp * amp;
         mfgHit -= resGdpLoss * 1.85;
         energyHit -= resGdpLoss * 1.1;
-        // Producer country feels direct extractive volume hit
         if (isMajorProducer && isMajorProducer.globalSharePct && isMajorProducer.globalSharePct >= 10) {
           const producerDrag = def * (isMajorProducer.globalSharePct / 100) * 4.5;
           resGdpLoss += producerDrag;
           exportRevDelta -= def * 12;
         }
       } else if (resId === 'fertilizers' || resId === 'staple_grains') {
+        const damp = resId === 'fertilizers' ? mineralShockDamper : 1;
         const foodVulnerability = 0.2 + foodImp * 3.8 + agrShare * 2.4 + (1.15 - incomeFactor) * 0.75;
-        resGdpLoss = def * subW * durMult * foodVulnerability * 2.35;
-        resCpi = def * subW * durMult * (1.8 + foodImp * 10.5 + (1.1 - incomeFactor) * 2.4);
-        importCostSurge += def * foodImp * 75;
-        agrHit -= def * subW * durMult * (resId === 'fertilizers' ? 11.5 : 9.0);
+        resGdpLoss = def * subW * durMult * foodVulnerability * 2.35 * damp;
+        resCpi = def * subW * durMult * (1.8 + foodImp * 10.5 + (1.1 - incomeFactor) * 2.4) * damp;
+        importCostSurge += def * foodImp * 75 * damp;
+        agrHit -= def * subW * durMult * (resId === 'fertilizers' ? 11.5 : 9.0) * damp;
         srvHit -= resGdpLoss * 0.5;
       }
 
@@ -316,7 +391,224 @@ export function runSimulation(
       }
     }
 
-    // --- 1C. Country-Specific Direct Shocks ---
+    // --- 1C. Tech, Power & AI Paradigm Shifts (Bidirectional Winners & Losers) ---
+    const slowCurve = techAdoptionCurve(config.durationMonths, false);
+    const fastCurve = techAdoptionCurve(config.durationMonths, true);
+
+    if (nuclear > 0) {
+      const petroExposure = clamp((fuelExp - 0.24) * 1.6 + resourceRents * 2.4, 0, 1.6);
+      const importerGain =
+        nuclear * slowCurve * (0.85 + fuelImp * 5.2 + mfgShare * 4.5 + rdShare * 1.4);
+      const hubGain = NUCLEAR_ENGINEERING_HUBS.has(country.iso3) ? nuclear * slowCurve * 1.35 : 0;
+      const uraniumBoom = (URANIUM_PRODUCER_WEIGHT[country.iso3] ?? 0) * nuclear * slowCurve * 5.2;
+      const petroLoss = nuclear * slowCurve * petroExposure * 5.4;
+
+      const netDelta = importerGain + hubGain + uraniumBoom - petroLoss;
+      gdpHit += netDelta;
+      cpiShock -= nuclear * slowCurve * (0.75 + fuelImp * 3.2) * (petroExposure > 0.5 ? 0.2 : 1);
+      exportRevDelta += uraniumBoom * 3.2 - petroLoss * 3.5;
+
+      mfgHit += importerGain * 1.5;
+      energyHit += uraniumBoom * 2.4 + hubGain * 1.8 - petroLoss * 2.6;
+      srvHit += netDelta * 0.45;
+      if (netDelta > 1.0) extraStabilityBonus += Math.min(8, netDelta * 1.4);
+
+      if (Math.abs(netDelta) >= 0.45) {
+        channels.push({
+          source: 'Nuclear / SMR',
+          label:
+            netDelta >= 0
+              ? uraniumBoom > 1
+                ? 'Uranium & nuclear fuel export surge'
+                : 'SMR baseload power cuts energy imports & industrial costs'
+              : 'Fossil export erosion from global nuclear power substitution',
+          contributionPct: Number(netDelta.toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
+    if (fusion > 0) {
+      const petroExposure = clamp((fuelExp - 0.18) * 2.0 + resourceRents * 3.2, 0, 2.2);
+      const abundanceGain =
+        fusion * slowCurve * (1.8 + fuelImp * 7.5 + mfgShare * 7.2 + rdShare * 2.6 + (absLat < 32 ? 0.8 : 0));
+      const strandedCollapse = fusion * slowCurve * petroExposure * 7.6;
+
+      const netDelta = abundanceGain - strandedCollapse;
+      gdpHit += netDelta;
+      cpiShock -= fusion * slowCurve * (1.65 + fuelImp * 4.5);
+      exportRevDelta += abundanceGain * 1.1 - strandedCollapse * 4.2;
+
+      mfgHit += abundanceGain * 1.75;
+      energyHit += abundanceGain * 0.8 - strandedCollapse * 3.2;
+      agrHit += fusion * slowCurve * 2.2; // cheap desalination & synthetic fertilizers
+      srvHit += netDelta * 0.6;
+      if (netDelta > 1.5) extraStabilityBonus += Math.min(12, netDelta * 1.3);
+
+      if (Math.abs(netDelta) >= 0.5) {
+        channels.push({
+          source: 'Fusion Power',
+          label:
+            netDelta >= 0
+              ? 'Abundant net-gain fusion slashes power costs & lifts industry'
+              : 'Stranded hydrocarbon reserves trigger petrostate fiscal collapse',
+          contributionPct: Number(netDelta.toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
+    if (gridStorage > 0) {
+      const petroDrag = clamp((fuelExp - 0.28) * 1.3 + resourceRents * 1.5, 0, 1.3);
+      const sunLeapfrog =
+        gridStorage * slowCurve * (0.75 + sunBeltFactor * 1.9 + fuelImp * 3.8 + elecGap * 3.6);
+      const mineralTailwind = oresExp > 0.15 ? gridStorage * slowCurve * oresExp * 6.5 : 0;
+      const netDelta = sunLeapfrog + mineralTailwind - gridStorage * slowCurve * petroDrag * 3.2;
+
+      gdpHit += netDelta;
+      cpiShock -= gridStorage * slowCurve * (0.55 + fuelImp * 2.2);
+      mfgHit += sunLeapfrog * 0.9;
+      energyHit += sunLeapfrog * 1.1 + mineralTailwind * 2.2 - gridStorage * petroDrag * 4.5;
+      srvHit += netDelta * 0.4;
+
+      if (Math.abs(netDelta) >= 0.45) {
+        channels.push({
+          source: 'Solar + Storage',
+          label:
+            netDelta >= 0
+              ? '24/7 solar-storage leapfrog lowers fuel imports & grid costs'
+              : 'Hydrocarbon export demand softens under storage rollout',
+          contributionPct: Number(netDelta.toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
+    if (gridOverload > 0) {
+      const effectiveOverload = gridOverload * gridCrunchMitigation;
+      const isHub = HYPERSCALE_GRID_HUBS.has(country.iso3);
+      const cleanSurplusCushion = renewableShare > 0.48 ? 0.45 : 1.0;
+      const crunchHit =
+        effectiveOverload *
+        fastCurve *
+        (isHub ? 2.6 : 0.45 + digitalShare * 1.4 + highTechExp * 2.2) *
+        cleanSurplusCushion;
+
+      gdpHit -= crunchHit;
+      cpiShock += effectiveOverload * fastCurve * (isHub ? 2.4 : 0.7 + digitalShare * 1.2) * cleanSurplusCushion;
+      energyHit -= crunchHit * 2.0;
+      mfgHit -= crunchHit * 1.3;
+      srvHit -= crunchHit * 0.9;
+
+      if (crunchHit >= 0.35) {
+        channels.push({
+          source: 'Grid Crunch',
+          label: 'AI data-center & electrification load outpaces grid baseload capacity',
+          contributionPct: Number((-crunchHit).toFixed(2)),
+          order: 2,
+        });
+      }
+    }
+
+    if (aiProd > 0) {
+      const readiness = rdShare * 0.55 + digitalShare * 0.3 + highTechExp * 0.65 + srvShare * 0.35;
+      const frontierBoom = aiProd * slowCurve * readiness * 4.4;
+      const laggingLag = readiness < 0.45 ? aiProd * slowCurve * 0.45 : 0;
+      const netDelta = frontierBoom - laggingLag;
+
+      gdpHit += netDelta;
+      cpiShock -= aiProd * slowCurve * readiness * 1.45;
+      srvHit += frontierBoom * 1.45;
+      mfgHit += frontierBoom * 1.15;
+      if (netDelta > 1.2) extraStabilityBonus += Math.min(8, netDelta * 1.1);
+
+      if (Math.abs(netDelta) >= 0.45) {
+        channels.push({
+          source: 'AI Productivity',
+          label:
+            netDelta >= 0
+              ? 'Agentic AI accelerates R&D, software & services productivity'
+              : 'Widening AI frontier gap erodes low-R&D export competitiveness',
+          contributionPct: Number(netDelta.toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
+    if (aiLabor > 0) {
+      const bpoExposure = BPO_SERVICES_HUBS.has(country.iso3) ? 1.55 : 1.0;
+      const whiteCollarShare = clamp(srvShare * digitalShare * bpoExposure, 0.12, 1.35);
+      const laborCliffHit = aiLabor * fastCurve * whiteCollarShare * 4.6;
+
+      gdpHit -= laborCliffHit;
+      // Demand deflation (lower CPI) paired with sharp social/fiscal stability drag!
+      cpiShock -= aiLabor * fastCurve * whiteCollarShare * 1.15;
+      srvHit -= laborCliffHit * 1.85;
+      extraStabilityPenalty += aiLabor * fastCurve * whiteCollarShare * 10.5;
+
+      if (laborCliffHit >= 0.45) {
+        channels.push({
+          source: 'AI Labor Cliff',
+          label: 'Rapid cognitive & BPO automation triggers demand & fiscal stress',
+          contributionPct: Number((-laborCliffHit).toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
+    if (aiBlackSwan > 0) {
+      // Flips normal rich/poor vulnerability: hyper-digitized open economies take the sharpest hit
+      const cyberSurface = Math.pow(digitalShare, 1.45) * (0.45 + srvShare * 0.95) * (0.7 + tradeOpenFactor * 0.45);
+      const swanHit = aiBlackSwan * fastCurve * cyberSurface * 8.2;
+
+      gdpHit -= swanHit;
+      cpiShock += aiBlackSwan * fastCurve * cyberSurface * 2.1;
+      tradeDisruptedPct += aiBlackSwan * digitalShare * 36;
+      srvHit -= swanHit * 1.7;
+      mfgHit -= swanHit * 1.3;
+      extraStabilityPenalty += aiBlackSwan * fastCurve * cyberSurface * 9.0;
+
+      if (swanHit >= 0.4) {
+        channels.push({
+          source: 'AI Black Swan',
+          label: `Autonomous cyber/algorithmic cascade (${Math.round(digitalShare * 100)}% digital exposure)`,
+          contributionPct: Number((-swanHit).toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
+    if (aiMaterials > 0) {
+      const monopolyDrag =
+        country.iso3 === 'COD' || country.iso3 === 'MAR' || country.iso3 === 'BLR'
+          ? aiMaterials * slowCurve * 3.8
+          : oresExp > 0.35
+            ? aiMaterials * slowCurve * oresExp * 3.4
+            : 0;
+      const discoveryGain =
+        aiMaterials * slowCurve * (0.65 + mfgShare * 5.4 + foodImp * 2.8 + rdShare * 1.4);
+      const netDelta = discoveryGain - monopolyDrag;
+
+      gdpHit += netDelta;
+      cpiShock -= aiMaterials * slowCurve * (0.65 + mfgShare * 2.1 + foodImp * 1.8);
+      mfgHit += discoveryGain * 1.6;
+      agrHit += aiMaterials * slowCurve * 2.1;
+      energyHit -= monopolyDrag * 2.2;
+
+      if (Math.abs(netDelta) >= 0.4) {
+        channels.push({
+          source: 'AI Materials',
+          label:
+            netDelta >= 0
+              ? 'Synthetic magnets, batteries & catalysts cut industrial & crop input costs'
+              : 'Synthetic substitutes erode mineral monopoly export rents',
+          contributionPct: Number(netDelta.toFixed(2)),
+          order: 2,
+        });
+      }
+    }
+
+    // --- 1D. Country-Specific Direct Shocks ---
     for (const cs of config.countryShocks) {
       if (cs.severity <= 0) continue;
       const sev = cs.severity / 100;
@@ -343,7 +635,7 @@ export function runSimulation(
       }
     }
 
-    // --- 1D. Direct Bilateral Trade Corridor Losses ---
+    // --- 1E. Direct Bilateral Trade Corridor Losses ---
     const inLoss = corridorInboundLossUsd.get(country.iso3) ?? 0;
     const outLoss = corridorOutboundLossUsd.get(country.iso3) ?? 0;
     const totalCorridorLoss = inLoss + outLoss;
@@ -365,32 +657,32 @@ export function runSimulation(
       }
     }
 
-    firstPassGdpDelta.set(country.iso3, clamp(gdpHit, -26, 2));
+    const clampedGdp = clamp(gdpHit, -26, 12);
+    firstPassGdpDelta.set(country.iso3, clampedGdp);
 
-    // Store interim structure; pass 2 adds 3rd-order global demand spillover
     countryImpacts[country.iso3] = {
       iso3: country.iso3,
       baselineStability: country.stabilityScore,
       postShockStability: country.stabilityScore,
-      stabilityDelta: 0,
-      gdpDeltaPct: Number(clamp(gdpHit, -26, 2).toFixed(2)),
-      inflationDeltaPct: Number(clamp(cpiShock, 0, 28).toFixed(2)),
+      stabilityDelta: extraStabilityBonus - extraStabilityPenalty, // temp carry into pass 2
+      gdpDeltaPct: Number(clampedGdp.toFixed(2)),
+      inflationDeltaPct: Number(clamp(cpiShock, -4.5, 28).toFixed(2)),
       tradeDisruptedPct: Number(clamp(tradeDisruptedPct, 0, 92).toFixed(1)),
-      exportRevenueDeltaPct: Number(clamp(exportRevDelta, -75, 18).toFixed(1)),
+      exportRevenueDeltaPct: Number(clamp(exportRevDelta, -75, 45).toFixed(1)),
       importCostSurgePct: Number(clamp(importCostSurge, 0, 120).toFixed(1)),
       postShockImportCoverMonths: country.importCoverMonths,
       sectorImpacts: {
-        manufacturing: Number(clamp(mfgHit, -38, 4).toFixed(1)),
-        energyAndMining: Number(clamp(energyHit, -35, 10).toFixed(1)),
-        agriculture: Number(clamp(agrHit, -30, 4).toFixed(1)),
-        services: Number(clamp(srvHit, -22, 2).toFixed(1)),
+        manufacturing: Number(clamp(mfgHit, -38, 18).toFixed(1)),
+        energyAndMining: Number(clamp(energyHit, -35, 24).toFixed(1)),
+        agriculture: Number(clamp(agrHit, -30, 12).toFixed(1)),
+        services: Number(clamp(srvHit, -22, 16).toFixed(1)),
       },
       stressLevel: 'stable',
       transmissionChannels: channels,
     };
   }
 
-  // Second pass: 3rd-order global demand & financial contagion feedback
+  // Pass 2: 3rd-order global demand spillover & bidirectional stability update
   let totalGdpUsd = 0;
   let weightedFirstPassDelta = 0;
   for (const c of dataset.countries) {
@@ -400,68 +692,90 @@ export function runSimulation(
       weightedFirstPassDelta += g * (firstPassGdpDelta.get(c.iso3) ?? 0);
     }
   }
-  const initialGlobalDemandDrag = totalGdpUsd > 0 ? weightedFirstPassDelta / totalGdpUsd : 0;
+  const initialGlobalDemandShift = totalGdpUsd > 0 ? weightedFirstPassDelta / totalGdpUsd : 0;
 
   let finalWeightedGdpDelta = 0;
   let finalWeightedCpiDelta = 0;
   let countriesInSevereStress = 0;
+  let countriesBooming = 0;
 
   for (const country of dataset.countries) {
     const imp = countryImpacts[country.iso3];
     if (!active) continue;
 
+    const carryStabilityAdj = imp.stabilityDelta;
     const tradeOpen = clamp((country.metrics.tradePctGdp ?? 60) / 75, 0.35, 1.9);
-    const spilloverDrag = initialGlobalDemandDrag * 0.24 * tradeOpen;
+    const spillover = initialGlobalDemandShift * 0.22 * tradeOpen;
 
-    // Fiscal & external fragility multiplier (high debt or low FX reserves amplify macro contagion)
     const debt = country.metrics.debtToGdpPct ?? 60;
     const cover = country.importCoverMonths ?? 5;
+    // High debt/low reserves amplify negative shocks, not positive booms
     const fragilityMult =
-      1 +
-      (debt > 90 ? Math.min(0.28, (debt - 90) * 0.004) : 0) +
-      (cover < 3.5 ? (3.5 - cover) * 0.08 : 0);
+      imp.gdpDeltaPct + spillover < 0
+        ? 1 +
+          (debt > 90 ? Math.min(0.28, (debt - 90) * 0.004) : 0) +
+          (cover < 3.5 ? (3.5 - cover) * 0.08 : 0)
+        : 1.0;
 
-    const finalGdpDelta = clamp((imp.gdpDeltaPct + spilloverDrag) * fragilityMult, -28, 2);
-    const finalCpiDelta = clamp(imp.inflationDeltaPct * (cover < 3 ? 1.25 : 1.0), 0, 32);
+    const finalGdpDelta = clamp((imp.gdpDeltaPct + spillover) * fragilityMult, -28, 13);
+    const finalCpiDelta = clamp(
+      imp.inflationDeltaPct * (imp.inflationDeltaPct > 0 && cover < 3 ? 1.25 : 1.0),
+      -5.0,
+      32
+    );
 
-    if (Math.abs(spilloverDrag) >= 0.25) {
+    if (Math.abs(spillover) >= 0.3) {
       imp.transmissionChannels.push({
         source: 'Global Demand',
-        label: '3rd-order global trade slowdown & financial tightening',
-        contributionPct: Number(spilloverDrag.toFixed(2)),
+        label:
+          spillover < 0
+            ? '3rd-order global trade slowdown & financial tightening'
+            : '3rd-order global demand & capital expansion tailwind',
+        contributionPct: Number(spillover.toFixed(2)),
         order: 3,
       });
     }
 
-    // Recompute post-shock import cover months
     const postCover =
       country.importCoverMonths !== null
         ? Number(
             clamp(
               country.importCoverMonths /
-                (1 + imp.importCostSurgePct / 100 + Math.abs(Math.min(0, imp.exportRevenueDeltaPct)) / 180),
+                Math.max(
+                  0.65,
+                  1 +
+                    imp.importCostSurgePct / 100 -
+                    Math.max(0, imp.exportRevenueDeltaPct) / 140 +
+                    Math.abs(Math.min(0, imp.exportRevenueDeltaPct)) / 180
+                ),
               0.3,
-              country.importCoverMonths
+              country.importCoverMonths * 1.45
             ).toFixed(1)
           )
         : null;
 
-    // Stability deterioration score
-    const stabilityDrop =
-      Math.abs(Math.min(0, finalGdpDelta)) * 2.55 +
-      finalCpiDelta * 1.45 +
+    // Bidirectional stability shift
+    const negativeDrag =
+      Math.abs(Math.min(0, finalGdpDelta)) * 2.5 +
+      Math.max(0, finalCpiDelta) * 1.45 +
       (imp.tradeDisruptedPct / 100) * 11 +
       (postCover !== null && postCover < 2.5 ? (2.5 - postCover) * 3.5 : 0);
 
-    const postStability = Math.round(clamp(country.stabilityScore - stabilityDrop, 6, 96));
+    const positiveLift =
+      Math.max(0, finalGdpDelta) * 1.85 +
+      Math.abs(Math.min(0, finalCpiDelta)) * 0.85;
+
+    const postStability = Math.round(
+      clamp(country.stabilityScore - negativeDrag + positiveLift + carryStabilityAdj, 6, 98)
+    );
 
     imp.gdpDeltaPct = Number(finalGdpDelta.toFixed(2));
     imp.inflationDeltaPct = Number(finalCpiDelta.toFixed(2));
     imp.postShockStability = postStability;
     imp.stabilityDelta = postStability - country.stabilityScore;
     imp.postShockImportCoverMonths = postCover;
-    imp.stressLevel = stressFromImpact(postStability, finalGdpDelta, finalCpiDelta);
-    imp.transmissionChannels.sort((a, b) => a.contributionPct - b.contributionPct);
+    imp.stressLevel = stressFromImpact(postStability, finalGdpDelta, finalCpiDelta, imp.stabilityDelta);
+    imp.transmissionChannels.sort((a, b) => Math.abs(b.contributionPct) - Math.abs(a.contributionPct));
 
     const g = country.metrics.gdpUsd ?? 0;
     if (g > 0) {
@@ -470,14 +784,16 @@ export function runSimulation(
     }
     if (imp.stressLevel === 'severe' || imp.stressLevel === 'critical') {
       countriesInSevereStress++;
+    } else if (imp.stressLevel === 'booming') {
+      countriesBooming++;
     }
   }
 
   const worldGdpDeltaPct = totalGdpUsd > 0 ? Number((finalWeightedGdpDelta / totalGdpUsd).toFixed(2)) : 0;
-  const worldGdpLossBillionUsd = Number(((totalGdpUsd * Math.abs(Math.min(0, worldGdpDeltaPct))) / 100 / 1e9).toFixed(0));
+  // Positive = net loss ($B); Negative = net global gain ($B)
+  const worldGdpLossBillionUsd = Number(((-totalGdpUsd * worldGdpDeltaPct) / 100 / 1e9).toFixed(0));
   const globalInflationSpikePct = totalGdpUsd > 0 ? Number((finalWeightedCpiDelta / totalGdpUsd).toFixed(2)) : 0;
 
-  // Compute global weighted sector impacts
   let wMfg = 0;
   let wEnergy = 0;
   let wAgr = 0;
@@ -497,38 +813,57 @@ export function runSimulation(
     { sector: 'Energy & Extractives', deltaPct: totalGdpUsd ? Number((wEnergy / totalGdpUsd).toFixed(2)) : 0 },
     { sector: 'Agriculture & Food', deltaPct: totalGdpUsd ? Number((wAgr / totalGdpUsd).toFixed(2)) : 0 },
     { sector: 'Services & Logistics', deltaPct: totalGdpUsd ? Number((wSrv / totalGdpUsd).toFixed(2)) : 0 },
-  ].sort((a, b) => a.deltaPct - b.deltaPct);
+  ].sort((a, b) => Math.abs(b.deltaPct) - Math.abs(a.deltaPct));
 
-  // Rank most affected meaningful economies (GDP >= $20B so tiny microstates don't crowd the list)
-  const mostAffectedCountries = Object.values(countryImpacts)
-    .filter((imp) => {
-      const c = countryByIso3.get(imp.iso3);
-      return c && (c.metrics.gdpUsd ?? 0) >= 20e9;
-    })
+  const majorImpacts = Object.values(countryImpacts).filter((imp) => {
+    const c = countryByIso3.get(imp.iso3);
+    return c && (c.metrics.gdpUsd ?? 0) >= 20e9;
+  });
+
+  const mostAffectedCountries = [...majorImpacts]
+    .filter((imp) => imp.gdpDeltaPct < -0.2)
     .sort((a, b) => a.gdpDeltaPct - b.gdpDeltaPct)
     .slice(0, 12);
 
-  // Build 24-month dynamic shockwave timeline curve
+  const topGainingCountries = [...majorImpacts]
+    .filter((imp) => imp.gdpDeltaPct > 0.25)
+    .sort((a, b) => b.gdpDeltaPct - a.gdpDeltaPct)
+    .slice(0, 12);
+
+  const isNetBoom = worldGdpDeltaPct > 0.2;
   const timelineProjection = [1, 2, 3, 6, 9, 12, 18, 24].map((month) => {
     if (!active) {
       return { month, worldGdpDeltaPct: 0, globalInflationSpikePct: 0, phaseLabel: 'Baseline Equilibrium' };
     }
-    const peakMonth = Math.min(config.durationMonths, 12);
-    let intensity;
-    let phaseLabel;
-    if (month <= 2) {
-      intensity = 0.42 + (month / 2) * 0.26;
-      phaseLabel = 'Transit Freeze & Spot Price Spike';
-    } else if (month <= Math.max(4, peakMonth * 0.6)) {
-      intensity = 0.72 + ((month - 2) / Math.max(2, peakMonth * 0.6)) * 0.25;
-      phaseLabel = 'Strategic Buffer Exhaustion';
-    } else if (month <= config.durationMonths) {
-      intensity = 1.0 + Math.min(0.15, (month - 5) * 0.02);
-      phaseLabel = 'Industrial Cascade & Stagflation Peak';
+    let intensity: number;
+    let phaseLabel: string;
+    if (isNetBoom) {
+      if (month <= 3) {
+        intensity = 0.35 + (month / 3) * 0.2;
+        phaseLabel = 'Early Deployment & Capital Repricing';
+      } else if (month <= 12) {
+        intensity = 0.6 + ((month - 3) / 9) * 0.4;
+        phaseLabel = 'Scale-Up & Stranded-Asset Divergence';
+      } else {
+        intensity = 1.0 + ((month - 12) / 12) * 0.2;
+        phaseLabel = 'Structural Productivity & Power Shift';
+      }
     } else {
-      const decay = (month - config.durationMonths) / 10;
-      intensity = Math.max(0.28, 1.0 - decay * 0.55);
-      phaseLabel = 'Rerouting & Structural Adaptation';
+      const peakMonth = Math.min(config.durationMonths, 12);
+      if (month <= 2) {
+        intensity = 0.42 + (month / 2) * 0.26;
+        phaseLabel = 'Initial Shock & Spot Price Repricing';
+      } else if (month <= Math.max(4, peakMonth * 0.6)) {
+        intensity = 0.72 + ((month - 2) / Math.max(2, peakMonth * 0.6)) * 0.25;
+        phaseLabel = 'Strategic Buffer Exhaustion';
+      } else if (month <= config.durationMonths) {
+        intensity = 1.0 + Math.min(0.15, (month - 5) * 0.02);
+        phaseLabel = 'Industrial Cascade & Macro Peak';
+      } else {
+        const decay = (month - config.durationMonths) / 10;
+        intensity = Math.max(0.28, 1.0 - decay * 0.55);
+        phaseLabel = 'Rerouting & Structural Adaptation';
+      }
     }
 
     return {
@@ -546,10 +881,12 @@ export function runSimulation(
     globalTradeAtRiskBillionUsd: Number(globalTradeAtRiskBillionUsd.toFixed(0)),
     globalInflationSpikePct,
     countriesInSevereStress,
+    countriesBooming,
     severedCorridorIds,
     corridorDisruptionMap,
     countryImpacts,
     mostAffectedCountries,
+    topGainingCountries,
     sectorGlobalImpacts,
     timelineProjection,
   };

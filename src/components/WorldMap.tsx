@@ -67,8 +67,8 @@ const stabilityColorScale = scaleLinear<string>()
   .clamp(true);
 
 const shockColorScale = scaleLinear<string>()
-  .domain([-12, -5.5, -2.2, -0.5, 0])
-  .range(['#b82828', '#d45832', '#d4942e', '#4c6f82', '#1c2d3d'])
+  .domain([-12, -5.5, -1.8, 0, 2.2, 6.5])
+  .range(['#b82828', '#d45832', '#c98e2f', '#1c2d3d', '#2f9196', '#24b378'])
   .clamp(true);
 
 const gdpColorScale = scaleLog<string>()
@@ -357,26 +357,50 @@ export const WorldMap: React.FC<WorldMapProps> = ({
         )}
       </div>
 
-      {/* Floating Shockwave Timeline Bar when Shock Active */}
+      {/* Floating Shockwave Timeline Bar when Shock or Tech Shift Active */}
       {shockActive && (
-        <div className="shock-timeline-bar" id="shock-timeline-bar">
+        <div
+          className="shock-timeline-bar"
+          id="shock-timeline-bar"
+          style={
+            simulation.worldGdpDeltaPct > 0.2
+              ? {
+                  background: 'rgba(12, 26, 24, 0.94)',
+                  borderColor: 'rgba(45, 157, 120, 0.6)',
+                }
+              : undefined
+          }
+        >
           <button
             type="button"
             className="timeline-play-btn"
+            style={
+              simulation.worldGdpDeltaPct > 0.2
+                ? {
+                    borderColor: 'rgba(45, 157, 120, 0.7)',
+                    background: 'rgba(45, 157, 120, 0.2)',
+                  }
+                : undefined
+            }
             onClick={onTogglePlayTimeline}
             aria-label={isPlayingTimeline ? 'Pause timeline' : 'Play shockwave timeline'}
-            title={isPlayingTimeline ? 'Pause timeline' : 'Animate 24-month shockwave'}
+            title={isPlayingTimeline ? 'Pause timeline' : 'Animate 24-month transition'}
           >
             {isPlayingTimeline ? <Pause size={12} /> : <Play size={12} />}
           </button>
           <div className="timeline-phase-info">
-            <span className="timeline-phase-title">
+            <span
+              className="timeline-phase-title"
+              style={simulation.worldGdpDeltaPct > 0.2 ? { color: '#9ee8cc' } : undefined}
+            >
               Month {simConfig.durationMonths} · {currentTimelinePoint.phaseLabel}
             </span>
             <span className="timeline-phase-sub">
               World GDP {formatPct(simulation.worldGdpDeltaPct, 2, true)} · CPI{' '}
-              {formatPct(simulation.globalInflationSpikePct, 2, true)} ·{' '}
-              {simulation.severedCorridorIds.length} corridors disrupted
+              {formatPct(simulation.globalInflationSpikePct, 2, true)}
+              {simulation.countriesBooming > 0
+                ? ` · ${simulation.countriesBooming} booming`
+                : ` · ${simulation.severedCorridorIds.length} corridors disrupted`}
             </span>
           </div>
           <input
@@ -386,7 +410,7 @@ export const WorldMap: React.FC<WorldMapProps> = ({
             value={simConfig.durationMonths}
             onChange={(e) => onChangeDuration(Number(e.target.value))}
             style={{ width: 110 }}
-            aria-label="Shock duration in months"
+            aria-label="Simulation horizon in months"
           />
         </div>
       )}
@@ -616,17 +640,18 @@ export const WorldMap: React.FC<WorldMapProps> = ({
 
         {lens === 'shock' && (
           <>
-            <div className="legend-title">Simulated Annualized GDP Impact (%)</div>
+            <div className="legend-title">Simulated Annualized Δ GDP (Contraction vs. Boom)</div>
             <div
               className="legend-gradient-bar"
               style={{
-                background: 'linear-gradient(90deg, #b82828 0%, #d45832 32%, #d4942e 64%, #1c2d3d 100%)',
+                background:
+                  'linear-gradient(90deg, #b82828 0%, #d45832 25%, #1c2d3d 52%, #2f9196 76%, #24b378 100%)',
               }}
             />
             <div className="legend-ticks">
-              <span>-12%+ Severe</span>
-              <span>-3% Strained</span>
-              <span>0% Baseline</span>
+              <span>-12% Contraction</span>
+              <span>0% Base</span>
+              <span>+6%+ Boom</span>
             </div>
           </>
         )}
@@ -760,10 +785,19 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                     <div className="tooltip-kv-val">{formatUsdCompact(c.metrics.gdpUsd)}</div>
                   </div>
                   <div>
-                    <div className="tooltip-kv-label">{shockActive ? 'Shock Δ GDP' : 'Real Growth'}</div>
+                    <div className="tooltip-kv-label">{shockActive ? 'Simulated Δ GDP' : 'Real Growth'}</div>
                     <div
                       className="tooltip-kv-val"
-                      style={{ color: shockActive && imp && imp.gdpDeltaPct < -1 ? '#e0524c' : undefined }}
+                      style={{
+                        color:
+                          shockActive && imp
+                            ? imp.gdpDeltaPct <= -0.8
+                              ? '#e0524c'
+                              : imp.gdpDeltaPct >= 0.8
+                                ? '#38c48d'
+                                : undefined
+                            : undefined,
+                      }}
                     >
                       {shockActive && imp
                         ? formatPct(imp.gdpDeltaPct, 2, true)
@@ -774,9 +808,15 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                     <div className="tooltip-kv-label">Inflation (CPI)</div>
                     <div className="tooltip-kv-val">
                       {formatPct(c.metrics.inflationPct, 1)}
-                      {shockActive && imp && imp.inflationDeltaPct > 0.2 ? (
-                        <span style={{ color: '#e0893e', marginLeft: 4 }}>
-                          (+{imp.inflationDeltaPct.toFixed(1)})
+                      {shockActive && imp && Math.abs(imp.inflationDeltaPct) > 0.2 ? (
+                        <span
+                          style={{
+                            color: imp.inflationDeltaPct > 0 ? '#e0893e' : '#4cc9b0',
+                            marginLeft: 4,
+                          }}
+                        >
+                          ({imp.inflationDeltaPct > 0 ? '+' : ''}
+                          {imp.inflationDeltaPct.toFixed(1)})
                         </span>
                       ) : null}
                     </div>

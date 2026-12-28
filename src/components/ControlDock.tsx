@@ -12,9 +12,11 @@ import {
   RotateCcw,
   Scale,
   ShieldAlert,
+  Zap,
 } from 'lucide-react';
 import { COUNTRY_BY_ISO3, WORLD_ECONOMY_DATA } from '../data/dataset';
 import { SCENARIO_PRESETS } from '../data/reference/scenarios';
+import { TECH_SHIFTS } from '../data/reference/techShifts';
 import { hasActiveShock } from '../engine/simulator';
 import type {
   GlobalSimulationResult,
@@ -39,18 +41,21 @@ interface ControlDockProps {
   onResetSimulation: () => void;
   onSetChokepointShock: (cpId: string, severity: number) => void;
   onSetResourceShock: (resId: string, deficit: number) => void;
+  onSetTechShift: (shiftId: string, intensity: number) => void;
   onChangeDuration: (months: number) => void;
   onSelectCountry: (iso3: string) => void;
 }
 
 const LENS_OPTIONS: { id: MapLens; label: string; icon: React.ReactNode }[] = [
   { id: 'stability', label: 'Stability Score', icon: <Activity size={13} /> },
-  { id: 'shock', label: 'Shock Cascade', icon: <Flame size={13} /> },
+  { id: 'shock', label: 'Shock & Shift', icon: <Flame size={13} /> },
   { id: 'gdp', label: 'GDP Scale', icon: <Globe2 size={13} /> },
   { id: 'industry', label: 'Core Industry', icon: <Factory size={13} /> },
   { id: 'trade', label: 'Trade Balance', icon: <Scale size={13} /> },
   { id: 'vulnerability', label: 'Import Risk', icon: <ShieldAlert size={13} /> },
 ];
+
+type ScenarioFilter = 'all' | 'futures' | 'shocks';
 
 export const ControlDock: React.FC<ControlDockProps> = ({
   lens,
@@ -67,13 +72,26 @@ export const ControlDock: React.FC<ControlDockProps> = ({
   onResetSimulation,
   onSetChokepointShock,
   onSetResourceShock,
+  onSetTechShift,
   onChangeDuration,
   onSelectCountry,
 }) => {
+  const [scenarioFilter, setScenarioFilter] = useState<ScenarioFilter>('all');
+  const [openTechShifts, setOpenTechShifts] = useState(false);
   const [openChokepoints, setOpenChokepoints] = useState(false);
   const [openResources, setOpenResources] = useState(false);
 
   const shockActive = hasActiveShock(simConfig);
+
+  const visiblePresets = SCENARIO_PRESETS.filter((p) => {
+    if (scenarioFilter === 'futures') return p.category === 'power' || p.category === 'ai';
+    if (scenarioFilter === 'shocks') {
+      return p.category === 'chokepoint' || p.category === 'resource' || p.category === 'compound';
+    }
+    return true;
+  });
+
+  const isPositiveWorldShift = simulation.worldGdpDeltaPct > 0.1;
 
   return (
     <aside className="control-dock" aria-label="Map lenses and shock simulator controls">
@@ -125,11 +143,11 @@ export const ControlDock: React.FC<ControlDockProps> = ({
         </div>
       </div>
 
-      {/* Section 2: Supply Chain & Depletion Stress Tests */}
+      {/* Section 2: Scenarios (Supply Shocks + Power & AI Futures) */}
       <div className="dock-section">
         <div className="section-header">
           <h2 className="section-title">
-            <Flame size={12} /> Disruption &amp; Depletion Scenarios
+            <Flame size={12} /> Scenarios &amp; Paradigm Shifts
           </h2>
           {shockActive && (
             <button
@@ -143,20 +161,61 @@ export const ControlDock: React.FC<ControlDockProps> = ({
           )}
         </div>
 
+        <div style={{ display: 'flex', gap: 4, marginBottom: 8 }}>
+          {(
+            [
+              ['all', 'All (10)'],
+              ['futures', 'Power & AI'],
+              ['shocks', 'Supply Shocks'],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              id={`scenario-filter-${key}`}
+              type="button"
+              className={`toggle-chip ${scenarioFilter === key ? 'active' : ''}`}
+              style={{ flex: 1, justifyContent: 'center' }}
+              onClick={() => setScenarioFilter(key)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
         <div className="preset-list">
-          {SCENARIO_PRESETS.map((preset) => {
+          {visiblePresets.map((preset) => {
             const isActive = simConfig.activePresetId === preset.id;
+            const isBreakthrough = preset.category === 'power';
             return (
               <button
                 key={preset.id}
                 id={`preset-${preset.id}`}
                 type="button"
                 className={`preset-card ${isActive ? 'active' : ''}`}
+                style={
+                  isActive && isBreakthrough
+                    ? {
+                        background: 'rgba(45, 157, 120, 0.14)',
+                        borderColor: 'rgba(45, 157, 120, 0.7)',
+                      }
+                    : undefined
+                }
                 onClick={() => onApplyPreset(preset)}
               >
                 <div className="preset-name">
                   <span>{preset.name}</span>
-                  <span className="preset-tag">{preset.category}</span>
+                  <span
+                    className="preset-tag"
+                    style={
+                      preset.category === 'power'
+                        ? { background: 'rgba(45, 157, 120, 0.2)', color: '#9ee8cc' }
+                        : preset.category === 'ai'
+                          ? { background: 'rgba(76, 156, 178, 0.2)', color: '#b4e4f2' }
+                          : undefined
+                    }
+                  >
+                    {preset.category}
+                  </span>
                 </div>
                 <div className="preset-tagline">{preset.tagline}</div>
               </button>
@@ -165,11 +224,11 @@ export const ControlDock: React.FC<ControlDockProps> = ({
         </div>
       </div>
 
-      {/* Section 3: Custom Multi-Shock Controls */}
+      {/* Section 3: Stackable Multi-Domain Custom Sliders */}
       <div className="dock-section">
         <div className="slider-row" style={{ marginBottom: 8 }}>
           <div className="slider-label-row">
-            <span>Disruption Duration</span>
+            <span>Simulation Horizon</span>
             <span className="slider-val">{simConfig.durationMonths} months</span>
           </div>
           <input
@@ -181,11 +240,61 @@ export const ControlDock: React.FC<ControlDockProps> = ({
           />
         </div>
 
+        {/* Tech, Power & AI Accordion */}
+        <button
+          type="button"
+          id="accordion-tech-shifts"
+          className="accordion-btn"
+          onClick={() => setOpenTechShifts((v) => !v)}
+        >
+          <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <Zap size={12} color="#38c48d" /> Tech, Power &amp; AI Shifts
+          </span>
+          {openTechShifts ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+        </button>
+
+        {openTechShifts && (
+          <div style={{ paddingTop: 6 }}>
+            {TECH_SHIFTS.map((shift) => {
+              const val = simConfig.techShifts?.[shift.id] ?? 0;
+              return (
+                <div key={shift.id} className="slider-row">
+                  <div className="slider-label-row">
+                    <span>{shift.shortName}</span>
+                    <span
+                      className="slider-val"
+                      style={
+                        val > 0
+                          ? {
+                              color: shift.polarity === 'breakthrough' ? '#38c48d' : '#e0524c',
+                              fontWeight: 600,
+                            }
+                          : undefined
+                      }
+                    >
+                      {val > 0 ? `${val}% active` : 'Off'}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={5}
+                    value={val}
+                    onChange={(e) => onSetTechShift(shift.id, Number(e.target.value))}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        )}
+
         {/* Maritime Chokepoints Accordion */}
         <button
           type="button"
           className="accordion-btn"
           onClick={() => setOpenChokepoints((v) => !v)}
+          style={{ marginTop: 4 }}
         >
           <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <Anchor size={12} /> Maritime Chokepoint Closures
@@ -259,7 +368,7 @@ export const ControlDock: React.FC<ControlDockProps> = ({
         )}
       </div>
 
-      {/* Section 4: Live Global Cascade Impact Summary */}
+      {/* Section 4: Live Bidirectional Global Cascade Output */}
       {shockActive && (
         <div className="dock-section" id="global-cascade-summary">
           <div className="section-header">
@@ -268,75 +377,121 @@ export const ControlDock: React.FC<ControlDockProps> = ({
 
           <div className="metric-grid-2" style={{ marginBottom: 12 }}>
             <div className="metric-cell">
-              <div className="metric-cell-label">World GDP Loss</div>
-              <div className="metric-cell-val" style={{ color: '#e0524c' }}>
+              <div className="metric-cell-label">
+                {isPositiveWorldShift ? 'Net World GDP Gain' : 'World GDP Loss'}
+              </div>
+              <div
+                className="metric-cell-val"
+                style={{ color: isPositiveWorldShift ? '#38c48d' : '#e0524c' }}
+              >
                 {formatPct(simulation.worldGdpDeltaPct, 2, true)}
               </div>
               <div style={{ fontSize: 10, color: '#657c91' }}>
-                ~{formatBillionsUsd(simulation.worldGdpLossBillionUsd)}/yr
+                {isPositiveWorldShift
+                  ? `+${formatBillionsUsd(Math.abs(simulation.worldGdpLossBillionUsd))}/yr`
+                  : `-${formatBillionsUsd(Math.abs(simulation.worldGdpLossBillionUsd))}/yr`}
               </div>
             </div>
             <div className="metric-cell">
-              <div className="metric-cell-label">Trade at Risk</div>
-              <div className="metric-cell-val" style={{ color: '#e0a943' }}>
-                {formatBillionsUsd(simulation.globalTradeAtRiskBillionUsd)}
+              <div className="metric-cell-label">Divergence Spread</div>
+              <div className="metric-cell-val" style={{ color: '#e0a943', fontSize: 12 }}>
+                {simulation.countriesBooming} boom · {simulation.countriesInSevereStress} stress
               </div>
               <div style={{ fontSize: 10, color: '#657c91' }}>
-                {simulation.countriesInSevereStress} states in severe stress
+                CPI {formatPct(simulation.globalInflationSpikePct, 2, true)}
               </div>
             </div>
           </div>
 
           <div style={{ marginBottom: 12 }}>
             <div className="metric-cell-label" style={{ marginBottom: 6 }}>
-              Global Sector Contraction
+              Global Sector Shift
             </div>
-            {simulation.sectorGlobalImpacts.map((sec) => (
-              <div key={sec.sector} className="pillar-bar-row">
-                <div className="slider-label-row" style={{ fontSize: 11 }}>
-                  <span>{sec.sector}</span>
-                  <span className="mono" style={{ color: '#e07a52' }}>
-                    {formatPct(sec.deltaPct, 1, true)}
-                  </span>
+            {simulation.sectorGlobalImpacts.map((sec) => {
+              const pos = sec.deltaPct >= 0;
+              return (
+                <div key={sec.sector} className="pillar-bar-row">
+                  <div className="slider-label-row" style={{ fontSize: 11 }}>
+                    <span>{sec.sector}</span>
+                    <span className="mono" style={{ color: pos ? '#38c48d' : '#e07a52' }}>
+                      {formatPct(sec.deltaPct, 1, true)}
+                    </span>
+                  </div>
+                  <div className="pillar-bar-track">
+                    <div
+                      className="pillar-bar-fill"
+                      style={{
+                        width: `${Math.min(100, Math.abs(sec.deltaPct) * 6.5)}%`,
+                        background: pos ? '#2d9d78' : '#cf5040',
+                      }}
+                    />
+                  </div>
                 </div>
-                <div className="pillar-bar-track">
-                  <div
-                    className="pillar-bar-fill"
-                    style={{
-                      width: `${Math.min(100, Math.abs(sec.deltaPct) * 6.5)}%`,
-                      background: '#cf5040',
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
-          <div>
-            <div className="metric-cell-label" style={{ marginBottom: 6 }}>
-              Hardest-Hit Major Economies (GDP ≥ $20B)
+          {simulation.topGainingCountries.length > 0 && (
+            <div style={{ marginBottom: 12 }}>
+              <div className="metric-cell-label" style={{ marginBottom: 6, color: '#45b88f' }}>
+                Biggest Winners (GDP ≥ $20B)
+              </div>
+              <div className="impact-rank-list">
+                {simulation.topGainingCountries.slice(0, 5).map((imp) => {
+                  const c = COUNTRY_BY_ISO3.get(imp.iso3);
+                  if (!c) return null;
+                  return (
+                    <button
+                      key={`win-${imp.iso3}`}
+                      type="button"
+                      className="impact-rank-row"
+                      onClick={() => onSelectCountry(imp.iso3)}
+                    >
+                      <span className="impact-rank-name">{c.name}</span>
+                      <span className="impact-rank-metrics">
+                        <span style={{ color: '#38c48d' }}>{formatPct(imp.gdpDeltaPct, 1, true)}</span>
+                        <span style={{ color: '#4cc9b0' }}>
+                          {imp.inflationDeltaPct > 0 ? '+' : ''}
+                          {imp.inflationDeltaPct.toFixed(1)}pp
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <div className="impact-rank-list">
-              {simulation.mostAffectedCountries.slice(0, 7).map((imp) => {
-                const c = COUNTRY_BY_ISO3.get(imp.iso3);
-                if (!c) return null;
-                return (
-                  <button
-                    key={imp.iso3}
-                    type="button"
-                    className="impact-rank-row"
-                    onClick={() => onSelectCountry(imp.iso3)}
-                  >
-                    <span className="impact-rank-name">{c.name}</span>
-                    <span className="impact-rank-metrics">
-                      <span style={{ color: '#e0524c' }}>{formatPct(imp.gdpDeltaPct, 1, true)}</span>
-                      <span style={{ color: '#d49a2a' }}>+{imp.inflationDeltaPct.toFixed(1)}pp CPI</span>
-                    </span>
-                  </button>
-                );
-              })}
+          )}
+
+          {simulation.mostAffectedCountries.length > 0 && (
+            <div>
+              <div className="metric-cell-label" style={{ marginBottom: 6, color: '#e07a52' }}>
+                Hardest-Hit / Stranded Economies (GDP ≥ $20B)
+              </div>
+              <div className="impact-rank-list">
+                {simulation.mostAffectedCountries.slice(0, 6).map((imp) => {
+                  const c = COUNTRY_BY_ISO3.get(imp.iso3);
+                  if (!c) return null;
+                  return (
+                    <button
+                      key={`hit-${imp.iso3}`}
+                      type="button"
+                      className="impact-rank-row"
+                      onClick={() => onSelectCountry(imp.iso3)}
+                    >
+                      <span className="impact-rank-name">{c.name}</span>
+                      <span className="impact-rank-metrics">
+                        <span style={{ color: '#e0524c' }}>{formatPct(imp.gdpDeltaPct, 1, true)}</span>
+                        <span style={{ color: '#d49a2a' }}>
+                          {imp.inflationDeltaPct > 0 ? '+' : ''}
+                          {imp.inflationDeltaPct.toFixed(1)}pp
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
     </aside>

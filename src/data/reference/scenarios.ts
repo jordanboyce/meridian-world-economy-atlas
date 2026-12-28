@@ -12,6 +12,7 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
     config: {
       chokepointShocks: { hormuz: 90 },
       resourceShocks: { crude_oil: 24, natural_gas: 22, fertilizers: 12 },
+      techShifts: {},
       countryShocks: [],
       durationMonths: 6,
     },
@@ -27,8 +28,73 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
     config: {
       chokepointShocks: { taiwan_strait: 95, malacca: 35 },
       resourceShocks: { advanced_semiconductors: 82 },
+      techShifts: {},
       countryShocks: [{ iso3: 'TWN', type: 'industrial_halt', severity: 90 }],
       durationMonths: 12,
+    },
+  },
+  {
+    id: 'nuclear_renaissance_wave',
+    name: 'Global Nuclear Renaissance (SMR Takeoff)',
+    tagline: 'Mass Gen-IV/SMR rollout lifts importers & strands petrostates',
+    category: 'power',
+    description:
+      'Standardized Small Modular Reactors reach rapid global deployment, slashing industrial power prices and hydrocarbon leverage. Energy-importing manufacturers and uranium producers surge while oil-rent states face fiscal pressure.',
+    realWorldBasis: 'IAEA high-case nuclear expansion + COP28 tripling nuclear capacity pledge.',
+    config: {
+      chokepointShocks: {},
+      resourceShocks: {},
+      techShifts: { nuclear_renaissance: 85, grid_storage_leap: 35 },
+      countryShocks: [],
+      durationMonths: 18,
+    },
+  },
+  {
+    id: 'commercial_fusion_shock',
+    name: 'Commercial Fusion Breakthrough',
+    tagline: 'Abundant baseload power creates global boom & petrostate crash',
+    category: 'power',
+    description:
+      'Net-gain compact fusion crosses commercial threshold. Industrial and AI economies experience a disinflationary productivity boom while undiversified oil and gas exporters suffer severe stranded-asset contractions.',
+    realWorldBasis: 'IEA energy transition stranded-asset modeling + FIA commercial fusion deployment pathways.',
+    config: {
+      chokepointShocks: {},
+      resourceShocks: {},
+      techShifts: { fusion_breakthrough: 90, ai_materials_breakthrough: 40 },
+      countryShocks: [],
+      durationMonths: 24,
+    },
+  },
+  {
+    id: 'ai_singularity_divergence',
+    name: 'AI Productivity Surge + Grid Crunch',
+    tagline: 'Agentic AI supercycle collides with power-grid bottlenecks',
+    category: 'ai',
+    description:
+      'Autonomous AI agents ignite a historic R&D and services productivity boom in frontier economies—while hyperscale compute clusters strain power grids and trigger white-collar displacement turbulence.',
+    realWorldBasis: 'IMF AI Preparedness Index + IEA Electricity 2025 data-center demand surge.',
+    config: {
+      chokepointShocks: {},
+      resourceShocks: { copper: 20 },
+      techShifts: { ai_productivity_boom: 85, grid_overload: 65, ai_labor_displacement: 40 },
+      countryShocks: [],
+      durationMonths: 12,
+    },
+  },
+  {
+    id: 'ai_unexpected_black_swan',
+    name: 'Unexpected AI Black Swan (Cyber + Labor)',
+    tagline: 'Autonomous cyber-cascade & sudden white-collar automation cliff',
+    category: 'ai',
+    description:
+      'An emergent autonomous cyber-event disrupts digitized banking, cloud, and automated port networks alongside rapid white-collar automation—inverting traditional rich-vs-developing stability patterns.',
+    realWorldBasis: 'BIS correlated AI systemic-risk scenarios + IMF cognitive-labor exposure estimates.',
+    config: {
+      chokepointShocks: {},
+      resourceShocks: {},
+      techShifts: { ai_black_swan: 85, ai_labor_displacement: 70 },
+      countryShocks: [],
+      durationMonths: 9,
     },
   },
   {
@@ -42,6 +108,7 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
     config: {
       chokepointShocks: { suez: 85, panama: 70 },
       resourceShocks: { natural_gas: 10, staple_grains: 8 },
+      techShifts: {},
       countryShocks: [],
       durationMonths: 9,
     },
@@ -57,6 +124,7 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
     config: {
       chokepointShocks: {},
       resourceShocks: { rare_earths: 80, lithium_cobalt: 60, copper: 35 },
+      techShifts: {},
       countryShocks: [],
       durationMonths: 15,
     },
@@ -72,6 +140,7 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
     config: {
       chokepointShocks: { bosporus: 90, danish_straits: 45 },
       resourceShocks: { fertilizers: 48, staple_grains: 34, natural_gas: 15 },
+      techShifts: {},
       countryShocks: [],
       durationMonths: 12,
     },
@@ -94,6 +163,7 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
         fertilizers: 30,
         iron_steel: 25,
       },
+      techShifts: {},
       countryShocks: [],
       durationMonths: 24,
     },

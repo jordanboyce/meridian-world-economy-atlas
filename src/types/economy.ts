@@ -54,6 +54,10 @@ export interface CountryMacroMetrics {
   fuelImportsPct: number | null;
   foodImportsPct: number | null;
   resourceRentsPctGdp: number | null;
+  rdExpenditurePctGdp: number | null;
+  internetUsersPct: number | null;
+  renewableEnergyPct: number | null;
+  electricityAccessPct: number | null;
 }
 
 export interface StabilityPillars {
@@ -139,6 +143,21 @@ export interface CriticalResource {
   depletionNarrative: string;
 }
 
+export interface TechShiftDefinition {
+  id: string;
+  name: string;
+  shortName: string;
+  domain: 'power' | 'ai' | 'materials';
+  polarity: 'breakthrough' | 'disruptive' | 'wildcard';
+  tagline: string;
+  description: string;
+  winnersSummary: string;
+  losersSummary: string;
+  interactionNote: string;
+  keyHubsIso3: string[];
+  sourceBasis: string;
+}
+
 export interface TradeCorridor {
   id: string;
   fromIso3: string;
@@ -161,6 +180,7 @@ export interface CountryShockOverride {
 export interface SimulationConfig {
   chokepointShocks: Record<string, number>; // chokepointId -> severity 0..100
   resourceShocks: Record<string, number>;   // resourceId -> supply deficit 0..100
+  techShifts: Record<string, number>;       // techShiftId -> adoption/intensity 0..100
   countryShocks: CountryShockOverride[];
   durationMonths: number; // 1..24
   activePresetId: string | null;
@@ -170,9 +190,9 @@ export interface CountrySimulationImpact {
   iso3: string;
   baselineStability: number;
   postShockStability: number;
-  stabilityDelta: number; // negative = deterioration
-  gdpDeltaPct: number;    // annualized GDP % impact
-  inflationDeltaPct: number; // percentage-point CPI shock
+  stabilityDelta: number; // negative = deterioration, positive = strengthening
+  gdpDeltaPct: number;    // annualized GDP % impact (positive = boom, negative = contraction)
+  inflationDeltaPct: number; // percentage-point CPI shift (negative = disinflation)
   tradeDisruptedPct: number; // % of merchandise trade hit
   exportRevenueDeltaPct: number;
   importCostSurgePct: number;
@@ -183,7 +203,7 @@ export interface CountrySimulationImpact {
     agriculture: number;
     services: number;
   };
-  stressLevel: 'stable' | 'elevated' | 'strained' | 'severe' | 'critical';
+  stressLevel: 'booming' | 'stable' | 'elevated' | 'strained' | 'severe' | 'critical';
   transmissionChannels: {
     source: string;
     label: string;
@@ -195,14 +215,16 @@ export interface CountrySimulationImpact {
 export interface GlobalSimulationResult {
   config: SimulationConfig;
   worldGdpDeltaPct: number;
-  worldGdpLossBillionUsd: number;
+  worldGdpLossBillionUsd: number; // negative means net global gain
   globalTradeAtRiskBillionUsd: number;
   globalInflationSpikePct: number;
   countriesInSevereStress: number;
+  countriesBooming: number;
   severedCorridorIds: string[];
   corridorDisruptionMap: Record<string, number>; // corridorId -> 0..1 disruption ratio
   countryImpacts: Record<string, CountrySimulationImpact>;
   mostAffectedCountries: CountrySimulationImpact[];
+  topGainingCountries: CountrySimulationImpact[];
   sectorGlobalImpacts: {
     sector: string;
     deltaPct: number;
@@ -219,7 +241,7 @@ export interface ScenarioPreset {
   id: string;
   name: string;
   tagline: string;
-  category: 'chokepoint' | 'resource' | 'compound';
+  category: 'chokepoint' | 'resource' | 'compound' | 'power' | 'ai';
   description: string;
   realWorldBasis: string;
   config: Omit<SimulationConfig, 'activePresetId'>;
