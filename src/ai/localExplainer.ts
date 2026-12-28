@@ -228,9 +228,11 @@ export function buildDeterministicExplanation(
   const fiscalLeverage =
     rents >= 10 || fuelExp >= 35
       ? `As a resource-rent state (${formatPct(fuelExp, 0)} fuel exports), government budgets and social subsidies track global commodity revenues directly—making energy transitions or chokepoint blockades an acute political risk.`
-      : debt >= 95
-        ? `With public debt at ${formatPct(debt, 0)} of GDP, policymakers have narrow fiscal space to subsidize fuel or food without triggering bond-market pressure.`
-        : `Moderate public debt (${formatPct(debt, 0)} of GDP) gives the government meaningful fiscal room to cushion shocks with targeted relief or industrial policy.`;
+      : m.debtToGdpPct === null
+        ? `Because official IMF public debt data is not reported for ${country.name}, fiscal strain tends to surface directly through hard-currency import shortages, fuel rationing, and state subsidy stress.`
+        : debt >= 95
+          ? `With public debt at ${formatPct(debt, 0)} of GDP, policymakers have narrow fiscal space to subsidize fuel or food without triggering bond-market pressure.`
+          : `Moderate public debt (${formatPct(debt, 0)} of GDP) gives the government meaningful fiscal room to cushion shocks with targeted relief or industrial policy.`;
 
   const politicsImpact = active
     ? gdpDelta <= -3.5 || cpiDelta >= 3.5
@@ -363,15 +365,23 @@ export async function answerCountryQuestion(params: {
 
   // Deterministic grounded fallback (100% browser coverage, instant, zero hallucination)
   const q = question.toLowerCase();
-  const pickedLens: ExplainerLens =
-    q.includes('politic') || q.includes('elect') || q.includes('regime') || q.includes('leverage') || q.includes('sanction') || q.includes('war')
+  const asksPolitics = /politic|elect|regime|leverage|sanction|war|stabil|govern/.test(q);
+  const asksHouseholds = /grocer|food|job|worker|bill|household|rent|wage|price|inflat/.test(q);
+
+  let text: string;
+  if (asksPolitics && asksHouseholds) {
+    const h = buildDeterministicExplanation(country, impact, simConfig, 'socioeconomic');
+    const p = buildDeterministicExplanation(country, impact, simConfig, 'political');
+    text = `${h.paragraphs[0]} ${p.paragraphs[1]}`;
+  } else {
+    const pickedLens: ExplainerLens = asksPolitics
       ? 'political'
-      : q.includes('grocer') || q.includes('food') || q.includes('job') || q.includes('worker') || q.includes('bill') || q.includes('household') || q.includes('rent')
+      : asksHouseholds
         ? 'socioeconomic'
         : lens;
-
-  const det = buildDeterministicExplanation(country, impact, simConfig, pickedLens);
-  const text = det.paragraphs.join(' ');
+    const det = buildDeterministicExplanation(country, impact, simConfig, pickedLens);
+    text = det.paragraphs.join(' ');
+  }
   onStreamChunk?.(text);
   return { text, engine: 'deterministic' };
 }
