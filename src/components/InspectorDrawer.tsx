@@ -428,22 +428,15 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           );
         })()}
 
-        {/* Real Macroeconomic Scorecard */}
+        {/* Core Macro Snapshot (4 Essentials) */}
         <div className="dock-section">
-          <div className="section-header">
-            <h3 className="section-title">Live Macro &amp; Tech Readiness (WB / IMF)</h3>
-          </div>
           <div className="metric-grid-2">
             <div className="metric-cell">
               <div className="metric-cell-label">GDP ({m.gdpYear ?? 'Latest'})</div>
               <div className="metric-cell-val">{formatUsdCompact(m.gdpUsd)}</div>
             </div>
             <div className="metric-cell">
-              <div className="metric-cell-label">GDP per Capita</div>
-              <div className="metric-cell-val">{formatUsdCompact(m.gdpPerCapitaUsd)}</div>
-            </div>
-            <div className="metric-cell">
-              <div className="metric-cell-label">Real GDP Growth</div>
+              <div className="metric-cell-label">Real Growth</div>
               <div className="metric-cell-val">{formatPct(m.gdpGrowthPct, 1, true)}</div>
             </div>
             <div className="metric-cell">
@@ -454,55 +447,69 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
               <div className="metric-cell-label">Public Debt / GDP</div>
               <div className="metric-cell-val">{formatPct(m.debtToGdpPct, 0)}</div>
             </div>
-            <div className="metric-cell">
-              <div className="metric-cell-label">Current Account</div>
-              <div className="metric-cell-val">{formatPct(m.currentAccountPctGdp, 1, true)}</div>
-            </div>
-            <div className="metric-cell">
-              <div className="metric-cell-label">Merch. Exports</div>
-              <div className="metric-cell-val">{formatUsdCompact(m.merchExportsUsd)}</div>
-            </div>
-            <div className="metric-cell">
-              <div className="metric-cell-label">Merch. Imports</div>
-              <div className="metric-cell-val">{formatUsdCompact(m.merchImportsUsd)}</div>
-            </div>
-            <div className="metric-cell">
-              <div className="metric-cell-label">R&amp;D Spend / GDP</div>
-              <div className="metric-cell-val">{formatPct(m.rdExpenditurePctGdp, 2)}</div>
-            </div>
-            <div className="metric-cell">
-              <div className="metric-cell-label">Internet / Digital</div>
-              <div className="metric-cell-val">{formatPct(m.internetUsersPct, 0)}</div>
-            </div>
-            <div className="metric-cell">
-              <div className="metric-cell-label">Renewable Energy</div>
-              <div className="metric-cell-val">{formatPct(m.renewableEnergyPct, 0)}</div>
-            </div>
-            <div className="metric-cell">
-              <div className="metric-cell-label">Age 65+ Share</div>
-              <div className="metric-cell-val">{formatPct(m.pop65PlusPct, 1)}</div>
-            </div>
-            <div className="metric-cell">
-              <div className="metric-cell-label">Health Spend / GDP</div>
-              <div className="metric-cell-val">{formatPct(m.healthSpendPctGdp, 1)}</div>
-            </div>
-            <div className="metric-cell">
-              <div className="metric-cell-label">Arable Land</div>
-              <div className="metric-cell-val">{formatPct(m.arableLandPct, 1)}</div>
-            </div>
-            <div className="metric-cell">
-              <div className="metric-cell-label">FX Import Cover</div>
-              <div className="metric-cell-val">
-                {selectedCountry.importCoverMonths !== null
-                  ? `${selectedCountry.importCoverMonths} mo`
-                  : 'N/A'}
+          </div>
+
+          <details className="clean-details" style={{ marginTop: 10 }}>
+            <summary>All Macro &amp; Frontier Readiness Metrics (WB / IMF)</summary>
+            <div className="metric-grid-2" style={{ marginTop: 8 }}>
+              <div className="metric-cell">
+                <div className="metric-cell-label">GDP / Capita</div>
+                <div className="metric-cell-val">{formatUsdCompact(m.gdpPerCapitaUsd)}</div>
+              </div>
+              <div className="metric-cell">
+                <div className="metric-cell-label">Current Account</div>
+                <div className="metric-cell-val">{formatPct(m.currentAccountPctGdp, 1, true)}</div>
+              </div>
+              <div className="metric-cell">
+                <div className="metric-cell-label">Exports / Imports</div>
+                <div className="metric-cell-val" style={{ fontSize: 11.5 }}>
+                  {formatUsdCompact(m.merchExportsUsd)} / {formatUsdCompact(m.merchImportsUsd)}
+                </div>
+              </div>
+              <div className="metric-cell">
+                <div className="metric-cell-label">FX Import Cover</div>
+                <div className="metric-cell-val">
+                  {selectedCountry.importCoverMonths !== null
+                    ? `${selectedCountry.importCoverMonths} mo`
+                    : 'N/A'}
+                </div>
+              </div>
+              <div className="metric-cell">
+                <div className="metric-cell-label">R&amp;D Spend / GDP</div>
+                <div className="metric-cell-val">{formatPct(m.rdExpenditurePctGdp, 2)}</div>
+              </div>
+              <div className="metric-cell">
+                <div className="metric-cell-label">Internet / Digital</div>
+                <div className="metric-cell-val">{formatPct(m.internetUsersPct, 0)}</div>
+              </div>
+              <div className="metric-cell">
+                <div className="metric-cell-label">Renewable Energy</div>
+                <div className="metric-cell-val">{formatPct(m.renewableEnergyPct, 0)}</div>
+              </div>
+              <div className="metric-cell">
+                <div className="metric-cell-label">CO₂ / Capita</div>
+                <div className="metric-cell-val">
+                  {m.co2PerCapitaTons !== null ? `${m.co2PerCapitaTons.toFixed(1)} t` : 'N/A'}
+                </div>
+              </div>
+              <div className="metric-cell">
+                <div className="metric-cell-label">Age 65+ Share</div>
+                <div className="metric-cell-val">{formatPct(m.pop65PlusPct, 1)}</div>
+              </div>
+              <div className="metric-cell">
+                <div className="metric-cell-label">Health Spend / GDP</div>
+                <div className="metric-cell-val">{formatPct(m.healthSpendPctGdp, 1)}</div>
+              </div>
+              <div className="metric-cell">
+                <div className="metric-cell-label">Arable Land</div>
+                <div className="metric-cell-val">{formatPct(m.arableLandPct, 1)}</div>
+              </div>
+              <div className="metric-cell">
+                <div className="metric-cell-label">FX Reserves</div>
+                <div className="metric-cell-val">{formatUsdCompact(m.reservesUsd)}</div>
               </div>
             </div>
-            <div className="metric-cell">
-              <div className="metric-cell-label">FX Reserves</div>
-              <div className="metric-cell-val">{formatUsdCompact(m.reservesUsd)}</div>
-            </div>
-          </div>
+          </details>
         </div>
 
         {/* Economic Backbone: Industries, Exports & Imports */}
@@ -513,7 +520,6 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
             </h3>
           </div>
 
-          <div className="metric-cell-label">GDP Composition by Sector (World Bank)</div>
           <div className="stacked-bar" aria-label="Sector composition of GDP">
             <div
               style={{ width: `${(srv / totalSec) * 100}%`, background: '#3d8aa1' }}
@@ -532,7 +538,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
               title={`Agriculture: ${agr.toFixed(1)}%`}
             />
           </div>
-          <div className="legend-swatches" style={{ marginBottom: 12 }}>
+          <div className="legend-swatches" style={{ marginBottom: 10 }}>
             <span className="legend-swatch-item">
               <span className="swatch-dot" style={{ background: '#3d8aa1' }} /> Services {srv.toFixed(0)}%
             </span>
@@ -540,16 +546,16 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
               <span className="swatch-dot" style={{ background: '#c9932e' }} /> Mfg {mfg.toFixed(0)}%
             </span>
             <span className="legend-swatch-item">
-              <span className="swatch-dot" style={{ background: '#c45b35' }} /> Mining/Ind {otherInd.toFixed(0)}%
+              <span className="swatch-dot" style={{ background: '#c45b35' }} /> Ind {otherInd.toFixed(0)}%
             </span>
             <span className="legend-swatch-item">
               <span className="swatch-dot" style={{ background: '#508a4c' }} /> Agri {agr.toFixed(0)}%
             </span>
           </div>
 
-          <div style={{ marginBottom: 10 }}>
-            <div className="metric-cell-label" style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 5 }}>
-              <ArrowUpRight size={11} color="#2d9d78" /> Core Export Pillars
+          <div style={{ marginBottom: 8 }}>
+            <div className="metric-cell-label" style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 }}>
+              <ArrowUpRight size={11} color="#2d9d78" /> Top Exports
             </div>
             <div className="tag-list">
               {selectedCountry.keyExportsSummary.map((ex) => (
@@ -557,18 +563,12 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
                   {ex}
                 </span>
               ))}
-              {m.highTechExportsPct !== null && m.highTechExportsPct >= 15 && (
-                <span className="info-tag mono">High-Tech {m.highTechExportsPct.toFixed(0)}%</span>
-              )}
-              {m.fuelExportsPct !== null && m.fuelExportsPct >= 10 && (
-                <span className="info-tag mono">Fuel Exp {m.fuelExportsPct.toFixed(0)}%</span>
-              )}
             </div>
           </div>
 
           <div>
-            <div className="metric-cell-label" style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 5 }}>
-              <ArrowDownLeft size={11} color="#d49a2a" /> Critical Import Dependencies
+            <div className="metric-cell-label" style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 }}>
+              <ArrowDownLeft size={11} color="#d49a2a" /> Key Imports
             </div>
             <div className="tag-list">
               {selectedCountry.keyImportsSummary.map((im) => (
@@ -576,155 +576,145 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
                   {im}
                 </span>
               ))}
-              {m.fuelImportsPct !== null && (
-                <span className="info-tag mono">Fuel Imp {m.fuelImportsPct.toFixed(0)}%</span>
-              )}
-              {m.foodImportsPct !== null && (
-                <span className="info-tag mono">Food Imp {m.foodImportsPct.toFixed(0)}%</span>
-              )}
             </div>
           </div>
         </div>
 
-        {/* Live UN Comtrade HS Commodity Table (if available for this hub) */}
-        {selectedCountry.comtradeCommodities.length > 0 && (
-          <div className="dock-section">
-            <div className="section-header">
-              <h3 className="section-title">UN Comtrade Strategic Chapters</h3>
-              <span className="mono" style={{ fontSize: 10, color: '#657c91' }}>
-                {selectedCountry.comtradeCommodities[0].year} Annual
-              </span>
-            </div>
-            <table className="commodity-table">
-              <thead>
-                <tr>
-                  <th>HS Chapter</th>
-                  <th className="num">Exports</th>
-                  <th className="num">Imports</th>
-                </tr>
-              </thead>
-              <tbody>
-                {selectedCountry.comtradeCommodities.slice(0, 6).map((row) => (
-                  <tr key={row.hsCode}>
-                    <td>
-                      <span className="mono" style={{ color: '#657c91', marginRight: 5 }}>
-                        {row.hsCode}
-                      </span>
-                      {row.label}
-                    </td>
-                    <td className="num" style={{ color: '#8ad4b8' }}>
-                      {row.exportsUsd > 0 ? formatUsdCompact(row.exportsUsd) : '—'}
-                    </td>
-                    <td className="num" style={{ color: '#e6be75' }}>
-                      {row.importsUsd > 0 ? formatUsdCompact(row.importsUsd) : '—'}
-                    </td>
+        {/* Clean Collapsible Deep-Dive Sections */}
+        <div className="dock-section" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {selectedCountry.comtradeCommodities.length > 0 && (
+            <details className="clean-details">
+              <summary>UN Comtrade Strategic Chapters ({selectedCountry.comtradeCommodities[0].year})</summary>
+              <table className="commodity-table" style={{ marginTop: 8 }}>
+                <thead>
+                  <tr>
+                    <th>HS Chapter</th>
+                    <th className="num">Exports</th>
+                    <th className="num">Imports</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                </thead>
+                <tbody>
+                  {selectedCountry.comtradeCommodities.slice(0, 6).map((row) => (
+                    <tr key={row.hsCode}>
+                      <td>
+                        <span className="mono" style={{ color: '#657c91', marginRight: 5 }}>
+                          {row.hsCode}
+                        </span>
+                        {row.label}
+                      </td>
+                      <td className="num" style={{ color: '#8ad4b8' }}>
+                        {row.exportsUsd > 0 ? formatUsdCompact(row.exportsUsd) : '—'}
+                      </td>
+                      <td className="num" style={{ color: '#e6be75' }}>
+                        {row.importsUsd > 0 ? formatUsdCompact(row.importsUsd) : '—'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+          )}
 
-        {/* 5-Pillar Stability Breakdown */}
-        <div className="dock-section">
-          <div className="section-header">
-            <h3 className="section-title">
-              <Shield size={12} /> 5-Pillar Stability Breakdown
-            </h3>
-          </div>
-          {[
-            ['Macro Output & Growth', selectedCountry.stabilityPillars.macroOutput],
-            ['Price & Monetary Stability', selectedCountry.stabilityPillars.priceStability],
-            ['Fiscal & External Buffer', selectedCountry.stabilityPillars.fiscalExternal],
-            ['Structural Diversification', selectedCountry.stabilityPillars.diversification],
-            ['External Supply Resilience', selectedCountry.stabilityPillars.supplyResilience],
-          ].map(([label, val]) => {
-            const num = val as number;
-            const col = num >= 70 ? '#2d9d78' : num >= 50 ? '#4c9cb2' : num >= 36 ? '#d49a2a' : '#cf3f3f';
-            return (
-              <div key={label as string} className="pillar-bar-row">
-                <div className="slider-label-row" style={{ fontSize: 11.5 }}>
-                  <span>{label}</span>
-                  <span className="mono">{num}/100</span>
-                </div>
-                <div className="pillar-bar-track">
-                  <div className="pillar-bar-fill" style={{ width: `${num}%`, background: col }} />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Chokepoint Exposure & Strategic Corridors */}
-        {(topChokepoints.length > 0 || countryCorridors.length > 0) && (
-          <div className="dock-section">
-            <div className="section-header">
-              <h3 className="section-title">
-                <Anchor size={12} /> Chokepoints &amp; Corridors
-              </h3>
+          <details className="clean-details">
+            <summary>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                <Shield size={11} /> 5-Pillar Stability Breakdown
+              </span>
+            </summary>
+            <div style={{ marginTop: 8 }}>
+              {[
+                ['Macro Output & Growth', selectedCountry.stabilityPillars.macroOutput],
+                ['Price & Monetary Stability', selectedCountry.stabilityPillars.priceStability],
+                ['Fiscal & External Buffer', selectedCountry.stabilityPillars.fiscalExternal],
+                ['Structural Diversification', selectedCountry.stabilityPillars.diversification],
+                ['External Supply Resilience', selectedCountry.stabilityPillars.supplyResilience],
+              ].map(([label, val]) => {
+                const num = val as number;
+                const col = num >= 70 ? '#2d9d78' : num >= 50 ? '#4c9cb2' : num >= 36 ? '#d49a2a' : '#cf3f3f';
+                return (
+                  <div key={label as string} className="pillar-bar-row">
+                    <div className="slider-label-row" style={{ fontSize: 11 }}>
+                      <span>{label}</span>
+                      <span className="mono">{num}/100</span>
+                    </div>
+                    <div className="pillar-bar-track">
+                      <div className="pillar-bar-fill" style={{ width: `${num}%`, background: col }} />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-            {topChokepoints.length > 0 && (
-              <div className="tag-list" style={{ marginBottom: 10 }}>
-                {topChokepoints.map(([cpId, ratio]) => {
-                  const cp = WORLD_ECONOMY_DATA.chokepoints.find((x) => x.id === cpId);
-                  if (!cp) return null;
-                  return (
-                    <button
-                      key={cpId}
-                      type="button"
-                      className="info-tag"
-                      style={{ cursor: 'pointer' }}
-                      onClick={() => onSelectChokepoint(cpId)}
-                    >
-                      {cp.shortName}: <strong className="mono">{Math.round(ratio * 100)}%</strong>
-                    </button>
-                  );
-                })}
+          </details>
+
+          {(topChokepoints.length > 0 || countryCorridors.length > 0) && (
+            <details className="clean-details">
+              <summary>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  <Anchor size={11} /> Chokepoints &amp; Trade Corridors
+                </span>
+              </summary>
+              <div style={{ marginTop: 8 }}>
+                {topChokepoints.length > 0 && (
+                  <div className="tag-list" style={{ marginBottom: 8 }}>
+                    {topChokepoints.map(([cpId, ratio]) => {
+                      const cp = WORLD_ECONOMY_DATA.chokepoints.find((x) => x.id === cpId);
+                      if (!cp) return null;
+                      return (
+                        <button
+                          key={cpId}
+                          type="button"
+                          className="info-tag"
+                          style={{ cursor: 'pointer' }}
+                          onClick={() => onSelectChokepoint(cpId)}
+                        >
+                          {cp.shortName}: <strong className="mono">{Math.round(ratio * 100)}%</strong>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                {countryCorridors.length > 0 && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    {countryCorridors.slice(0, 5).map((cor) => {
+                      const partnerIso =
+                        cor.fromIso3 === selectedCountry.iso3 ? cor.toIso3 : cor.fromIso3;
+                      const dir = cor.fromIso3 === selectedCountry.iso3 ? 'Exports to' : 'Imports from';
+                      const dis = simulation.corridorDisruptionMap[cor.id] ?? 0;
+                      return (
+                        <button
+                          key={cor.id}
+                          type="button"
+                          className="impact-rank-row"
+                          onClick={() => onSelectCountry(partnerIso)}
+                        >
+                          <div style={{ textAlign: 'left' }}>
+                            <div style={{ fontSize: 11.5, color: '#eef0ea' }}>
+                              {dir} {COUNTRY_BY_ISO3.get(partnerIso)?.name ?? partnerIso}
+                            </div>
+                            <div style={{ fontSize: 10, color: '#657c91' }}>
+                              {commodityDisplayName(cor.category)}
+                            </div>
+                          </div>
+                          <span className="mono" style={{ fontSize: 11, color: dis >= 0.2 ? '#e0524c' : '#9bb0c2' }}>
+                            ${cor.annualValueBillionUsd}B
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
-            )}
-            {countryCorridors.length > 0 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                {countryCorridors.slice(0, 5).map((cor) => {
-                  const partnerIso =
-                    cor.fromIso3 === selectedCountry.iso3 ? cor.toIso3 : cor.fromIso3;
-                  const dir = cor.fromIso3 === selectedCountry.iso3 ? 'Exports to' : 'Imports from';
-                  const dis = simulation.corridorDisruptionMap[cor.id] ?? 0;
-                  return (
-                    <button
-                      key={cor.id}
-                      type="button"
-                      className="impact-rank-row"
-                      onClick={() => onSelectCountry(partnerIso)}
-                    >
-                      <div style={{ textAlign: 'left' }}>
-                        <div style={{ fontSize: 11.5, color: '#eef0ea' }}>
-                          {dir} {COUNTRY_BY_ISO3.get(partnerIso)?.name ?? partnerIso}
-                        </div>
-                        <div style={{ fontSize: 10, color: '#657c91' }}>
-                          {commodityDisplayName(cor.category)}
-                        </div>
-                      </div>
-                      <span className="mono" style={{ fontSize: 11, color: dis >= 0.2 ? '#e0524c' : '#9bb0c2' }}>
-                        ${cor.annualValueBillionUsd}B
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
+            </details>
+          )}
+        </div>
 
         {/* Interactive Country Shock Trigger */}
-        <div className="dock-section">
-          <div className="section-header">
+        <div className="dock-section" style={{ borderBottom: 'none' }}>
+          <div className="section-header" style={{ marginBottom: 8 }}>
             <h3 className="section-title">
-              <Flame size={12} /> Shock This Economy
+              <Flame size={12} /> Shock {selectedCountry.name}
             </h3>
           </div>
-          <p style={{ margin: '0 0 8px', fontSize: 11, color: '#657c91' }}>
-            Inject a domestic supply interruption on {selectedCountry.name} to observe downstream global contagion.
-          </p>
           <div className="shock-action-row">
             {(
               [

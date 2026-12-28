@@ -54,6 +54,7 @@ const WB_INDICATORS = {
   pop65PlusPct: 'SP.POP.65UP.TO.ZS',
   healthSpendPctGdp: 'SH.XPD.CHEX.GD.ZS',
   arableLandPct: 'AG.LND.ARBL.ZS',
+  co2PerCapitaTons: 'EN.GHG.CO2.PC.CE.AR5',
 };
 
 const IMF_INDICATORS = {
@@ -230,6 +231,7 @@ const TWN_STRUCTURAL_FALLBACK = {
   pop65PlusPct: 19.2,
   healthSpendPctGdp: 6.7,
   arableLandPct: 16.5,
+  co2PerCapitaTons: 11.4,
 };
 
 async function fetchJson(url, retries = 3) {
@@ -689,6 +691,7 @@ async function main() {
       pop65PlusPct: getWb('pop65PlusPct')?.value ?? (isTaiwan ? TWN_STRUCTURAL_FALLBACK.pop65PlusPct : null),
       healthSpendPctGdp: getWb('healthSpendPctGdp')?.value ?? (isTaiwan ? TWN_STRUCTURAL_FALLBACK.healthSpendPctGdp : null),
       arableLandPct: getWb('arableLandPct')?.value ?? (isTaiwan ? TWN_STRUCTURAL_FALLBACK.arableLandPct : null),
+      co2PerCapitaTons: getWb('co2PerCapitaTons')?.value ?? (isTaiwan ? TWN_STRUCTURAL_FALLBACK.co2PerCapitaTons : null),
     };
 
     const importCoverMonths =

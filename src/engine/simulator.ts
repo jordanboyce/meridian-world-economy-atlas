@@ -34,6 +34,8 @@ const TOURISM_OPEN_HUBS = new Set(['THA', 'ESP', 'GRC', 'PRT', 'ITA', 'MEX', 'TU
 const ARID_WATER_HUBS = new Set(['ISR', 'SAU', 'ARE', 'QAT', 'KWT', 'OMN', 'EGY', 'JOR', 'MAR', 'DZA', 'TUN', 'AUS', 'CHL', 'PER', 'ESP', 'IND', 'MEX', 'NAM', 'ZAF']);
 const LOW_WAGE_ASSEMBLY_HUBS = new Set(['BGD', 'VNM', 'KHM', 'IDN', 'MEX', 'MAR', 'PAK', 'LKA', 'PHL', 'THA', 'MYS', 'TUN', 'ETH']);
 const FINANCIAL_CLEARING_HUBS = new Set(['USA', 'GBR', 'CHE', 'SGP', 'LUX', 'JPN', 'NLD', 'DEU', 'FRA', 'CAN', 'AUS', 'IRL', 'KOR']);
+const SPACE_LAUNCH_HUBS = new Set(['USA', 'CHN', 'FRA', 'IND', 'JPN', 'DEU', 'GBR', 'KOR', 'NZL', 'ITA']);
+const CLEAN_GRID_EXPORTERS = new Set(['NOR', 'SWE', 'FRA', 'CAN', 'CHE', 'ISL', 'CRI', 'BRA', 'NZL', 'AUT', 'FIN']);
 
 function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
@@ -118,15 +120,67 @@ export function runSimulation(
   const desalWater = (tech.desalination_water_tech ?? 0) / 100;
   const roboticsWave = (tech.humanoid_robotics_wave ?? 0) / 100;
   const quantumShock = (tech.quantum_crypto_shock ?? 0) / 100;
+  const orbitalSpace = (tech.orbital_space_broadband ?? 0) / 100;
+  const climateCbam = (tech.climate_carbon_shock ?? 0) / 100;
+  const settlementSplit = (tech.settlement_fragmentation ?? 0) / 100;
 
   // Cross-domain interaction multipliers
   const fossilShockDamper = 1 - clamp(nuclear * 0.45 + fusion * 0.65 + gridStorage * 0.3, 0, 0.78);
   const mineralShockDamper = 1 - clamp(aiMaterials * 0.6, 0, 0.62);
   const foodShockDamper = 1 - clamp(agriTech * 0.55 + desalWater * 0.2, 0, 0.68);
+  const climateDamper = 1 - clamp(nuclear * 0.25 + fusion * 0.45 + gridStorage * 0.25 + agriTech * 0.25, 0, 0.7);
   const gridCrunchMitigation = 1 - clamp(nuclear * 0.55 + fusion * 0.85 + gridStorage * 0.35, 0, 0.9);
   const desalPowerSynergy = 1 + clamp(nuclear * 0.35 + fusion * 0.55 + gridStorage * 0.25, 0, 0.75);
   const aiSemiAmplifier = 1 + aiProd * 0.35 + roboticsWave * 0.2;
   const greenflationAmplifier = 1 + gridStorage * 0.32 + roboticsWave * 0.25;
+
+  // Detect live cross-system synergies for crisp 1-line map callouts
+  const activeSynergies: string[] = [];
+  const hasFossilShock =
+    (config.chokepointShocks.hormuz ?? 0) > 0 ||
+    (config.resourceShocks.crude_oil ?? 0) > 0 ||
+    (config.resourceShocks.natural_gas ?? 0) > 0;
+  if (hasFossilShock && fossilShockDamper < 0.92) {
+    activeSynergies.push(
+      `Clean power cushions active oil/gas shocks by ${Math.round((1 - fossilShockDamper) * 100)}%`
+    );
+  }
+  const hasMineralShock =
+    (config.resourceShocks.rare_earths ?? 0) > 0 || (config.resourceShocks.lithium_cobalt ?? 0) > 0;
+  if (hasMineralShock && mineralShockDamper < 0.92) {
+    activeSynergies.push(
+      `AI Materials neutralizes ${Math.round((1 - mineralShockDamper) * 100)}% of mineral bottlenecks`
+    );
+  }
+  const hasFoodShock =
+    (config.resourceShocks.staple_grains ?? 0) > 0 ||
+    (config.resourceShocks.fertilizers ?? 0) > 0 ||
+    (config.chokepointShocks.bosporus ?? 0) > 0;
+  if (hasFoodShock && foodShockDamper < 0.92) {
+    activeSynergies.push(
+      `AgTech & Water neutralize ${Math.round((1 - foodShockDamper) * 100)}% of food/fertilizer shock`
+    );
+  }
+  if (desalWater > 0.2 && desalPowerSynergy > 1.12) {
+    activeSynergies.push(
+      `Abundant power multiplies Desalination output by ${desalPowerSynergy.toFixed(2)}×`
+    );
+  }
+  if (gridOverload > 0.2 && gridCrunchMitigation < 0.85) {
+    activeSynergies.push(
+      `Clean baseload relieves ${Math.round((1 - gridCrunchMitigation) * 100)}% of AI Grid Crunch`
+    );
+  }
+  if (climateCbam > 0.2 && climateDamper < 0.88) {
+    activeSynergies.push(
+      `Clean power & AgTech cut Climate/CBAM damage by ${Math.round((1 - climateDamper) * 100)}%`
+    );
+  }
+  if ((config.resourceShocks.advanced_semiconductors ?? 0) > 0 && aiSemiAmplifier > 1.1) {
+    activeSynergies.push(
+      `AI/Robotics surge amplifies Semiconductor bottleneck by +${Math.round((aiSemiAmplifier - 1) * 100)}%`
+    );
+  }
 
   const chokepointById = new Map<string, MaritimeChokepoint>(
     dataset.chokepoints.map((cp) => [cp.id, cp])
@@ -174,6 +228,9 @@ export function runSimulation(
     }
     if (bioPandemic > 0) {
       disruption = Math.max(disruption, bioPandemic * (corridor.category === 'pharma' ? 0.55 : 0.32));
+    }
+    if (settlementSplit > 0) {
+      disruption = Math.max(disruption, settlementSplit * 0.24);
     }
 
     for (const cs of config.countryShocks) {
@@ -798,6 +855,89 @@ export function runSimulation(
       }
     }
 
+    if (orbitalSpace > 0) {
+      const digitalGap = clamp(1 - digitalShare, 0.02, 0.85);
+      const isLaunchLeader = SPACE_LAUNCH_HUBS.has(country.iso3);
+      const broadbandLeap = orbitalSpace * slowCurve * (digitalGap * 4.4 + (isLaunchLeader ? 1.55 : 0.35));
+
+      gdpHit += broadbandLeap;
+      cpiShock -= orbitalSpace * slowCurve * (0.25 + digitalGap * 0.9);
+      srvHit += broadbandLeap * 1.3;
+      mfgHit += isLaunchLeader ? orbitalSpace * slowCurve * 2.2 : 0;
+      if (broadbandLeap > 1.2) extraStabilityBonus += Math.min(7, broadbandLeap * 1.2);
+
+      if (broadbandLeap >= 0.45) {
+        channels.push({
+          source: 'Orbital & LEO',
+          label: isLaunchLeader
+            ? 'Reusable launch & satellite constellations drive aerospace & logistics boom'
+            : 'Ubiquitous LEO broadband closes rural connectivity gap & lifts trade',
+          contributionPct: Number(broadbandLeap.toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
+    if (climateCbam > 0) {
+      const co2Pc = clamp((m.co2PerCapitaTons ?? 4.5) / 14, 0.05, 1.5);
+      const dirtyGrid = clamp(1 - renewableShare, 0.1, 0.98);
+      const isCleanExporter = CLEAN_GRID_EXPORTERS.has(country.iso3);
+      const cbamPenalty = isCleanExporter
+        ? 0
+        : climateCbam * slowCurve * (co2Pc * 2.1 + dirtyGrid * indShare * 5.2) * climateDamper;
+      const heatCropHit =
+        climateCbam * slowCurve * sunBeltFactor * (agrShare * 5.5 + foodImp * 2.5) * climateDamper;
+      const cleanGridPremium = isCleanExporter ? climateCbam * slowCurve * (1.5 + indShare * 3.5) : 0;
+      const netDelta = cleanGridPremium - cbamPenalty - heatCropHit;
+
+      gdpHit += netDelta;
+      cpiShock += climateCbam * slowCurve * (0.9 + (isCleanExporter ? 0 : cbamPenalty * 0.45 + heatCropHit * 0.65));
+      agrHit -= heatCropHit * 2.4;
+      mfgHit += cleanGridPremium * 1.4 - cbamPenalty * 1.6;
+      if (netDelta < -1.2) extraStabilityPenalty += Math.abs(netDelta) * 1.6;
+
+      if (Math.abs(netDelta) >= 0.45) {
+        channels.push({
+          source: 'Climate & CBAM',
+          label:
+            netDelta >= 0
+              ? 'Clean-grid exporters win global market share under carbon border tariffs'
+              : 'Carbon border tariffs & heat/monsoon stress hit carbon-heavy output',
+          contributionPct: Number(netDelta.toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
+    if (settlementSplit > 0) {
+      const isFinHub = FINANCIAL_CLEARING_HUBS.has(country.iso3);
+      const lowReserveFragility = (country.importCoverMonths ?? 5) < 4.5 ? 1.55 : 0.85;
+      const clearingDrag =
+        settlementSplit *
+        fastCurve *
+        ((isFinHub ? 2.8 : 0.6) + tradeOpenFactor * 1.45 * lowReserveFragility);
+      const commoditySurplusBuffer =
+        (m.currentAccountPctGdp ?? 0) > 4 && (oresExp > 0.15 || fuelExp > 0.25) ? 0.55 : 1.0;
+      const hit = clearingDrag * commoditySurplusBuffer;
+
+      gdpHit -= hit;
+      cpiShock += settlementSplit * fastCurve * (1.1 + (lowReserveFragility > 1 ? 2.4 : 0.8));
+      tradeDisruptedPct += settlementSplit * tradeOpenFactor * 18;
+      srvHit -= hit * 1.35;
+      extraStabilityPenalty += hit * 1.5;
+
+      if (hit >= 0.5) {
+        channels.push({
+          source: 'SWIFT / CBDC Split',
+          label: isFinHub
+            ? 'Rival sovereign payment blocs fragment dollar/SWIFT clearing & capital flows'
+            : 'Cross-border trade finance friction & FX liquidity squeeze',
+          contributionPct: Number((-hit).toFixed(2)),
+          order: 1,
+        });
+      }
+    }
+
     // --- 1D. Country-Specific Direct Shocks ---
     for (const cs of config.countryShocks) {
       if (cs.severity <= 0) continue;
@@ -1077,6 +1217,7 @@ export function runSimulation(
     countryImpacts,
     mostAffectedCountries,
     topGainingCountries,
+    activeSynergies,
     sectorGlobalImpacts,
     timelineProjection,
   };

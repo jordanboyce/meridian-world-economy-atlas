@@ -61,6 +61,7 @@ export interface CountryMacroMetrics {
   pop65PlusPct: number | null;
   healthSpendPctGdp: number | null;
   arableLandPct: number | null;
+  co2PerCapitaTons: number | null;
 }
 
 export interface StabilityPillars {
@@ -150,7 +151,7 @@ export interface TechShiftDefinition {
   id: string;
   name: string;
   shortName: string;
-  domain: 'power' | 'ai' | 'bio' | 'food' | 'robotics' | 'materials';
+  domain: 'power' | 'ai' | 'bio' | 'food' | 'robotics' | 'materials' | 'climate' | 'space' | 'finance';
   polarity: 'breakthrough' | 'disruptive' | 'wildcard';
   tagline: string;
   description: string;
@@ -228,6 +229,7 @@ export interface GlobalSimulationResult {
   countryImpacts: Record<string, CountrySimulationImpact>;
   mostAffectedCountries: CountrySimulationImpact[];
   topGainingCountries: CountrySimulationImpact[];
+  activeSynergies: string[];
   sectorGlobalImpacts: {
     sector: string;
     deltaPct: number;
@@ -244,7 +246,7 @@ export interface ScenarioPreset {
   id: string;
   name: string;
   tagline: string;
-  category: 'chokepoint' | 'resource' | 'compound' | 'power' | 'ai' | 'bio' | 'food';
+  category: 'chokepoint' | 'resource' | 'compound' | 'power' | 'ai' | 'bio' | 'food' | 'climate' | 'finance';
   description: string;
   realWorldBasis: string;
   config: Omit<SimulationConfig, 'activePresetId'>;

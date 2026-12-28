@@ -162,6 +162,38 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
     },
   },
   {
+    id: 'climate_cbam_crunch',
+    name: 'Climate Shock & Carbon Border Tariffs',
+    tagline: 'Heat/monsoon crop stress + carbon tariffs hit high-CO2 exporters',
+    category: 'climate',
+    description:
+      'Extreme weather hits tropical crop yields while global carbon border tariffs penalize coal-intensive heavy manufacturing—rewarding nuclear and hydro-powered exporters.',
+    realWorldBasis: 'World Bank 2024 CO2/capita + EU CBAM heavy-industry tariff coverage + NGFS scenarios.',
+    config: {
+      chokepointShocks: {},
+      resourceShocks: { staple_grains: 20 },
+      techShifts: { climate_carbon_shock: 85 },
+      countryShocks: [],
+      durationMonths: 18,
+    },
+  },
+  {
+    id: 'swift_cbdc_split',
+    name: 'Dollar / SWIFT Settlement Fragmentation',
+    tagline: 'Rival CBDC payment blocs add trade friction & squeeze FX-thin states',
+    category: 'finance',
+    description:
+      'Competing sovereign digital settlement networks split global trade clearing, raising capital costs in Western/Asian financial centers and squeezing low-reserve importers.',
+    realWorldBasis: 'IMF COFER reserve data + BIS multi-CBDC fragmentation stress modeling.',
+    config: {
+      chokepointShocks: {},
+      resourceShocks: {},
+      techShifts: { settlement_fragmentation: 85 },
+      countryShocks: [],
+      durationMonths: 12,
+    },
+  },
+  {
     id: 'suez_panama_dual',
     name: 'Dual Canal Chokepoint Crisis',
     tagline: 'Red Sea closure + severe Panama drought simultaneously',

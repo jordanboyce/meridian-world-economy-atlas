@@ -1,0 +1,425 @@
+import React, { useState } from 'react';
+import {
+  Anchor,
+  ArrowRight,
+  Bot,
+  HeartPulse,
+  Landmark,
+  Pickaxe,
+  RotateCcw,
+  Search,
+  Zap,
+} from 'lucide-react';
+import { WORLD_ECONOMY_DATA } from '../data/dataset';
+import { TECH_SHIFTS } from '../data/reference/techShifts';
+import type { SimulationConfig } from '../types/economy';
+
+interface FrontierLabViewProps {
+  simConfig: SimulationConfig;
+  activeSynergies: string[];
+  onSetTechShift: (shiftId: string, intensity: number) => void;
+  onSetResourceShock: (resId: string, deficit: number) => void;
+  onSetChokepointShock: (cpId: string, severity: number) => void;
+  onResetAll: () => void;
+  onInspectCountryOnMap: (iso3: string) => void;
+  onReturnToMap: () => void;
+}
+
+type LabTab = 'power_climate' | 'ai_space' | 'bio_food' | 'finance' | 'reserves' | 'chokepoints';
+
+export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
+  simConfig,
+  activeSynergies,
+  onSetTechShift,
+  onSetResourceShock,
+  onSetChokepointShock,
+  onResetAll,
+  onInspectCountryOnMap,
+  onReturnToMap,
+}) => {
+  const [tab, setTab] = useState<LabTab>('power_climate');
+  const [query, setQuery] = useState('');
+
+  const activeCount =
+    Object.values(simConfig.techShifts ?? {}).filter((v) => v > 0).length +
+    Object.values(simConfig.resourceShocks).filter((v) => v > 0).length +
+    Object.values(simConfig.chokepointShocks).filter((v) => v > 0).length;
+
+  const q = query.trim().toLowerCase();
+
+  const filteredShifts = TECH_SHIFTS.filter((s) => {
+    if (q) {
+      return (
+        s.name.toLowerCase().includes(q) ||
+        s.tagline.toLowerCase().includes(q) ||
+        s.domain.toLowerCase().includes(q)
+      );
+    }
+    if (tab === 'power_climate') return s.domain === 'power' || s.domain === 'climate';
+    if (tab === 'ai_space') {
+      return s.domain === 'ai' || s.domain === 'robotics' || s.domain === 'space' || s.domain === 'materials';
+    }
+    if (tab === 'bio_food') return s.domain === 'bio' || s.domain === 'food';
+    if (tab === 'finance') return s.domain === 'finance';
+    return false;
+  });
+
+  const filteredResources = WORLD_ECONOMY_DATA.resources.filter(
+    (r) => !q || r.name.toLowerCase().includes(q) || r.category.toLowerCase().includes(q)
+  );
+
+  const filteredChokepoints = WORLD_ECONOMY_DATA.chokepoints.filter(
+    (cp) => !q || cp.name.toLowerCase().includes(q) || cp.region.toLowerCase().includes(q)
+  );
+
+  const showShifts = q ? filteredShifts.length > 0 : tab !== 'reserves' && tab !== 'chokepoints';
+  const showResources = q ? filteredResources.length > 0 : tab === 'reserves';
+  const showChokepoints = q ? filteredChokepoints.length > 0 : tab === 'chokepoints';
+
+  return (
+    <main className="page-scroll-view" id="frontier-lab-view">
+      <div className="page-container">
+        {/* Clean Header */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 14,
+            marginBottom: 18,
+          }}
+        >
+          <div>
+            <h1 className="page-heading" style={{ marginBottom: 4 }}>
+              Simulation Lab
+            </h1>
+            <p className="page-lead" style={{ marginBottom: 0 }}>
+              Combine any mix of frontier breakthroughs, physical resource shortages, and maritime chokepoint closures.
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            {activeCount > 0 && (
+              <button
+                type="button"
+                className="reset-btn"
+                style={{ padding: '7px 12px' }}
+                onClick={onResetAll}
+              >
+                <RotateCcw size={13} /> Reset ({activeCount})
+              </button>
+            )}
+            <button
+              type="button"
+              id="lab-view-map-btn"
+              className="view-tab-btn active"
+              style={{ border: '1px solid var(--tone-accent)', padding: '8px 14px' }}
+              onClick={onReturnToMap}
+            >
+              View on Map <ArrowRight size={13} />
+            </button>
+          </div>
+        </div>
+
+        {/* Live Active Synergies Strip */}
+        {activeSynergies.length > 0 && (
+          <div
+            style={{
+              marginBottom: 16,
+              padding: '9px 13px',
+              borderRadius: 8,
+              background: 'rgba(224, 169, 67, 0.09)',
+              border: '1px solid rgba(224, 169, 67, 0.35)',
+              fontSize: 12,
+              color: '#f0d8a8',
+            }}
+          >
+            <strong>Active Cross-System Interactions:</strong> {activeSynergies.join(' · ')}
+          </div>
+        )}
+
+        {/* Simple Category Tabs + Search */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 10,
+            marginBottom: 18,
+          }}
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {(
+              [
+                ['power_climate', 'Power & Climate', <Zap size={12} key="z" />],
+                ['ai_space', 'AI, Robots & Space', <Bot size={12} key="b" />],
+                ['bio_food', 'Bio & Food', <HeartPulse size={12} key="h" />],
+                ['finance', 'Money & Rails', <Landmark size={12} key="f" />],
+                ['reserves', 'Reserves (11)', <Pickaxe size={12} key="p" />],
+                ['chokepoints', 'Chokepoints (7)', <Anchor size={12} key="a" />],
+              ] as const
+            ).map(([key, label, icon]) => (
+              <button
+                key={key}
+                id={`lab-tab-${key}`}
+                type="button"
+                className={`toggle-chip ${!q && tab === key ? 'active' : ''}`}
+                style={{ padding: '6px 11px', fontSize: 12 }}
+                onClick={() => {
+                  setQuery('');
+                  setTab(key);
+                }}
+              >
+                {icon} {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="map-search-box" style={{ width: 220, padding: '5px 10px' }}>
+            <Search size={13} color="#657c91" />
+            <input
+              type="text"
+              className="map-search-input"
+              placeholder="Filter any force..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+        </div>
+
+        {/* Clean Minimalist Cards */}
+        <div className="resource-grid">
+          {showShifts &&
+            filteredShifts.map((shift) => {
+              const val = simConfig.techShifts?.[shift.id] ?? 0;
+              const isGood = shift.polarity === 'breakthrough';
+              return (
+                <article
+                  key={shift.id}
+                  className="resource-card"
+                  style={
+                    val > 0
+                      ? {
+                          borderColor: isGood
+                            ? 'rgba(45, 157, 120, 0.7)'
+                            : 'rgba(207, 63, 63, 0.65)',
+                        }
+                      : undefined
+                  }
+                >
+                  <div>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        marginBottom: 3,
+                      }}
+                    >
+                      <span
+                        className="mono"
+                        style={{
+                          fontSize: 10,
+                          textTransform: 'uppercase',
+                          color: isGood
+                            ? '#38c48d'
+                            : shift.polarity === 'wildcard'
+                              ? '#e0524c'
+                              : '#e0a943',
+                        }}
+                      >
+                        {shift.polarity}
+                      </span>
+                      <span className="preset-tag">{shift.domain}</span>
+                    </div>
+                    <h2
+                      className="serif"
+                      style={{ margin: 0, fontSize: 21, fontWeight: 400, color: '#eef0ea' }}
+                    >
+                      {shift.name}
+                    </h2>
+                    <div style={{ fontSize: 12, color: '#9bb0c2', marginTop: 4 }}>{shift.tagline}</div>
+                  </div>
+
+                  <div style={{ fontSize: 11.5, color: '#9bb0c2', lineHeight: 1.45 }}>
+                    <span style={{ color: '#45b88f', fontWeight: 600 }}>Wins: </span>
+                    {shift.winnersSummary}
+                    <br />
+                    <span style={{ color: '#e07a52', fontWeight: 600 }}>Exposed: </span>
+                    {shift.losersSummary}
+                  </div>
+
+                  <div style={{ fontSize: 11, color: '#8ab4cc' }}>
+                    <strong style={{ color: '#e0a943' }}>Synergy:</strong> {shift.interactionNote}
+                  </div>
+
+                  <div
+                    style={{
+                      marginTop: 'auto',
+                      paddingTop: 10,
+                      borderTop: '1px solid var(--border-hairline)',
+                    }}
+                  >
+                    <div className="slider-label-row" style={{ marginBottom: 6 }}>
+                      <span>Intensity</span>
+                      <span
+                        className="slider-val"
+                        style={
+                          val > 0
+                            ? { color: isGood ? '#38c48d' : '#e0524c', fontWeight: 600 }
+                            : undefined
+                        }
+                      >
+                        {val > 0 ? `${val}%` : 'Off'}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={5}
+                      value={val}
+                      onChange={(e) => onSetTechShift(shift.id, Number(e.target.value))}
+                    />
+                  </div>
+                </article>
+              );
+            })}
+
+          {showResources &&
+            filteredResources.map((res) => {
+              const deficit = simConfig.resourceShocks[res.id] ?? 0;
+              return (
+                <article key={res.id} className={`resource-card ${deficit > 0 ? 'shocked' : ''}`}>
+                  <div>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        fontSize: 10.5,
+                        color: '#9bb0c2',
+                        marginBottom: 3,
+                      }}
+                    >
+                      <span className="mono">
+                        {res.reserveToProductionYears !== null
+                          ? `R/P ~${res.reserveToProductionYears} yrs`
+                          : 'Supply Bottleneck'}
+                      </span>
+                      <span className="mono">Buffer {res.inventoryBufferMonths}mo · HHI {res.concentrationHhi}</span>
+                    </div>
+                    <h2
+                      className="serif"
+                      style={{ margin: 0, fontSize: 21, fontWeight: 400, color: '#eef0ea' }}
+                    >
+                      {res.name}
+                    </h2>
+                  </div>
+
+                  <p style={{ margin: 0, fontSize: 11.5, color: '#9bb0c2', lineHeight: 1.45 }}>
+                    {res.depletionNarrative}
+                  </p>
+
+                  <div className="tag-list">
+                    {res.topProducers.slice(0, 4).map((p) => (
+                      <button
+                        key={`${res.id}-${p.iso3}`}
+                        type="button"
+                        className="info-tag"
+                        style={{ cursor: 'pointer' }}
+                        onClick={() => onInspectCountryOnMap(p.iso3)}
+                      >
+                        {p.name}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div
+                    style={{
+                      marginTop: 'auto',
+                      paddingTop: 10,
+                      borderTop: '1px solid var(--border-hairline)',
+                    }}
+                  >
+                    <div className="slider-label-row" style={{ marginBottom: 6 }}>
+                      <span>Supply Shortfall</span>
+                      <span className={`slider-val ${deficit > 0 ? 'hot' : ''}`}>
+                        {deficit > 0 ? `-${deficit}%` : 'Normal'}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={5}
+                      value={deficit}
+                      onChange={(e) => onSetResourceShock(res.id, Number(e.target.value))}
+                    />
+                  </div>
+                </article>
+              );
+            })}
+
+          {showChokepoints &&
+            filteredChokepoints.map((cp) => {
+              const sev = simConfig.chokepointShocks[cp.id] ?? 0;
+              return (
+                <article key={cp.id} className={`resource-card ${sev > 0 ? 'shocked' : ''}`}>
+                  <div>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        fontSize: 10.5,
+                        color: '#e0a943',
+                        marginBottom: 3,
+                      }}
+                    >
+                      <span className="mono">{cp.globalTradeSharePct}% World Trade</span>
+                      <span className="mono">
+                        Oil {cp.globalOilSharePct}% · LNG {cp.globalLngSharePct}%
+                      </span>
+                    </div>
+                    <h2
+                      className="serif"
+                      style={{ margin: 0, fontSize: 21, fontWeight: 400, color: '#eef0ea' }}
+                    >
+                      {cp.name}
+                    </h2>
+                  </div>
+
+                  <p style={{ margin: 0, fontSize: 11.5, color: '#9bb0c2', lineHeight: 1.45 }}>
+                    {cp.description}
+                  </p>
+
+                  <div
+                    style={{
+                      marginTop: 'auto',
+                      paddingTop: 10,
+                      borderTop: '1px solid var(--border-hairline)',
+                    }}
+                  >
+                    <div className="slider-label-row" style={{ marginBottom: 6 }}>
+                      <span>Closure Severity</span>
+                      <span className={`slider-val ${sev > 0 ? 'hot' : ''}`}>
+                        {sev > 0 ? `${sev}% blocked` : 'Open'}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={5}
+                      value={sev}
+                      onChange={(e) => onSetChokepointShock(cp.id, Number(e.target.value))}
+                    />
+                  </div>
+                </article>
+              );
+            })}
+        </div>
+      </div>
+    </main>
+  );
+};

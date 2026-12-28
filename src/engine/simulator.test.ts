@@ -217,4 +217,42 @@ describe('Tech, Power & AI Paradigm Shifts and Cross-Interactions', () => {
     expect(res.countryImpacts.ARG.gdpDeltaPct).toBeLessThan(-1.0);
     expect(res.countryImpacts.NZL.gdpDeltaPct).toBeLessThan(-1.0);
   });
+
+  it('rewards clean-grid exporters (Norway, Sweden) and penalizes high-CO2 exporters under Climate & CBAM', () => {
+    const cbamPreset = SCENARIO_PRESETS.find((p) => p.id === 'climate_cbam_crunch')!;
+    const res = runSimulation(dataset, { ...cbamPreset.config, activePresetId: cbamPreset.id });
+
+    expect(res.countryImpacts.NOR.gdpDeltaPct).toBeGreaterThan(1.0);
+    expect(res.countryImpacts.SWE.gdpDeltaPct).toBeGreaterThan(0.3);
+    expect(res.countryImpacts.ZAF.gdpDeltaPct).toBeLessThan(-2.0);
+    expect(res.countryImpacts.IND.gdpDeltaPct).toBeLessThan(-1.5);
+  });
+
+  it('closes rural internet gaps under Orbital Space and reports active cross-system synergies when stacking', () => {
+    const space = runSimulation(dataset, {
+      ...EMPTY_SIMULATION,
+      techShifts: { orbital_space_broadband: 90 },
+      durationMonths: 24,
+    });
+    expect(space.countryImpacts.NGA.gdpDeltaPct).toBeGreaterThan(2.0);
+    expect(space.countryImpacts.USA.gdpDeltaPct).toBeGreaterThan(1.0);
+
+    const compound = runSimulation(dataset, {
+      ...EMPTY_SIMULATION,
+      chokepointShocks: { hormuz: 85 },
+      resourceShocks: { staple_grains: 40 },
+      techShifts: { nuclear_renaissance: 80, agritech_food_abundance: 80 },
+      durationMonths: 12,
+    });
+    expect(compound.activeSynergies.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('models Dollar / SWIFT settlement fragmentation across financial centers and FX-thin importers', () => {
+    const swiftPreset = SCENARIO_PRESETS.find((p) => p.id === 'swift_cbdc_split')!;
+    const res = runSimulation(dataset, { ...swiftPreset.config, activePresetId: swiftPreset.id });
+
+    expect(res.worldGdpDeltaPct).toBeLessThan(-1.5);
+    expect(res.countryImpacts.SGP.gdpDeltaPct).toBeLessThan(-3.5);
+    expect(res.countryImpacts.GBR.gdpDeltaPct).toBeLessThan(-2.5);
+  });
 });
