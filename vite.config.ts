@@ -24,6 +24,19 @@ function liveNewsDevPlugin(): Plugin {
           res.end(JSON.stringify({ error: String(err), articles: [] }));
         }
       });
+      server.middlewares.use('/api/pulse', async (_req, res) => {
+        try {
+          const { getLivePulse } = await import('./pulseProxy.mjs');
+          const payload = await getLivePulse();
+          res.statusCode = 200;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.end(JSON.stringify(payload));
+        } catch (err) {
+          res.statusCode = 500;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.end(JSON.stringify({ error: String(err), markets: [], quakes: [] }));
+        }
+      });
     },
   };
 }

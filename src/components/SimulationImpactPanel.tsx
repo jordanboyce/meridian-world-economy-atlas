@@ -9,6 +9,9 @@ import {
   ArrowRight,
   BookmarkPlus,
   Check,
+  GitCompare,
+  History,
+  ImageDown,
   Link2,
   Pause,
   Play,
@@ -21,6 +24,7 @@ import {
   COUNTRY_BY_NUMERIC_ID,
   WORLD_ECONOMY_DATA,
 } from '../data/dataset';
+import { compareToHistoricalBenchmark } from '../data/reference/historicalBenchmarks';
 import { SCENARIO_PRESETS } from '../data/reference/scenarios';
 import { TECH_SHIFTS } from '../data/reference/techShifts';
 import { hasActiveShock } from '../engine/simulator';
@@ -30,6 +34,7 @@ import type {
   SimulationConfig,
 } from '../types/economy';
 import { encodeSimulationToHash } from '../utils/customScenarios';
+import { downloadSimulationSummaryCard } from '../utils/exportSummaryCard';
 import { formatBillionsUsd, formatPct } from '../utils/format';
 
 interface SimulationImpactPanelProps {
@@ -128,6 +133,13 @@ export const SimulationImpactPanel: React.FC<SimulationImpactPanelProps> = ({
   const [quickSaveName, setQuickSaveName] = useState('');
   const [justSaved, setJustSaved] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [pinnedA, setPinnedA] = useState<{
+    label: string;
+    worldGdpDeltaPct: number;
+    globalInflationSpikePct: number;
+    countriesInSevereStress: number;
+    globalTradeAtRiskBillionUsd: number;
+  } | null>(null);
 
   const shockActive = hasActiveShock(simConfig);
   const isPositiveWorld = simulation.worldGdpDeltaPct > 0.1;
@@ -396,13 +408,12 @@ export const SimulationImpactPanel: React.FC<SimulationImpactPanelProps> = ({
             </div>
           )}
 
-          {/* Quick Save & Share Link Strip */}
-          <div style={{ display: 'flex', gap: 6 }}>
+          {/* Quick Save, Share Link, Compare A & PNG Card Strip */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
             <button
               id="impact-quick-save-btn"
               type="button"
               className="builder-mini-btn"
-              style={{ flex: 1 }}
               onClick={() => setShowQuickSave((v) => !v)}
             >
               {justSaved ? (
@@ -411,7 +422,7 @@ export const SimulationImpactPanel: React.FC<SimulationImpactPanelProps> = ({
                 </>
               ) : (
                 <>
-                  <BookmarkPlus size={11} /> Save Scenario
+                  <BookmarkPlus size={11} /> Save
                 </>
               )}
             </button>
@@ -419,18 +430,57 @@ export const SimulationImpactPanel: React.FC<SimulationImpactPanelProps> = ({
               id="impact-share-link-btn"
               type="button"
               className="builder-mini-btn"
-              style={{ flex: 1 }}
               onClick={() => void handleCopyShareLink()}
             >
               {copiedLink ? (
                 <>
-                  <Check size={11} color="#38c48d" /> Link Copied
+                  <Check size={11} color="#38c48d" /> Copied
                 </>
               ) : (
                 <>
                   <Link2 size={11} /> Share Link
                 </>
               )}
+            </button>
+            <button
+              id="impact-pin-compare-btn"
+              type="button"
+              className="builder-mini-btn"
+              onClick={() => {
+                if (pinnedA) {
+                  setPinnedA(null);
+                  return;
+                }
+                const activePresetObj = SCENARIO_PRESETS.find((p) => p.id === simConfig.activePresetId);
+                setPinnedA({
+                  label: activePresetObj?.name ?? activeDriverChips.map((c) => c.label).slice(0, 2).join(' + '),
+                  worldGdpDeltaPct: simulation.worldGdpDeltaPct,
+                  globalInflationSpikePct: simulation.globalInflationSpikePct,
+                  countriesInSevereStress: simulation.countriesInSevereStress,
+                  globalTradeAtRiskBillionUsd: simulation.globalTradeAtRiskBillionUsd,
+                });
+              }}
+            >
+              <GitCompare size={11} color={pinnedA ? '#e0a943' : undefined} />
+              {pinnedA ? 'Clear Baseline A' : 'Pin Compare A'}
+            </button>
+            <button
+              id="impact-download-png-btn"
+              type="button"
+              className="builder-mini-btn"
+              onClick={() => {
+                const activePresetObj = SCENARIO_PRESETS.find((p) => p.id === simConfig.activePresetId);
+                downloadSimulationSummaryCard({
+                  title:
+                    activePresetObj?.name ??
+                    (activeDriverChips[0]?.label || 'Custom Global Simulation'),
+                  driverLabels: activeDriverChips.map((c) => c.label),
+                  simulation,
+                  durationMonths: simConfig.durationMonths,
+                });
+              }}
+            >
+              <ImageDown size={11} /> PNG Card
             </button>
           </div>
 
@@ -468,10 +518,67 @@ export const SimulationImpactPanel: React.FC<SimulationImpactPanelProps> = ({
             </form>
           )}
 
+          {/* Side-by-Side A vs. B Delta Comparison Strip */}
+          {pinnedA && (() => {
+            const dGdp = simulation.worldGdpDeltaPct - pinnedA.worldGdpDeltaPct;
+            const dCpi = simulation.globalInflationSpikePct - pinnedA.globalInflationSpikePct;
+            const dStress = simulation.countriesInSevereStress - pinnedA.countriesInSevereStress;
+            return (
+              <div className="compare-delta-box" id="scenario-compare-box">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                  <span className="mono" style={{ fontSize: 10, color: '#e0a943', fontWeight: 600 }}>
+                    VS. BASELINE A ({pinnedA.label.slice(0, 26)})
+                  </span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5 }}>
+                  <span>
+                    Δ GDP:{' '}
+                    <strong className="mono" style={{ color: dGdp >= 0 ? '#38c48d' : '#e0524c' }}>
+                      {dGdp >= 0 ? '+' : ''}
+                      {dGdp.toFixed(2)} pp
+                    </strong>
+                  </span>
+                  <span>
+                    Δ CPI:{' '}
+                    <strong className="mono" style={{ color: dCpi <= 0 ? '#4cc9b0' : '#e0a943' }}>
+                      {dCpi >= 0 ? '+' : ''}
+                      {dCpi.toFixed(2)} pp
+                    </strong>
+                  </span>
+                  <span>
+                    Stress:{' '}
+                    <strong className="mono" style={{ color: dStress <= 0 ? '#38c48d' : '#e0524c' }}>
+                      {dStress > 0 ? `+${dStress}` : dStress}
+                    </strong>
+                  </span>
+                </div>
+              </div>
+            );
+          })()}
+
           {/* Plain-English World Narrative */}
           <p className="lab-world-narrative">
             {buildWorldNarrative(simulation, simConfig.durationMonths)}
           </p>
+
+          {/* Historical Yardstick Benchmark */}
+          {(() => {
+            const bench = compareToHistoricalBenchmark(
+              simulation.worldGdpDeltaPct,
+              simulation.globalInflationSpikePct
+            );
+            return (
+              <div className="historical-yardstick-box" id="historical-yardstick-box">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 10.5, color: '#e0a943', fontWeight: 600, marginBottom: 3 }}>
+                  <History size={11} />
+                  <span className="mono">{bench.gdpRatioText}</span>
+                </div>
+                <div style={{ fontSize: 11, color: '#9bb0c2', lineHeight: 1.4 }}>
+                  {bench.summary}
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Active Synergy Callout */}
           {simulation.activeSynergies.length > 0 && (

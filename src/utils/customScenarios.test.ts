@@ -7,6 +7,7 @@ import {
   encodeSimulationToHash,
   parseImportedScenarioJson,
 } from './customScenarios';
+import { compareToHistoricalBenchmark } from '../data/reference/historicalBenchmarks';
 
 describe('Custom Scenario Builder & Share Codec', () => {
   it('simulates user-invented custom events across targeted countries, profiles, and regions', () => {
@@ -92,5 +93,14 @@ describe('Custom Scenario Builder & Share Codec', () => {
     expect(imported!.config.chokepointShocks.suez).toBe(50);
 
     expect(parseImportedScenarioJson('not valid json')).toBeNull();
+  });
+
+  it('matches simulated shocks and booms to the closest real historical macro yardstick', () => {
+    const stagflation = compareToHistoricalBenchmark(-1.9, 4.0);
+    expect(stagflation.closest.id).toBe('oil_1973');
+
+    const techBoom = compareToHistoricalBenchmark(2.8, -1.1);
+    expect(techBoom.closest.id).toBe('internet_1990s');
+    expect(techBoom.gdpRatioText).toContain('2.0×');
   });
 });

@@ -6,6 +6,8 @@ import {
   Factory,
   Flame,
   Globe2,
+  History,
+  ImageDown,
   Link2,
   RotateCcw,
   Scale,
@@ -15,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { COUNTRY_BY_ISO3, WORLD_ECONOMY_DATA } from '../data/dataset';
+import { compareToHistoricalBenchmark } from '../data/reference/historicalBenchmarks';
 import { SCENARIO_PRESETS } from '../data/reference/scenarios';
 import { TECH_SHIFTS } from '../data/reference/techShifts';
 import { hasActiveShock } from '../engine/simulator';
@@ -26,6 +29,7 @@ import type {
   SimulationConfig,
 } from '../types/economy';
 import { encodeSimulationToHash } from '../utils/customScenarios';
+import { downloadSimulationSummaryCard } from '../utils/exportSummaryCard';
 import { formatBillionsUsd, formatPct } from '../utils/format';
 
 interface ControlDockProps {
@@ -347,7 +351,7 @@ export const ControlDock: React.FC<ControlDockProps> = ({
                 </button>
               ))}
             </div>
-            <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
+            <div style={{ display: 'flex', gap: 5, marginTop: 8 }}>
               <button
                 type="button"
                 className="builder-mini-btn"
@@ -368,9 +372,28 @@ export const ControlDock: React.FC<ControlDockProps> = ({
                   </>
                 ) : (
                   <>
-                    <Link2 size={10} /> Share Link
+                    <Link2 size={10} /> Link
                   </>
                 )}
+              </button>
+              <button
+                type="button"
+                className="builder-mini-btn"
+                style={{ flex: 1 }}
+                onClick={() =>
+                  downloadSimulationSummaryCard({
+                    title:
+                      activeSaved?.name ??
+                      activePreset?.name ??
+                      (activeDriverChips[0]?.label || 'Custom Global Simulation'),
+                    driverLabels: activeDriverChips.map((c) => c.label),
+                    simulation,
+                    durationMonths: simConfig.durationMonths,
+                  })
+                }
+                title="Download shareable PNG summary card"
+              >
+                <ImageDown size={10} /> PNG
               </button>
             </div>
             {showSaveBar && (
@@ -421,10 +444,25 @@ export const ControlDock: React.FC<ControlDockProps> = ({
       {shockActive ? (
         <div className="dock-section" id="global-cascade-summary" style={{ borderBottom: 'none' }}>
           {activePreset && (
-            <p style={{ margin: '0 0 10px', fontSize: 11.5, color: '#9bb0c2', lineHeight: 1.45 }}>
+            <p style={{ margin: '0 0 8px', fontSize: 11.5, color: '#9bb0c2', lineHeight: 1.45 }}>
               {activePreset.tagline}
             </p>
           )}
+
+          {(() => {
+            const bench = compareToHistoricalBenchmark(
+              simulation.worldGdpDeltaPct,
+              simulation.globalInflationSpikePct
+            );
+            return (
+              <div className="historical-yardstick-box" style={{ marginBottom: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 10, color: '#e0a943', fontWeight: 600 }}>
+                  <History size={10} />
+                  <span className="mono">{bench.gdpRatioText}</span>
+                </div>
+              </div>
+            );
+          })()}
 
           <div className="metric-grid-2" style={{ marginBottom: 10 }}>
             <div className="metric-cell">

@@ -1813,6 +1813,72 @@ input[type='range']::-webkit-slider-thumb {
   background: var(--bg-surface-hover);
 }
 
+/* Household Impact, Historical Yardstick, A-vs-B Compare & Animated Map Ripples */
+.household-mini-select {
+  background: var(--bg-inset);
+  color: var(--ink-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-size: 10.5px;
+  outline: none;
+  cursor: pointer;
+}
+
+.household-mini-select:focus {
+  border-color: var(--tone-accent);
+}
+
+.historical-yardstick-box {
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: rgba(224, 169, 67, 0.06);
+  border: 1px solid rgba(224, 169, 67, 0.24);
+}
+
+.compare-delta-box {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(76, 156, 178, 0.1);
+  border: 1px solid rgba(76, 156, 178, 0.36);
+  color: #dbe4ec;
+}
+
+@keyframes meridian-ripple {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.78;
+  }
+  70% {
+    opacity: 0.22;
+  }
+  100% {
+    transform: scale(5.2);
+    opacity: 0;
+  }
+}
+
+.ripple-wave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: meridian-ripple 3.2s cubic-bezier(0.18, 0.62, 0.24, 1) infinite;
+}
+
+.ripple-wave-2 {
+  animation-delay: 1.05s;
+}
+
+.ripple-wave-3 {
+  animation-delay: 2.1s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ripple-wave {
+    animation: none;
+    opacity: 0.35;
+  }
+}
+
 /* Responsive adjustments */
 @media (max-width: 1180px) {
   .kpi-strip {

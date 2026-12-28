@@ -40,7 +40,9 @@ import {
   stabilityLabel,
 } from '../utils/format';
 import { CountryExplainer } from './CountryExplainer';
+import { HouseholdImpactCard } from './HouseholdImpactCard';
 import { LiveNewsPanel, type SuggestedNewsShock } from './LiveNewsPanel';
+import { LivePulsePanel } from './LivePulsePanel';
 
 interface InspectorDrawerProps {
   selectedCountryIso3: string | null;
@@ -499,6 +501,15 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           );
         })()}
 
+        {/* Everyday Household Impact Translator (when a simulation is active) */}
+        {shockActive && imp && (
+          <HouseholdImpactCard
+            country={selectedCountry}
+            impact={imp}
+            simConfig={simConfig}
+          />
+        )}
+
         {/* Core Macro Snapshot (4 Essentials) */}
         <div className="dock-section">
           <div className="metric-grid-2">
@@ -930,13 +941,14 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
         </div>
       </div>
 
-      <div className="dock-section">
+      <div className="dock-section" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <LiveNewsPanel
           topic="global"
           title="Live World Events"
           defaultOpen={true}
           onApplyShock={onApplyNewsShock}
         />
+        <LivePulsePanel onApplyShock={onApplyNewsShock} />
       </div>
 
       <div className="dock-section">

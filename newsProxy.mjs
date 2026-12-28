@@ -84,10 +84,19 @@ const SHOCK_DETECTOR_RULES = [
     targetId: 'florida_caribbean',
     label: 'Simulate Caribbean / Cuba shock',
     patterns: [
-      /\bcuba\b.*(strike|airstrike|attack|havana|blockade|sanction|oil|power|grid)/i,
-      /(strike|airstrike|attack|blockade|sanction|embargo).*\bcuba\b/i,
+      /\bcuba\b.*(strike|airstrike|attack|havana|blockade|sanction|oil|power|grid|invad)/i,
+      /(strike|airstrike|attack|blockade|sanction|embargo|invad\w*).*\bcuba\b/i,
       /\bstrait[s]? of florida\b/i,
       /\bcaribbean\b.*(naval|blockade|strike|shipping)/i,
+    ],
+  },
+  {
+    id: 'tech:regional_war_escalation',
+    kind: 'tech',
+    targetId: 'regional_war_escalation',
+    label: 'Simulate regional war shock',
+    patterns: [
+      /\b(israel|iran|lebanon|hezbollah|ukraine|russia|nato)\b.*(military action|strike|attack|escalat|offensive|invasion)/i,
     ],
   },
   {

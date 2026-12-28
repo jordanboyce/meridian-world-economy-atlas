@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getLiveNews } from './newsProxy.mjs';
+import { getLivePulse } from './pulseProxy.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.join(__dirname, 'dist');
@@ -43,6 +44,19 @@ const server = http.createServer(async (req, res) => {
         chokepoint: parsedUrl.searchParams.get('chokepoint') || '',
         topic: parsedUrl.searchParams.get('topic') || '',
       });
+      const body = JSON.stringify(payload);
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Content-Length': Buffer.byteLength(body),
+        'Cache-Control': 'public, max-age=300',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      res.end(body);
+      return;
+    }
+
+    if (pathname === '/api/pulse') {
+      const payload = await getLivePulse();
       const body = JSON.stringify(payload);
       res.writeHead(200, {
         'Content-Type': 'application/json; charset=utf-8',

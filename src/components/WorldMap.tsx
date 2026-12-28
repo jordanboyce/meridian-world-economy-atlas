@@ -554,6 +554,83 @@ export const WorldMap: React.FC<WorldMapProps> = ({
             </g>
           )}
 
+          {/* Animated Contagion Ripple Waves (Wave 1 Epicenters -> Outward Spillover) */}
+          {shockActive && (
+            <g className="ripple-contagion-layer" style={{ pointerEvents: 'none' }}>
+              {(() => {
+                const epicenters: { id: string; pt: [number, number]; tone: 'shock' | 'boom' }[] = [];
+                const seen = new Set<string>();
+
+                // 1. Shocked chokepoints
+                for (const cp of WORLD_ECONOMY_DATA.chokepoints) {
+                  if ((simConfig.chokepointShocks[cp.id] ?? 0) >= 20) {
+                    const pt = projection(cp.coords);
+                    if (pt && !seen.has(`cp:${cp.id}`)) {
+                      seen.add(`cp:${cp.id}`);
+                      epicenters.push({ id: `cp:${cp.id}`, pt: [pt[0], pt[1]], tone: 'shock' });
+                    }
+                  }
+                }
+
+                // 2. Directly shocked countries
+                for (const cs of simConfig.countryShocks) {
+                  if (cs.severity >= 20) {
+                    const pt = countryScreenCoords.get(cs.iso3);
+                    if (pt && !seen.has(`cty:${cs.iso3}`)) {
+                      seen.add(`cty:${cs.iso3}`);
+                      epicenters.push({ id: `cty:${cs.iso3}`, pt, tone: 'shock' });
+                    }
+                  }
+                }
+
+                // 3. Targeted custom-event countries
+                for (const ev of simConfig.customEvents ?? []) {
+                  for (const iso of ev.targetIso3 ?? []) {
+                    const pt = countryScreenCoords.get(iso);
+                    if (pt && !seen.has(`cty:${iso}`) && epicenters.length < 6) {
+                      seen.add(`cty:${iso}`);
+                      epicenters.push({
+                        id: `ce:${ev.id}:${iso}`,
+                        pt,
+                        tone: ev.polarity === 'boom' ? 'boom' : 'shock',
+                      });
+                    }
+                  }
+                }
+
+                // 4. Fallback to top 2 booming or hardest-hit major economies for global macro shifts
+                if (epicenters.length < 2) {
+                  const pool =
+                    simulation.worldGdpDeltaPct > 0.25
+                      ? simulation.topGainingCountries.slice(0, 3)
+                      : simulation.mostAffectedCountries.slice(0, 3);
+                  for (const item of pool) {
+                    const pt = countryScreenCoords.get(item.iso3);
+                    if (pt && !seen.has(`cty:${item.iso3}`) && epicenters.length < 4) {
+                      seen.add(`cty:${item.iso3}`);
+                      epicenters.push({
+                        id: `top:${item.iso3}`,
+                        pt,
+                        tone: item.gdpDeltaPct >= 0 ? 'boom' : 'shock',
+                      });
+                    }
+                  }
+                }
+
+                return epicenters.slice(0, 6).map((ep) => {
+                  const stroke = ep.tone === 'boom' ? '#38c48d' : '#e0524c';
+                  return (
+                    <g key={ep.id} transform={`translate(${ep.pt[0].toFixed(1)}, ${ep.pt[1].toFixed(1)})`}>
+                      <circle className="ripple-wave ripple-wave-1" r={8} fill="none" stroke={stroke} strokeWidth={1.3} />
+                      <circle className="ripple-wave ripple-wave-2" r={8} fill="none" stroke={stroke} strokeWidth={1.0} />
+                      <circle className="ripple-wave ripple-wave-3" r={8} fill="none" stroke={stroke} strokeWidth={0.8} />
+                    </g>
+                  );
+                });
+              })()}
+            </g>
+          )}
+
           {/* Maritime Chokepoints Layer */}
           {showChokepoints && (
             <g className="chokepoints-layer">
