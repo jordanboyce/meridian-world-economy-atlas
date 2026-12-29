@@ -548,6 +548,27 @@ select {
   text-decoration: underline;
 }
 
+.explainer-engine-tag {
+  font-size: 9.5px;
+  font-family: var(--font-mono);
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(155, 176, 194, 0.14);
+  color: #9bb0c2;
+  letter-spacing: 0.02em;
+}
+
+.explainer-engine-tag.ai {
+  background: rgba(56, 196, 141, 0.18);
+  color: #8ee5c1;
+}
+
+.explainer-status-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .dock-section {
   padding: 14px 16px;
   border-bottom: 1px solid var(--border-hairline);

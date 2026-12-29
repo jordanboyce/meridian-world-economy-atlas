@@ -39,7 +39,7 @@ import {
   sectorDisplayName,
   stabilityLabel,
 } from '../utils/format';
-import { CountryExplainer } from './CountryExplainer';
+import { CountryExplainer, GlobalExplainer } from './CountryExplainer';
 import { HouseholdImpactCard } from './HouseholdImpactCard';
 import { LiveNewsPanel, type SuggestedNewsShock } from './LiveNewsPanel';
 import { LivePulsePanel } from './LivePulsePanel';
@@ -594,11 +594,14 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           </details>
         </div>
 
-        {/* Quiet Plain-English, Household & Political-Science Explainer (Built-in Browser AI + Fallback) */}
+        {/* Quiet Plain-English, Household & Political-Science Explainer (Chrome On-Device AI + Smart Fallback) */}
         <CountryExplainer
           country={selectedCountry}
           impact={imp}
           simConfig={simConfig}
+          simulation={simulation}
+          supplyGraph={supplyGraph}
+          graphAnalytics={graphAnalytics}
         />
 
         {/* Reliable Live News & World-Event Feed for Selected Country */}
@@ -940,6 +943,13 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Global Plain-English, Household & Geopolitics Explainer + Country Comparison Q&A */}
+      <GlobalExplainer
+        simulation={simulation}
+        simConfig={simConfig}
+        graphAnalytics={graphAnalytics}
+      />
 
       <div className="dock-section" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <LiveNewsPanel
