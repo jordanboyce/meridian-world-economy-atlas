@@ -22,6 +22,8 @@ import type {
   GlobalSimulationResult,
   MapLens,
   MaritimeChokepoint,
+  ProbabilisticSimulationResult,
+  RiskDisplayMode,
   SimulationConfig,
 } from '../types/economy';
 import { hasActiveShock } from '../engine/simulator';
@@ -35,6 +37,9 @@ interface WorldMapProps {
   selectedCountryIso3: string | null;
   selectedChokepointId: string | null;
   simulation: GlobalSimulationResult;
+  probabilistic: ProbabilisticSimulationResult;
+  riskDisplayMode: RiskDisplayMode;
+  onChangeRiskDisplayMode: (mode: RiskDisplayMode) => void;
   simConfig: SimulationConfig;
   isPlayingTimeline: boolean;
   onTogglePlayTimeline: () => void;
@@ -69,6 +74,11 @@ const stabilityColorScale = scaleLinear<string>()
 const shockColorScale = scaleLinear<string>()
   .domain([-12, -5.5, -1.8, 0, 2.2, 6.5])
   .range(['#b82828', '#d45832', '#c98e2f', '#1c2d3d', '#2f9196', '#24b378'])
+  .clamp(true);
+
+const uncertaintySpreadScale = scaleLinear<string>()
+  .domain([0.4, 2.0, 4.5, 8.5])
+  .range(['#1b3447', '#35748a', '#d49a2a', '#c44b35'])
   .clamp(true);
 
 const gdpColorScale = scaleLog<string>()
@@ -107,6 +117,9 @@ export const WorldMap: React.FC<WorldMapProps> = ({
   selectedCountryIso3,
   selectedChokepointId,
   simulation,
+  probabilistic,
+  riskDisplayMode,
+  onChangeRiskDisplayMode,
   simConfig,
   isPlayingTimeline,
   onTogglePlayTimeline,
@@ -188,6 +201,8 @@ export const WorldMap: React.FC<WorldMapProps> = ({
   const getCountryFill = (country: CountryProfile | undefined): string => {
     if (!country) return '#152230';
     const imp = simulation.countryImpacts[country.iso3];
+    const cRisk = probabilistic.countryRisk[country.iso3];
+    const hasMc = shockActive && probabilistic.iterations > 0 && Boolean(cRisk);
 
     switch (lens) {
       case 'stability': {
@@ -196,6 +211,11 @@ export const WorldMap: React.FC<WorldMapProps> = ({
       }
       case 'shock': {
         if (!shockActive || !imp) return '#1a2b3b';
+        if (hasMc && cRisk) {
+          if (riskDisplayMode === 'tail_p10') return shockColorScale(cRisk.gdp.p10);
+          if (riskDisplayMode === 'uncertainty') return uncertaintySpreadScale(cRisk.gdpSpreadWidth);
+          return shockColorScale(cRisk.gdp.p50);
+        }
         return shockColorScale(imp.gdpDeltaPct);
       }
       case 'gdp': {
@@ -429,6 +449,15 @@ export const WorldMap: React.FC<WorldMapProps> = ({
             <stop offset="0%" stopColor="#102131" />
             <stop offset="100%" stopColor="#070f17" />
           </radialGradient>
+          <pattern
+            id="low-confidence-hatch"
+            width="6"
+            height="6"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(45)"
+          >
+            <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(238, 240, 234, 0.22)" strokeWidth="1.2" />
+          </pattern>
         </defs>
 
         <g ref={gRef}>
@@ -457,23 +486,34 @@ export const WorldMap: React.FC<WorldMapProps> = ({
               const isSelected = Boolean(country && country.iso3 === selectedCountryIso3);
               const d = pathGen(feat) || '';
               if (!d) return null;
+              const cRisk = country ? probabilistic.countryRisk[country.iso3] : undefined;
+              const showLowConfidenceHatch =
+                lens === 'shock' && shockActive && Boolean(cRisk && cRisk.confidence.label === 'Low');
 
               return (
-                <path
-                  key={numId}
-                  d={d}
-                  className={`country-path ${isSelected ? 'selected' : ''}`}
-                  fill={getCountryFill(country)}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (country) onSelectCountry(country.iso3);
-                  }}
-                  onMouseMove={(e) => {
-                    if (!country) return;
-                    setHover({ x: e.clientX, y: e.clientY, country });
-                  }}
-                  onMouseLeave={() => setHover(null)}
-                />
+                <React.Fragment key={numId}>
+                  <path
+                    d={d}
+                    className={`country-path ${isSelected ? 'selected' : ''}`}
+                    fill={getCountryFill(country)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (country) onSelectCountry(country.iso3);
+                    }}
+                    onMouseMove={(e) => {
+                      if (!country) return;
+                      setHover({ x: e.clientX, y: e.clientY, country });
+                    }}
+                    onMouseLeave={() => setHover(null)}
+                  />
+                  {showLowConfidenceHatch && (
+                    <path
+                      d={d}
+                      fill="url(#low-confidence-hatch)"
+                      style={{ pointerEvents: 'none' }}
+                    />
+                  )}
+                </React.Fragment>
               );
             })}
           </g>
@@ -729,19 +769,66 @@ export const WorldMap: React.FC<WorldMapProps> = ({
 
         {lens === 'shock' && (
           <>
-            <div className="legend-title">Simulated Annualized Δ GDP (Contraction vs. Boom)</div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+              <div className="legend-title" style={{ marginBottom: 0 }}>
+                {riskDisplayMode === 'uncertainty'
+                  ? 'Monte Carlo Uncertainty Spread (P90 − P10)'
+                  : riskDisplayMode === 'tail_p10'
+                    ? 'Worst-10% Tail Δ GDP (P10 Downside)'
+                    : 'Median Annualized Δ GDP (P50)'}
+              </div>
+            </div>
+            {shockActive && probabilistic.iterations > 0 && (
+              <div className="map-risk-mode-bar" role="group" aria-label="Map probabilistic statistic">
+                {(
+                  [
+                    ['median', 'Median P50'],
+                    ['tail_p10', 'Tail Risk P10'],
+                    ['uncertainty', 'Uncertainty'],
+                  ] as const
+                ).map(([mode, label]) => (
+                  <button
+                    key={mode}
+                    id={`map-risk-mode-${mode}`}
+                    type="button"
+                    className={`map-risk-mode-btn ${riskDisplayMode === mode ? 'active' : ''}`}
+                    onClick={() => onChangeRiskDisplayMode(mode)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
             <div
               className="legend-gradient-bar"
               style={{
                 background:
-                  'linear-gradient(90deg, #b82828 0%, #d45832 25%, #1c2d3d 52%, #2f9196 76%, #24b378 100%)',
+                  riskDisplayMode === 'uncertainty'
+                    ? 'linear-gradient(90deg, #1b3447 0%, #35748a 34%, #d49a2a 68%, #c44b35 100%)'
+                    : 'linear-gradient(90deg, #b82828 0%, #d45832 25%, #1c2d3d 52%, #2f9196 76%, #24b378 100%)',
               }}
             />
             <div className="legend-ticks">
-              <span>-12% Contraction</span>
-              <span>0% Base</span>
-              <span>+6%+ Boom</span>
+              {riskDisplayMode === 'uncertainty' ? (
+                <>
+                  <span>&lt;0.5pp Tight</span>
+                  <span>3pp Moderate</span>
+                  <span>8pp+ Wide</span>
+                </>
+              ) : (
+                <>
+                  <span>-12% Contraction</span>
+                  <span>0% Base</span>
+                  <span>+6%+ Boom</span>
+                </>
+              )}
             </div>
+            {shockActive && (
+              <div className="legend-hatch-note">
+                <span className="legend-hatch-swatch" />
+                <span>Hatched = Low WB/IMF data confidence</span>
+              </div>
+            )}
           </>
         )}
 
@@ -842,6 +929,8 @@ export const WorldMap: React.FC<WorldMapProps> = ({
           {hover.country && (() => {
             const c = hover.country;
             const imp = simulation.countryImpacts[c.iso3];
+            const cRisk = probabilistic.countryRisk[c.iso3];
+            const hasMc = shockActive && probabilistic.iterations > 0 && Boolean(cRisk);
             const score = shockActive && imp ? imp.postShockStability : c.stabilityScore;
             const tier = stabilityLabel(score);
             return (
@@ -865,8 +954,26 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                     {score}/100 {tier.label}
                   </span>
                 </div>
-                <div style={{ fontSize: 11, color: '#9bb0c2' }}>
-                  {sectorDisplayName(c.dominantSector)} · {c.region}
+                <div style={{ fontSize: 11, color: '#9bb0c2', display: 'flex', justifyContent: 'space-between', gap: 6 }}>
+                  <span>
+                    {sectorDisplayName(c.dominantSector)} · {c.region}
+                  </span>
+                  {cRisk && (
+                    <span
+                      className="mono"
+                      style={{
+                        fontSize: 9.5,
+                        color:
+                          cRisk.confidence.label === 'High'
+                            ? '#4cc9b0'
+                            : cRisk.confidence.label === 'Moderate'
+                              ? '#e0a943'
+                              : '#d86b38',
+                      }}
+                    >
+                      {cRisk.confidence.score}% data
+                    </span>
+                  )}
                 </div>
                 <div className="tooltip-grid">
                   <div>
@@ -874,10 +981,13 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                     <div className="tooltip-kv-val">{formatUsdCompact(c.metrics.gdpUsd)}</div>
                   </div>
                   <div>
-                    <div className="tooltip-kv-label">{shockActive ? 'Simulated Δ GDP' : 'Real Growth'}</div>
+                    <div className="tooltip-kv-label">
+                      {hasMc ? 'Δ GDP (P10..P90)' : shockActive ? 'Simulated Δ GDP' : 'Real Growth'}
+                    </div>
                     <div
                       className="tooltip-kv-val"
                       style={{
+                        fontSize: hasMc ? 10.8 : 12,
                         color:
                           shockActive && imp
                             ? imp.gdpDeltaPct <= -0.8
@@ -888,9 +998,11 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                             : undefined,
                       }}
                     >
-                      {shockActive && imp
-                        ? formatPct(imp.gdpDeltaPct, 2, true)
-                        : formatPct(c.metrics.gdpGrowthPct, 1, true)}
+                      {hasMc && cRisk
+                        ? `${formatPct(cRisk.gdp.p10, 1, true)} to ${formatPct(cRisk.gdp.p90, 1, true)}`
+                        : shockActive && imp
+                          ? formatPct(imp.gdpDeltaPct, 2, true)
+                          : formatPct(c.metrics.gdpGrowthPct, 1, true)}
                     </div>
                   </div>
                   <div>
@@ -911,9 +1023,20 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                     </div>
                   </div>
                   <div>
-                    <div className="tooltip-kv-label">Top Export</div>
-                    <div className="tooltip-kv-val" style={{ fontSize: 10.5, fontFamily: 'IBM Plex Sans' }}>
-                      {c.keyExportsSummary[0] ?? 'Diversified'}
+                    <div className="tooltip-kv-label">
+                      {hasMc ? 'Severe Stress Odds' : 'Top Export'}
+                    </div>
+                    <div
+                      className="tooltip-kv-val"
+                      style={
+                        hasMc && cRisk
+                          ? { color: cRisk.probSevereStress >= 40 ? '#e0524c' : cRisk.probSevereStress >= 15 ? '#e0a943' : '#38c48d' }
+                          : { fontSize: 10.5, fontFamily: 'IBM Plex Sans' }
+                      }
+                    >
+                      {hasMc && cRisk
+                        ? `${cRisk.probSevereStress}% (CVaR ${formatPct(cRisk.gdp.cvar10, 1, true)})`
+                        : c.keyExportsSummary[0] ?? 'Diversified'}
                     </div>
                   </div>
                 </div>

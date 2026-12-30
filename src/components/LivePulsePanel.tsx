@@ -29,6 +29,8 @@ interface LivePulseResponse {
 
 interface LivePulsePanelProps {
   onApplyShock?: (shock: SuggestedNewsShock) => void;
+  onRunLivePriors?: (signals: import('../types/economy').LivePriorSignal[]) => void;
+  isLivePriorActive?: boolean;
 }
 
 function formatVolCompact(usd: number): string {
@@ -37,7 +39,11 @@ function formatVolCompact(usd: number): string {
   return usd > 0 ? `$${usd}` : '';
 }
 
-export const LivePulsePanel: React.FC<LivePulsePanelProps> = ({ onApplyShock }) => {
+export const LivePulsePanel: React.FC<LivePulsePanelProps> = ({
+  onApplyShock,
+  onRunLivePriors,
+  isLivePriorActive = false,
+}) => {
   const [isOpen, setIsOpen] = useState(false);
   const [state, setState] = useState<{
     loaded: boolean;
@@ -80,6 +86,16 @@ export const LivePulsePanel: React.FC<LivePulsePanelProps> = ({ onApplyShock }) 
   }, [isOpen, state.loaded]);
 
   const count = (state.data?.markets.length ?? 0) + (state.data?.quakes.length ?? 0);
+  const mappableSignals: import('../types/economy').LivePriorSignal[] = (state.data?.markets ?? [])
+    .filter((m) => m.suggestedShock !== null && m.probabilityPct > 0)
+    .map((m) => ({
+      id: m.id,
+      question: m.question,
+      probabilityPct: m.probabilityPct,
+      kind: m.suggestedShock!.kind,
+      targetId: m.suggestedShock!.targetId,
+      label: m.suggestedShock!.label,
+    }));
 
   return (
     <details
@@ -109,6 +125,22 @@ export const LivePulsePanel: React.FC<LivePulsePanelProps> = ({ onApplyShock }) 
 
         {state.data && (
           <div className="news-list">
+            {onRunLivePriors && mappableSignals.length > 0 && (
+              <button
+                type="button"
+                id="run-live-priors-mc-btn"
+                className={`mc-live-prior-cta ${isLivePriorActive ? 'active' : ''}`}
+                onClick={() => onRunLivePriors(mappableSignals)}
+              >
+                <Activity size={12} color="#e0a943" />
+                <span>
+                  {isLivePriorActive
+                    ? `Live Odds Monte Carlo Active (${mappableSignals.length} contracts)`
+                    : `Run Live Odds Monte Carlo (${mappableSignals.length} contracts)`}
+                </span>
+              </button>
+            )}
+
             {state.data.markets.map((m) => (
               <div key={m.id} className="news-item">
                 <a

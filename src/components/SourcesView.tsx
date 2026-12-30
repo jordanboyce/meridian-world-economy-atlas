@@ -147,6 +147,23 @@ export const SourcesView: React.FC = () => {
 
         <section className="source-card">
           <h3 style={{ margin: '0 0 8px', fontSize: 15, display: 'flex', alignItems: 'center', gap: 7 }}>
+            <ShieldCheck size={15} color="#4c9cb2" /> Probabilistic Risk Assessment (Monte Carlo) &amp; Epistemic Uncertainty
+          </h3>
+          <div style={{ color: '#9bb0c2', fontSize: 12.5, lineHeight: 1.6 }}>
+            <p style={{ margin: '0 0 10px' }}>
+              <strong style={{ color: '#eef0ea' }}>1. Off-Thread Latin Hypercube Monte Carlo:</strong> Every active scenario runs a stratified ensemble (220 correlated paths in a dedicated Web Worker) across selectable tail regimes (<em>Tight Gaussian</em>, <em>Standard Student-t df=9</em>, and <em>Fat-Tail df=4</em>) to compute 80% confidence bands (P10–P90), worst-10% Expected Shortfall (CVaR), and threshold breach odds (severe stress &amp; FX reserve cover below 3.5 months).
+            </p>
+            <p style={{ margin: '0 0 10px' }}>
+              <strong style={{ color: '#eef0ea' }}>2. Epistemic Uncertainty Principle &amp; Data Confidence:</strong> Forecast cones widen across longer time horizons and across speculative/frontier drivers compared to physical chokepoints. Countries with missing World Bank/IMF indicators or modeled trade corridors receive explicit epistemic perturbation noise and a visible 0–100 Data Confidence score (hatched on the map when Low).
+            </p>
+            <p style={{ margin: 0 }}>
+              <strong style={{ color: '#eef0ea' }}>3. Reflexive Observer-Effect Loop &amp; Live Market Odds:</strong> Optional endogenous feedback models preemptive war-risk insurance surges, central-bank rate hikes under high CPI, strategic reserve releases, and retaliatory food export curbs. Inside <em>Live Market Odds</em>, live Polymarket probabilities can also drive a correlated Bernoulli joint-risk ensemble directly.
+            </p>
+          </div>
+        </section>
+
+        <section className="source-card">
+          <h3 style={{ margin: '0 0 8px', fontSize: 15, display: 'flex', alignItems: 'center', gap: 7 }}>
             <Terminal size={15} color="#4c9cb2" /> Refreshing Live Data Locally
           </h3>
           <p style={{ margin: '0 0 8px', fontSize: 12.5, color: '#9bb0c2' }}>

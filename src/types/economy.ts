@@ -206,6 +206,8 @@ export interface CustomEventRule {
   sector: CustomEventSector;
   inflationEffect: 'up' | 'down' | 'neutral';
   severity: number; // 10..100
+  /** Optional 0..1 novelty score (1 - cosine similarity) used to widen Monte Carlo epistemic bounds */
+  epistemicNovelty?: number;
 }
 
 export interface SimulationConfig {
@@ -309,3 +311,205 @@ export interface WorldEconomyDataset {
   resources: CriticalResource[];
   corridors: TradeCorridor[];
 }
+
+export type UncertaintyRegime = 'tight' | 'standard' | 'fat_tail';
+
+export type RiskDisplayMode = 'median' | 'tail_p10' | 'uncertainty';
+
+export interface SimulationPerturbation {
+  /** Multiplier on cross-system synergy dampening (default 1.0) */
+  synergyDamperScale?: number;
+  /** Multiplier on duration / inventory buffer ramp sensitivity (default 1.0) */
+  durationSensitivityScale?: number;
+  /** Multiplier on 3rd-order global trade spillover (default 1.0) */
+  spilloverScale?: number;
+  /** Multiplier on high-debt / low-reserve fragility nonlinearity (default 1.0) */
+  fragilityScale?: number;
+  /** Multiplier on CPI inflation pass-through (default 1.0) */
+  inflationPassThroughScale?: number;
+  /** Multiplier on tech/power adoption speed (default 1.0) */
+  techAdoptionScale?: number;
+  /** Deterministic draw seed used for missing-indicator epistemic noise */
+  epistemicNoiseSeed?: number;
+  /** Magnitude of missing-indicator epistemic noise (0..1.5) */
+  epistemicNoiseScale?: number;
+  /** Endogenous reflexive / observer-effect feedback overrides */
+  reflexive?: {
+    /** Anticipatory war-risk / insurance freight surcharge (0..1) */
+    anticipatoryRiskPremium?: number;
+    /** Central bank monetary tightening growth drag & CPI cap (0..1) */
+    centralBankTightening?: number;
+    /** Retaliatory food/resource export curbs contagion (0..1) */
+    exportCurbContagion?: number;
+    /** Strategic reserve release & rapid rerouting cushion (0..1) */
+    strategicReserveCushion?: number;
+  };
+}
+
+export interface MonteCarloOptions {
+  iterations: number;
+  uncertaintyRegime: UncertaintyRegime;
+  enableReflexiveFeedback: boolean;
+  seed?: number;
+}
+
+export interface DistributionSummary {
+  mean: number;
+  p10: number;
+  p25: number;
+  p50: number;
+  p75: number;
+  p90: number;
+  /** Conditional Value-at-Risk: average of worst 10% outcomes (left tail for GDP/stability, right tail for CPI/stress) */
+  cvar10: number;
+  stdDev: number;
+}
+
+export interface DataConfidenceProfile {
+  /** 0..100 composite epistemic data confidence */
+  score: number;
+  label: 'High' | 'Moderate' | 'Low';
+  missingCoreIndicators: number;
+  totalCoreIndicators: number;
+  missingNames: string[];
+  modeledCorridorShare: number;
+  gdpYear: number | null;
+  note: string;
+}
+
+export interface UncertaintyDriverContribution {
+  id: string;
+  label: string;
+  /** Normalized 0..100 share of total outcome variance */
+  sharePct: number;
+  category: 'severity' | 'duration' | 'elasticity' | 'reflexive' | 'data_gaps';
+}
+
+export interface CountryProbabilisticImpact {
+  iso3: string;
+  gdp: DistributionSummary;
+  inflation: DistributionSummary;
+  stability: DistributionSummary;
+  /** Probability (0..100%) of entering severe or critical stress */
+  probSevereStress: number;
+  /** Probability (0..100%) of FX import cover breaching IMF 3.5-month safety floor */
+  probImportCoverBreach: number;
+  /** Probability (0..100%) of GDP contracting by >= 2.0% */
+  probRecessionHit: number;
+  /** Probability (0..100%) of GDP booming by >= 2.0% */
+  probBoom: number;
+  /** P90 - P10 GDP spread width (percentage points) */
+  gdpSpreadWidth: number;
+  confidence: DataConfidenceProfile;
+  topUncertaintyDrivers: UncertaintyDriverContribution[];
+}
+
+export interface TimelineFanPoint {
+  month: number;
+  p10: number;
+  p25: number;
+  p50: number;
+  p75: number;
+  p90: number;
+  cpiP10: number;
+  cpiP50: number;
+  cpiP90: number;
+  /** Half-width (P90 - P10) / 2 illustrating temporal uncertainty growth */
+  uncertaintyRadius: number;
+  phaseLabel: string;
+}
+
+export interface ReflexivePolicyEvent {
+  id: string;
+  label: string;
+  /** Percentage of Monte Carlo runs where this endogenous response triggered */
+  triggerRatePct: number;
+  effectSummary: string;
+  polarity: 'dampener' | 'amplifier' | 'mixed';
+}
+
+export interface LivePriorSignal {
+  id: string;
+  question: string;
+  probabilityPct: number;
+  kind: 'chokepoint' | 'resource' | 'tech' | 'country_war';
+  targetId: string;
+  label: string;
+}
+
+export interface ProbabilisticSimulationResult {
+  iterations: number;
+  uncertaintyRegime: UncertaintyRegime;
+  enableReflexiveFeedback: boolean;
+  computeMs: number;
+  isLivePriorMode: boolean;
+  livePriorSignals: LivePriorSignal[];
+  worldGdp: DistributionSummary;
+  worldInflation: DistributionSummary;
+  tradeAtRiskBillionUsd: DistributionSummary;
+  severeStressCountries: DistributionSummary;
+  /** Probability (0..100%) of a global recessionary contraction (world GDP <= -1.0%) */
+  probGlobalRecession: number;
+  /** Probability (0..100%) of global stagflation (world GDP <= -0.5% AND CPI >= +1.5 pp) */
+  probGlobalStagflation: number;
+  /** Probability (0..100%) of net global expansion (world GDP >= +0.5%) */
+  probGlobalExpansion: number;
+  /** Epistemic classification of active drivers */
+  epistemicTier: 'grounded' | 'frontier' | 'speculative';
+  epistemicHorizonNote: string;
+  timelineFan: TimelineFanPoint[];
+  countryRisk: Record<string, CountryProbabilisticImpact>;
+  topTailRiskCountries: CountryProbabilisticImpact[];
+  widestUncertaintyCountries: CountryProbabilisticImpact[];
+  uncertaintyDrivers: UncertaintyDriverContribution[];
+  reflexiveEvents: ReflexivePolicyEvent[];
+}
+
+export interface BreakingPointScenario {
+  id: string;
+  title: string;
+  rationale: string;
+  plausibility: 'High' | 'Moderate' | 'Tail';
+  projectedMedianGdpPct: number;
+  projectedTailP10GdpPct: number;
+  projectedCpiPp: number;
+  severeStressProbPct: number;
+  config: Omit<SimulationConfig, 'activePresetId'>;
+}
+
+export type WhatIfCatalogKind = 'preset' | 'tech' | 'chokepoint' | 'resource' | 'saved';
+
+export type WhatIfResolutionMode =
+  | 'matched_preset'
+  | 'composed_forces'
+  | 'hybrid'
+  | 'created_custom';
+
+export interface WhatIfCatalogMatch {
+  id: string;
+  kind: WhatIfCatalogKind;
+  label: string;
+  tagline: string;
+  /** Cosine similarity in 0..1 */
+  cosineSimilarity: number;
+  polarity: 'boom' | 'shock' | 'mixed';
+  /** Why this candidate matched or was guarded against */
+  polarityBlocked?: boolean;
+  geographyMismatch?: boolean;
+}
+
+export interface WhatIfResolution {
+  query: string;
+  mode: WhatIfResolutionMode;
+  bestCosineScore: number;
+  topMatches: WhatIfCatalogMatch[];
+  matchedPresetId: string | null;
+  config: Omit<SimulationConfig, 'activePresetId'>;
+  createdCustomEvent: CustomEventRule | null;
+  appliedLabels: string[];
+  explanation: string;
+  epistemicNote: string;
+  usedOnDeviceAi: boolean;
+}
+
+

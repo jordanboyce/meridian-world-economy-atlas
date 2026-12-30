@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
+  Activity,
   AlertTriangle,
   Anchor,
   ArrowDownLeft,
   ArrowUpRight,
+  Crosshair,
   Factory,
   Flame,
   Globe,
@@ -24,12 +26,15 @@ import {
   type GlobalGraphAnalytics,
   type SupplyGraph,
 } from '../engine/graphAnalytics';
+import { findCountryBreakingScenarios } from '../engine/probabilistic';
 import { hasActiveShock } from '../engine/simulator';
 import type {
   CountryProfile,
   CountryShockOverride,
   GlobalSimulationResult,
+  LivePriorSignal,
   MaritimeChokepoint,
+  ProbabilisticSimulationResult,
   SimulationConfig,
 } from '../types/economy';
 import {
@@ -48,6 +53,7 @@ interface InspectorDrawerProps {
   selectedCountryIso3: string | null;
   selectedChokepointId: string | null;
   simulation: GlobalSimulationResult;
+  probabilistic: ProbabilisticSimulationResult;
   simConfig: SimulationConfig;
   supplyGraph: SupplyGraph;
   graphAnalytics: GlobalGraphAnalytics;
@@ -57,7 +63,66 @@ interface InspectorDrawerProps {
   onToggleCountryShock: (iso3: string, type: CountryShockOverride['type']) => void;
   onSetChokepointShock: (cpId: string, severity: number) => void;
   onApplyNewsShock: (shock: SuggestedNewsShock) => void;
+  onRunLivePriors: (signals: LivePriorSignal[]) => void;
+  onApplyBreakingConfig: (cfg: Omit<SimulationConfig, 'activePresetId'>) => void;
 }
+
+const RedTeamBreakerPanel: React.FC<{
+  country: CountryProfile;
+  onApplyBreakingConfig: (cfg: Omit<SimulationConfig, 'activePresetId'>) => void;
+}> = ({ country, onApplyBreakingConfig }) => {
+  const [open, setOpen] = useState(false);
+
+  const scenarios = useMemo(
+    () => (open ? findCountryBreakingScenarios(WORLD_ECONOMY_DATA, country) : []),
+    [open, country]
+  );
+
+  return (
+    <details
+      className="clean-details"
+      id="country-redteam-details"
+      open={open}
+      onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}
+    >
+      <summary>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+          <Crosshair size={11} color="#e0a943" /> Red-Team: What Breaks {country.name}?
+        </span>
+      </summary>
+      <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 7 }}>
+        <div style={{ fontSize: 10.5, color: '#657c91', lineHeight: 1.4 }}>
+          Inverse Monte Carlo stress tests ranked by tail contraction &amp; severe-stress probability.
+        </div>
+        {scenarios.map((sc) => (
+          <div key={sc.id} className="redteam-card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 6 }}>
+              <span style={{ fontSize: 11.5, fontWeight: 600, color: '#eef0ea' }}>{sc.title}</span>
+              <span className={`mc-tier-pill tier-${sc.plausibility === 'High' ? 'grounded' : sc.plausibility === 'Moderate' ? 'frontier' : 'speculative'}`}>
+                {sc.plausibility}
+              </span>
+            </div>
+            <div style={{ fontSize: 10.5, color: '#9bb0c2', margin: '3px 0 6px', lineHeight: 1.4 }}>
+              {sc.rationale}
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+              <span className="mono" style={{ fontSize: 10.5, color: '#e0524c' }}>
+                P50 {formatPct(sc.projectedMedianGdpPct, 1, true)} · P10 {formatPct(sc.projectedTailP10GdpPct, 1, true)} · {sc.severeStressProbPct}% severe
+              </span>
+              <button
+                type="button"
+                className="news-sim-btn"
+                onClick={() => onApplyBreakingConfig(sc.config)}
+              >
+                Stress Test
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </details>
+  );
+};
 
 function tierColor(tier: ReturnType<typeof stabilityLabel>['tier']): string {
   switch (tier) {
@@ -78,6 +143,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
   selectedCountryIso3,
   selectedChokepointId,
   simulation,
+  probabilistic,
   simConfig,
   supplyGraph,
   graphAnalytics,
@@ -87,6 +153,8 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
   onToggleCountryShock,
   onSetChokepointShock,
   onApplyNewsShock,
+  onRunLivePriors,
+  onApplyBreakingConfig,
 }) => {
   const shockActive = hasActiveShock(simConfig);
   const selectedCountry: CountryProfile | null = selectedCountryIso3
@@ -389,11 +457,35 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
               </div>
             )}
           </div>
+
+          {(() => {
+            const cRisk = probabilistic.countryRisk[selectedCountry.iso3];
+            if (!cRisk) return null;
+            const confColor =
+              cRisk.confidence.label === 'High'
+                ? '#4cc9b0'
+                : cRisk.confidence.label === 'Moderate'
+                  ? '#e0a943'
+                  : '#d86b38';
+            return (
+              <div className="epistemic-conf-bar" title={cRisk.confidence.note}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  <Activity size={10} color={confColor} />
+                  <span>Data Confidence</span>
+                </span>
+                <span className="mono" style={{ color: confColor, fontWeight: 600 }}>
+                  {cRisk.confidence.score}/100 · {cRisk.confidence.label}
+                </span>
+              </div>
+            );
+          })()}
         </div>
 
         {/* Simulation Impact Cascade Box (when active) */}
         {shockActive && imp && (() => {
           const isBoom = imp.gdpDeltaPct > 0.4;
+          const cRisk = probabilistic.countryRisk[selectedCountry.iso3];
+          const hasMc = probabilistic.iterations > 0 && Boolean(cRisk);
           return (
             <div
               className="dock-section"
@@ -459,6 +551,72 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
                   </div>
                 </div>
               </div>
+
+              {hasMc && cRisk && (
+                <div className="country-mc-strip" id="country-mc-strip">
+                  <div className="slider-label-row" style={{ fontSize: 10, marginBottom: 4 }}>
+                    <span style={{ color: '#e0a943', fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+                      Monte Carlo ({probabilistic.iterations} runs)
+                    </span>
+                    <span className="mono" style={{ color: '#9bb0c2' }}>
+                      Spread ±{(cRisk.gdpSpreadWidth / 2).toFixed(1)}pp
+                    </span>
+                  </div>
+                  <div className="country-mc-grid">
+                    <div>
+                      <div className="metric-cell-label">80% GDP Range</div>
+                      <div className="mono" style={{ fontSize: 11, color: '#eef0ea' }}>
+                        {formatPct(cRisk.gdp.p10, 1, true)} to {formatPct(cRisk.gdp.p90, 1, true)}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="metric-cell-label">Tail Risk (CVaR)</div>
+                      <div
+                        className="mono"
+                        style={{
+                          fontSize: 11,
+                          color: cRisk.gdp.cvar10 <= -2 ? '#e0524c' : '#e0a943',
+                        }}
+                      >
+                        {formatPct(cRisk.gdp.cvar10, 2, true)}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="metric-cell-label">Severe Stress Odds</div>
+                      <div
+                        className="mono"
+                        style={{
+                          fontSize: 11,
+                          color: cRisk.probSevereStress >= 35 ? '#e0524c' : '#cbd6e0',
+                        }}
+                      >
+                        {cRisk.probSevereStress}%
+                      </div>
+                    </div>
+                    <div>
+                      <div className="metric-cell-label">FX &lt;3.5mo Breach</div>
+                      <div
+                        className="mono"
+                        style={{
+                          fontSize: 11,
+                          color: cRisk.probImportCoverBreach >= 30 ? '#e0a943' : '#cbd6e0',
+                        }}
+                      >
+                        {cRisk.probImportCoverBreach}%
+                      </div>
+                    </div>
+                  </div>
+                  {cRisk.topUncertaintyDrivers.length > 0 && (
+                    <div style={{ marginTop: 6, fontSize: 10, color: '#9bb0c2' }}>
+                      Uncertainty driven by:{' '}
+                      {cRisk.topUncertaintyDrivers
+                        .slice(0, 2)
+                        .map((d) => `${d.label} (${d.sharePct}%)`)
+                        .join(' · ')}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {imp.transmissionChannels.length > 0 && (
                 <div>
@@ -600,6 +758,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           impact={imp}
           simConfig={simConfig}
           simulation={simulation}
+          probabilistic={probabilistic}
           supplyGraph={supplyGraph}
           graphAnalytics={graphAnalytics}
         />
@@ -875,6 +1034,12 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
               </details>
             );
           })()}
+
+          <RedTeamBreakerPanel
+            key={selectedCountry.iso3}
+            country={selectedCountry}
+            onApplyBreakingConfig={onApplyBreakingConfig}
+          />
         </div>
 
         {/* Interactive Country Shock Trigger */}
@@ -947,6 +1112,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
       {/* Global Plain-English, Household & Geopolitics Explainer + Country Comparison Q&A */}
       <GlobalExplainer
         simulation={simulation}
+        probabilistic={probabilistic}
         simConfig={simConfig}
         graphAnalytics={graphAnalytics}
       />
@@ -958,7 +1124,11 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
           defaultOpen={true}
           onApplyShock={onApplyNewsShock}
         />
-        <LivePulsePanel onApplyShock={onApplyNewsShock} />
+        <LivePulsePanel
+          onApplyShock={onApplyNewsShock}
+          onRunLivePriors={onRunLivePriors}
+          isLivePriorActive={probabilistic.isLivePriorMode}
+        />
       </div>
 
       <div className="dock-section">

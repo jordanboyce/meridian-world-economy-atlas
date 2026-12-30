@@ -300,6 +300,7 @@ interface CountryExplainerProps {
   impact: CountrySimulationImpact | undefined;
   simConfig: SimulationConfig;
   simulation?: GlobalSimulationResult;
+  probabilistic?: import('../types/economy').ProbabilisticSimulationResult;
   supplyGraph?: SupplyGraph;
   graphAnalytics?: GlobalGraphAnalytics;
 }
@@ -309,6 +310,7 @@ export const CountryExplainer: React.FC<CountryExplainerProps> = ({
   impact,
   simConfig,
   simulation,
+  probabilistic,
   supplyGraph,
   graphAnalytics,
 }) => {
@@ -323,8 +325,8 @@ export const CountryExplainer: React.FC<CountryExplainerProps> = ({
   );
 
   const brief = useMemo(
-    () => buildDeterministicExplanation(country, impact, simConfig, lens),
-    [country, impact, simConfig, lens]
+    () => buildDeterministicExplanation(country, impact, simConfig, lens, probabilistic),
+    [country, impact, simConfig, lens, probabilistic]
   );
 
   const suggestedQuestions = useMemo(
@@ -339,7 +341,7 @@ export const CountryExplainer: React.FC<CountryExplainerProps> = ({
       buttonId="explainer-ask-btn"
       answerBoxId="explainer-answer-box"
       title="Understand Why"
-      placeholder={`Ask why or compare (e.g. "${country.name} vs Germany")...`}
+      placeholder={`Ask why, tail risk, or compare (e.g. "${country.name} vs Germany")...`}
       contextKey={contextKey}
       lens={lens}
       onChangeLens={setLens}
@@ -361,6 +363,7 @@ export const CountryExplainer: React.FC<CountryExplainerProps> = ({
           lens,
           context: {
             simulation,
+            probabilistic,
             graphScore,
             contagionPaths,
             graphAnalytics,
@@ -378,12 +381,14 @@ export const CountryExplainer: React.FC<CountryExplainerProps> = ({
 
 interface GlobalExplainerProps {
   simulation: GlobalSimulationResult;
+  probabilistic?: import('../types/economy').ProbabilisticSimulationResult;
   simConfig: SimulationConfig;
   graphAnalytics: GlobalGraphAnalytics;
 }
 
 export const GlobalExplainer: React.FC<GlobalExplainerProps> = ({
   simulation,
+  probabilistic,
   simConfig,
   graphAnalytics,
 }) => {
@@ -392,8 +397,8 @@ export const GlobalExplainer: React.FC<GlobalExplainerProps> = ({
   const contextKey = buildSimContextKey('GLOBAL', simConfig);
 
   const brief = useMemo(
-    () => buildDeterministicGlobalBrief(simulation, simConfig, graphAnalytics, lens),
-    [simulation, simConfig, graphAnalytics, lens]
+    () => buildDeterministicGlobalBrief(simulation, simConfig, graphAnalytics, lens, probabilistic),
+    [simulation, simConfig, graphAnalytics, lens, probabilistic]
   );
 
   const suggestedQuestions = useMemo(
@@ -408,7 +413,7 @@ export const GlobalExplainer: React.FC<GlobalExplainerProps> = ({
       buttonId="global-explainer-btn"
       answerBoxId="global-explainer-answer-box"
       title={shockActive ? 'Understand Why · Global' : 'Understand the System'}
-      placeholder='Ask why or compare (e.g. "Compare Japan and Germany")...'
+      placeholder='Ask tail risk, uncertainty, or compare (e.g. "Compare Japan and Germany")...'
       contextKey={contextKey}
       lens={lens}
       onChangeLens={setLens}
@@ -425,6 +430,7 @@ export const GlobalExplainer: React.FC<GlobalExplainerProps> = ({
         answerGlobalQuestion({
           question,
           simulation,
+          probabilistic,
           simConfig,
           graphAnalytics,
           lens,

@@ -26,16 +26,32 @@ import type {
   CountryShockOverride,
   CustomEventRule,
   GlobalSimulationResult,
+  MonteCarloOptions,
+  ProbabilisticSimulationResult,
   SavedCustomScenario,
   ScenarioPreset,
   SimulationConfig,
+  UncertaintyRegime,
+  WhatIfCatalogMatch,
+  WhatIfResolution,
 } from '../types/economy';
 import { CustomScenarioBuilder } from './CustomScenarioBuilder';
 import { SimulationImpactPanel } from './SimulationImpactPanel';
+import { WhatIfOmnibar } from './WhatIfOmnibar';
 
 interface FrontierLabViewProps {
   simConfig: SimulationConfig;
   simulation: GlobalSimulationResult;
+  probabilistic: ProbabilisticSimulationResult;
+  mcOptions: MonteCarloOptions;
+  isComputingMc: boolean;
+  onChangeMcRegime: (regime: UncertaintyRegime) => void;
+  onToggleReflexive: () => void;
+  onClearLivePriors: () => void;
+  lastWhatIf: WhatIfResolution | null;
+  onApplyWhatIf: (resolution: WhatIfResolution, stackMode: boolean) => void;
+  onSelectWhatIfMatch: (match: WhatIfCatalogMatch, stackMode: boolean) => void;
+  onDismissWhatIf: () => void;
   activeSynergies: string[];
   supplyGraph: SupplyGraph;
   graphAnalytics: GlobalGraphAnalytics;
@@ -76,6 +92,16 @@ type LabTab =
 export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
   simConfig,
   simulation,
+  probabilistic,
+  mcOptions,
+  isComputingMc,
+  onChangeMcRegime,
+  onToggleReflexive,
+  onClearLivePriors,
+  lastWhatIf,
+  onApplyWhatIf,
+  onSelectWhatIfMatch,
+  onDismissWhatIf,
   activeSynergies,
   supplyGraph,
   graphAnalytics,
@@ -201,6 +227,16 @@ export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
             </button>
           </div>
         </div>
+
+        <WhatIfOmnibar
+          savedScenarios={savedScenarios}
+          hasActiveSimulation={activeCount > 0}
+          lastResolution={lastWhatIf}
+          compact={false}
+          onApplyResolution={onApplyWhatIf}
+          onSelectCatalogMatch={onSelectWhatIfMatch}
+          onDismissResolution={onDismissWhatIf}
+        />
 
         {/* Live Active Synergies Strip */}
         {activeSynergies.length > 0 && (
@@ -734,6 +770,12 @@ export const FrontierLabView: React.FC<FrontierLabViewProps> = ({
       <SimulationImpactPanel
         simConfig={simConfig}
         simulation={simulation}
+        probabilistic={probabilistic}
+        mcOptions={mcOptions}
+        isComputingMc={isComputingMc}
+        onChangeMcRegime={onChangeMcRegime}
+        onToggleReflexive={onToggleReflexive}
+        onClearLivePriors={onClearLivePriors}
         isPlayingTimeline={isPlayingTimeline}
         onTogglePlayTimeline={onTogglePlayTimeline}
         onChangeDuration={onChangeDuration}

@@ -5,6 +5,7 @@ import type {
   GlobalSimulationResult,
   MaritimeChokepoint,
   SimulationConfig,
+  SimulationPerturbation,
   WorldEconomyDataset,
 } from '../types/economy';
 
@@ -115,16 +116,41 @@ function stressFromImpact(
   return 'stable';
 }
 
+function epistemicNoiseNormal(seed: number, iso3: string, salt: number): number {
+  let h = (seed ^ (salt * 2654435761)) >>> 0;
+  for (let i = 0; i < iso3.length; i++) {
+    h = Math.imul(h ^ iso3.charCodeAt(i), 2246822519) >>> 0;
+  }
+  h ^= h >>> 13;
+  h = Math.imul(h, 3266489917) >>> 0;
+  h ^= h >>> 16;
+  const u1 = Math.max(1e-6, (h & 0xffff) / 65536);
+  const u2 = ((h >>> 16) & 0xffff) / 65536;
+  return clamp(Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2), -2.5, 2.5);
+}
+
 /**
  * Bidirectional multi-order global supply-chain, resource depletion & tech/power paradigm shift engine.
  * - Cross-interactions: Nuclear/Fusion cushion active Oil/LNG/Hormuz shocks & relieve AI Grid Crunches;
  *   AI Materials Discovery neutralizes Rare Earth / Cobalt / Fertilizer shortages;
  *   AI Productivity Boom amplifies Semiconductor dependency; Solar+Storage amplifies Copper/Lithium needs.
+ * - Optional `perturbation` enables Monte Carlo parameter/epistemic sampling & reflexive policy feedback.
  */
 export function runSimulation(
   dataset: WorldEconomyDataset,
-  config: SimulationConfig
+  config: SimulationConfig,
+  perturbation?: SimulationPerturbation
 ): GlobalSimulationResult {
+  const synergyScale = perturbation?.synergyDamperScale ?? 1.0;
+  const durSensScale = perturbation?.durationSensitivityScale ?? 1.0;
+  const spilloverScale = perturbation?.spilloverScale ?? 1.0;
+  const fragilityScale = perturbation?.fragilityScale ?? 1.0;
+  const cpiPassScale = perturbation?.inflationPassThroughScale ?? 1.0;
+  const techAdoptScale = perturbation?.techAdoptionScale ?? 1.0;
+  const noiseSeed = perturbation?.epistemicNoiseSeed ?? 0;
+  const noiseScale = perturbation?.epistemicNoiseScale ?? 0;
+  const reflexive = perturbation?.reflexive;
+
   const tech = config.techShifts ?? {};
   const nuclear = (tech.nuclear_renaissance ?? 0) / 100;
   const fusion = (tech.fusion_breakthrough ?? 0) / 100;
@@ -158,17 +184,34 @@ export function runSimulation(
   const pharmaCureLeak = (tech.pharma_cure_leak ?? 0) / 100;
   const shadowCartel = (tech.blackrock_shadow_cartel ?? 0) / 100;
 
-  // Cross-domain interaction multipliers
+  // Cross-domain interaction multipliers (perturbed by synergyScale during Monte Carlo)
+  const sprCushion = reflexive?.strategicReserveCushion ?? 0;
   const fossilShockDamper =
-    1 - clamp(nuclear * 0.45 + fusion * 0.65 + gridStorage * 0.3 + zeroPointEnergy * 0.75 + uapDisclosure * 0.35, 0, 0.85);
-  const mineralShockDamper = 1 - clamp(aiMaterials * 0.6 + uapDisclosure * 0.25, 0, 0.7);
-  const foodShockDamper = 1 - clamp(agriTech * 0.55 + desalWater * 0.2, 0, 0.68);
-  const climateDamper = 1 - clamp(nuclear * 0.25 + fusion * 0.45 + gridStorage * 0.25 + agriTech * 0.25 + zeroPointEnergy * 0.45, 0, 0.75);
-  const gridCrunchMitigation = 1 - clamp(nuclear * 0.55 + fusion * 0.85 + gridStorage * 0.35 + zeroPointEnergy * 0.9, 0, 0.94);
-  const subseaSpaceMitigation = 1 - clamp(orbitalSpace * 0.42 + uapDisclosure * 0.25, 0, 0.55);
-  const desalPowerSynergy = 1 + clamp(nuclear * 0.35 + fusion * 0.55 + gridStorage * 0.25 + zeroPointEnergy * 0.6, 0, 0.85);
-  const aiSemiAmplifier = 1 + aiProd * 0.35 + roboticsWave * 0.2;
-  const greenflationAmplifier = 1 + gridStorage * 0.32 + roboticsWave * 0.25;
+    1 -
+    clamp(
+      (nuclear * 0.45 + fusion * 0.65 + gridStorage * 0.3 + zeroPointEnergy * 0.75 + uapDisclosure * 0.35) *
+        synergyScale +
+        sprCushion * 0.16,
+      0,
+      0.88
+    );
+  const mineralShockDamper = 1 - clamp((aiMaterials * 0.6 + uapDisclosure * 0.25) * synergyScale, 0, 0.74);
+  const foodShockDamper =
+    1 - clamp((agriTech * 0.55 + desalWater * 0.2) * synergyScale + sprCushion * 0.08, 0, 0.72);
+  const climateDamper =
+    1 -
+    clamp(
+      (nuclear * 0.25 + fusion * 0.45 + gridStorage * 0.25 + agriTech * 0.25 + zeroPointEnergy * 0.45) * synergyScale,
+      0,
+      0.78
+    );
+  const gridCrunchMitigation =
+    1 - clamp((nuclear * 0.55 + fusion * 0.85 + gridStorage * 0.35 + zeroPointEnergy * 0.9) * synergyScale, 0, 0.95);
+  const subseaSpaceMitigation = 1 - clamp((orbitalSpace * 0.42 + uapDisclosure * 0.25) * synergyScale, 0, 0.6);
+  const desalPowerSynergy =
+    1 + clamp((nuclear * 0.35 + fusion * 0.55 + gridStorage * 0.25 + zeroPointEnergy * 0.6) * synergyScale, 0, 0.9);
+  const aiSemiAmplifier = 1 + (aiProd * 0.35 + roboticsWave * 0.2) * synergyScale;
+  const greenflationAmplifier = 1 + (gridStorage * 0.32 + roboticsWave * 0.25) * synergyScale;
 
   // Detect live cross-system synergies for crisp 1-line map callouts
   const activeSynergies: string[] = [];
@@ -385,29 +428,65 @@ export function runSimulation(
     }
 
     const m = country.metrics;
+    // When running Monte Carlo, countries with missing (null) World Bank/IMF metrics receive
+    // calibrated epistemic perturbations rather than artificially exact imputed defaults.
+    const imputeWithNoise = (
+      val: number | null,
+      fallback: number,
+      spread: number,
+      minVal: number,
+      maxVal: number,
+      salt: number
+    ): number => {
+      if (val !== null) return val;
+      if (noiseScale <= 0) return fallback;
+      const z = epistemicNoiseNormal(noiseSeed, country.iso3, salt);
+      return clamp(fallback + z * spread * noiseScale, minVal, maxVal);
+    };
+
     const gdp = Math.max(m.gdpUsd ?? 25e9, 1e9);
-    const tradeOpenFactor = clamp((m.tradePctGdp ?? 62) / 65, 0.45, 2.2);
-    const mfgShare = (m.manufacturingPctGdp ?? 13) / 100;
-    const indShare = (m.industryPctGdp ?? 26) / 100;
-    const agrShare = (m.agriculturePctGdp ?? 8) / 100;
-    const srvShare = (m.servicesPctGdp ?? 56) / 100;
-    const fuelImp = (m.fuelImportsPct ?? 12) / 100;
-    const foodImp = (m.foodImportsPct ?? 10) / 100;
-    const fuelExp = (m.fuelExportsPct ?? 8) / 100;
-    const oresExp = (m.oresMetalsExportsPct ?? 4) / 100;
-    const highTechExp = (m.highTechExportsPct ?? 10) / 100;
-    const resourceRents = (m.resourceRentsPctGdp ?? 2.5) / 100;
+    const tradeOpenFactor = clamp(
+      imputeWithNoise(m.tradePctGdp, 62, 20, 22, 160, 1) / 65,
+      0.45,
+      2.2
+    );
+    const mfgShare = imputeWithNoise(m.manufacturingPctGdp, 13, 5.5, 3, 35, 2) / 100;
+    const indShare = imputeWithNoise(m.industryPctGdp, 26, 7.5, 10, 55, 3) / 100;
+    const agrShare = imputeWithNoise(m.agriculturePctGdp, 8, 5, 1, 38, 4) / 100;
+    const srvShare = imputeWithNoise(m.servicesPctGdp, 56, 9, 24, 82, 5) / 100;
+    const fuelImp = imputeWithNoise(m.fuelImportsPct, 12, 7.5, 2, 38, 6) / 100;
+    const foodImp = imputeWithNoise(m.foodImportsPct, 10, 6.5, 2, 36, 7) / 100;
+    const fuelExp = imputeWithNoise(m.fuelExportsPct, 8, 9, 0, 55, 8) / 100;
+    const oresExp = imputeWithNoise(m.oresMetalsExportsPct, 4, 4, 0, 28, 9) / 100;
+    const highTechExp = imputeWithNoise(m.highTechExportsPct, 10, 6, 1, 36, 10) / 100;
+    const resourceRents = imputeWithNoise(m.resourceRentsPctGdp, 2.5, 3.2, 0, 24, 11) / 100;
     const incomeFactor = clamp(Math.log10(Math.max(800, m.gdpPerCapitaUsd ?? 8000)) / 4.8, 0.45, 1.15);
 
     // Real World Bank Tech, Digital, Energy, Demographic & Ag Readiness proxies
-    const rdShare = clamp((m.rdExpenditurePctGdp ?? (incomeFactor > 0.85 ? 1.8 : 0.45)) / 3.5, 0.08, 1.4);
-    const digitalShare = clamp((m.internetUsersPct ?? incomeFactor * 75) / 100, 0.12, 0.99);
-    const renewableShare = clamp((m.renewableEnergyPct ?? 20) / 100, 0, 0.95);
-    const elecGap = clamp((100 - (m.electricityAccessPct ?? 95)) / 100, 0, 0.85);
-    const pop65Share = clamp((m.pop65PlusPct ?? (incomeFactor > 0.8 ? 16 : 5)) / 30, 0.08, 1.05);
-    const healthSpend = clamp((m.healthSpendPctGdp ?? (incomeFactor > 0.8 ? 9.5 : 5.0)) / 16, 0.12, 1.15);
-    const arableScarcity = clamp(1 - (m.arableLandPct ?? 14) / 35, 0.15, 0.98);
-    const foodExp = (m.foodExportsPct ?? 8) / 100;
+    const rdShare = clamp(
+      imputeWithNoise(m.rdExpenditurePctGdp, incomeFactor > 0.85 ? 1.8 : 0.45, 0.55, 0.15, 4.2, 12) / 3.5,
+      0.08,
+      1.4
+    );
+    const digitalShare = clamp(
+      imputeWithNoise(m.internetUsersPct, incomeFactor * 75, 12, 12, 99, 13) / 100,
+      0.12,
+      0.99
+    );
+    const renewableShare = clamp(imputeWithNoise(m.renewableEnergyPct, 20, 12, 2, 85, 14) / 100, 0, 0.95);
+    const elecGap = clamp((100 - imputeWithNoise(m.electricityAccessPct, 95, 8, 25, 100, 15)) / 100, 0, 0.85);
+    const pop65Share = clamp(
+      imputeWithNoise(m.pop65PlusPct, incomeFactor > 0.8 ? 16 : 5, 3.5, 2, 31, 16) / 30,
+      0.08,
+      1.05
+    );
+    const healthSpend = clamp(
+      imputeWithNoise(m.healthSpendPctGdp, incomeFactor > 0.8 ? 9.5 : 5.0, 1.8, 2, 18, 17) / 16,
+      0.12,
+      1.15
+    );
+    const arableScarcity = clamp(1 - imputeWithNoise(m.arableLandPct, 14, 7, 1, 45, 18) / 35, 0.15, 0.98);
+    const foodExp = imputeWithNoise(m.foodExportsPct, 8, 5.5, 0, 40, 19) / 100;
     const absLat = Math.abs(country.coords[1] ?? 30);
     const sunBeltFactor = clamp(1 - absLat / 58, 0.25, 1.0);
 
@@ -427,19 +506,20 @@ export function runSimulation(
     let srvHit = 0;
 
     // --- 1A. Maritime Chokepoint Shocks ---
+    const anticipatoryPrem = reflexive?.anticipatoryRiskPremium ?? 0;
     for (const [cpId, sevPct] of Object.entries(config.chokepointShocks)) {
       if (sevPct <= 0) continue;
       const cp = chokepointById.get(cpId);
       if (!cp) continue;
       const sev = sevPct / 100;
       const exposure = country.chokepointExposure[cpId] ?? 0.03;
-      const durMult = durationAmplifier(config.durationMonths, 2.2);
+      const durMult = clamp(durationAmplifier(config.durationMonths, 2.2) * durSensScale, 0.4, 2.0);
       const energyCpDamper = cp.globalOilSharePct > 15 ? fossilShockDamper : 1;
 
       const cpTradeHit = exposure * sev * 100;
       tradeDisruptedPct += cpTradeHit * 0.72;
 
-      const reroutePenalty = (cp.rerouteCostMultiplier - 1) * sev * exposure;
+      const reroutePenalty = (cp.rerouteCostMultiplier - 1) * sev * exposure * (1 + anticipatoryPrem * 0.35);
       importCostSurge += reroutePenalty * 38 * energyCpDamper;
 
       const exportLock = exposure >= 0.55 ? exposure * sev * 9.5 * durMult : exposure * sev * 2.4 * durMult;
@@ -457,6 +537,7 @@ export function runSimulation(
       const energyFreightCpi =
         sev *
         durMult *
+        (1 + anticipatoryPrem * 0.28) *
         (cp.globalOilSharePct * 0.045 * (0.6 + fuelImp * 2.4) * energyCpDamper +
           cp.globalTradeSharePct * 0.035 * exposure * cp.rerouteCostMultiplier);
       cpiShock += energyFreightCpi;
@@ -483,7 +564,11 @@ export function runSimulation(
 
       const def = defPct / 100;
       const subW = substitutabilityWeight(res.substitutability);
-      const durMult = durationAmplifier(config.durationMonths, res.inventoryBufferMonths);
+      const durMult = clamp(
+        durationAmplifier(config.durationMonths, res.inventoryBufferMonths) * durSensScale,
+        0.4,
+        2.0
+      );
       const isMajorProducer = country.resourceRoles.find((r) => r.resourceId === resId);
 
       let resGdpLoss = 0;
@@ -536,11 +621,12 @@ export function runSimulation(
         }
       } else if (resId === 'fertilizers' || resId === 'staple_grains') {
         const damp = (resId === 'fertilizers' ? mineralShockDamper : 1) * foodShockDamper;
+        const exportCurbAmp = 1 + (reflexive?.exportCurbContagion ?? 0) * (foodImp > 0.1 ? 0.35 : 0.12);
         const foodVulnerability = 0.2 + foodImp * 3.8 + agrShare * 2.4 + (1.15 - incomeFactor) * 0.75;
-        resGdpLoss = def * subW * durMult * foodVulnerability * 2.35 * damp;
-        resCpi = def * subW * durMult * (1.8 + foodImp * 10.5 + (1.1 - incomeFactor) * 2.4) * damp;
-        importCostSurge += def * foodImp * 75 * damp;
-        agrHit -= def * subW * durMult * (resId === 'fertilizers' ? 11.5 : 9.0) * damp;
+        resGdpLoss = def * subW * durMult * foodVulnerability * 2.35 * damp * exportCurbAmp;
+        resCpi = def * subW * durMult * (1.8 + foodImp * 10.5 + (1.1 - incomeFactor) * 2.4) * damp * exportCurbAmp;
+        importCostSurge += def * foodImp * 75 * damp * exportCurbAmp;
+        agrHit -= def * subW * durMult * (resId === 'fertilizers' ? 11.5 : 9.0) * damp * exportCurbAmp;
         srvHit -= resGdpLoss * 0.5;
       } else if (resId === 'pharma_apis') {
         const pandemicAmp = 1 + bioPandemic * 0.75;
@@ -565,8 +651,8 @@ export function runSimulation(
     }
 
     // --- 1C. Tech, Power & AI Paradigm Shifts (Bidirectional Winners & Losers) ---
-    const slowCurve = techAdoptionCurve(config.durationMonths, false);
-    const fastCurve = techAdoptionCurve(config.durationMonths, true);
+    const slowCurve = clamp(techAdoptionCurve(config.durationMonths, false) * techAdoptScale, 0.25, 1.85);
+    const fastCurve = clamp(techAdoptionCurve(config.durationMonths, true) * techAdoptScale, 0.35, 1.75);
 
     if (nuclear > 0) {
       const petroExposure = clamp((fuelExp - 0.24) * 1.6 + resourceRents * 2.4, 0, 1.6);
@@ -1564,21 +1650,59 @@ export function runSimulation(
 
     const carryStabilityAdj = imp.stabilityDelta;
     const tradeOpen = clamp((country.metrics.tradePctGdp ?? 60) / 75, 0.35, 1.9);
-    const spillover = initialGlobalDemandShift * 0.22 * tradeOpen;
+    const spillover = initialGlobalDemandShift * 0.22 * spilloverScale * tradeOpen;
 
-    const debt = country.metrics.debtToGdpPct ?? 60;
-    const cover = country.importCoverMonths ?? 5;
+    const debt =
+      country.metrics.debtToGdpPct !== null
+        ? country.metrics.debtToGdpPct
+        : noiseScale > 0
+          ? clamp(60 + epistemicNoiseNormal(noiseSeed, country.iso3, 21) * 32 * noiseScale, 15, 170)
+          : 60;
+    const cover =
+      country.importCoverMonths !== null
+        ? country.importCoverMonths
+        : noiseScale > 0
+          ? clamp(5 + epistemicNoiseNormal(noiseSeed, country.iso3, 22) * 2.2 * noiseScale, 0.8, 12)
+          : 5;
     // High debt/low reserves amplify negative shocks, not positive booms
+    const baseFragilityBoost =
+      (debt > 90 ? Math.min(0.28, (debt - 90) * 0.004) : 0) +
+      (cover < 3.5 ? (3.5 - cover) * 0.08 : 0);
     const fragilityMult =
-      imp.gdpDeltaPct + spillover < 0
-        ? 1 +
-          (debt > 90 ? Math.min(0.28, (debt - 90) * 0.004) : 0) +
-          (cover < 3.5 ? (3.5 - cover) * 0.08 : 0)
-        : 1.0;
+      imp.gdpDeltaPct + spillover < 0 ? 1 + baseFragilityBoost * fragilityScale : 1.0;
 
-    const finalGdpDelta = clamp((imp.gdpDeltaPct + spillover) * fragilityMult, -28, 13);
+    // Reflexive central bank tightening: when CPI spikes sharply, rate hikes cool inflation
+    // slightly at the cost of extra debt-sensitive growth drag (Lucas Critique / observer effect).
+    const cbTight = reflexive?.centralBankTightening ?? 0;
+    const rawCpiWithPass = imp.inflationDeltaPct * cpiPassScale;
+    const cbActive = cbTight > 0 && rawCpiWithPass > 1.4;
+    const cbGdpDrag = cbActive
+      ? cbTight * Math.min(1.65, (rawCpiWithPass - 1.4) * 0.22) * (0.75 + Math.min(debt, 140) / 140)
+      : 0;
+    const cbCpiDamp = cbActive ? 1 - clamp(cbTight * 0.14, 0, 0.22) : 1.0;
+
+    // Country-level idiosyncratic structural noise proportional to data opacity when running Monte Carlo
+    let missingCount = 0;
+    if (country.metrics.debtToGdpPct === null) missingCount++;
+    if (country.importCoverMonths === null) missingCount++;
+    if (country.metrics.fuelImportsPct === null) missingCount++;
+    if (country.metrics.foodImportsPct === null) missingCount++;
+    if (country.metrics.manufacturingPctGdp === null) missingCount++;
+    const epistemicResidual =
+      noiseScale > 0 && missingCount > 0 && Math.abs(imp.gdpDeltaPct) > 0.15
+        ? epistemicNoiseNormal(noiseSeed, country.iso3, 23) *
+          (0.08 + missingCount * 0.055) *
+          noiseScale *
+          Math.max(0.6, Math.abs(imp.gdpDeltaPct) * 0.35)
+        : 0;
+
+    const finalGdpDelta = clamp(
+      (imp.gdpDeltaPct + spillover) * fragilityMult - cbGdpDrag + epistemicResidual,
+      -28,
+      13
+    );
     const finalCpiDelta = clamp(
-      imp.inflationDeltaPct * (imp.inflationDeltaPct > 0 && cover < 3 ? 1.25 : 1.0),
+      rawCpiWithPass * (rawCpiWithPass > 0 && cover < 3 ? 1.25 : 1.0) * cbCpiDamp,
       -5.0,
       32
     );

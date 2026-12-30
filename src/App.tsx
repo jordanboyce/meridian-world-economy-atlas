@@ -11,18 +11,31 @@ import {
   WEIGHTED_WORLD_STABILITY,
   WORLD_ECONOMY_DATA,
 } from './data/dataset';
+import { SCENARIO_PRESETS } from './data/reference/scenarios';
 import {
   buildSupplyGraph,
   computeGlobalGraphAnalytics,
 } from './engine/graphAnalytics';
+import { runLivePriorMonteCarlo } from './engine/probabilistic';
 import { EMPTY_SIMULATION, hasActiveShock, runSimulation } from './engine/simulator';
+import { mergeWhatIfIntoConfig } from './engine/whatIfRouter';
+import {
+  DEFAULT_MC_OPTIONS,
+  useProbabilisticSimulation,
+} from './hooks/useProbabilisticSimulation';
 import type {
   CountryShockOverride,
   CustomEventRule,
+  LivePriorSignal,
   MapLens,
+  MonteCarloOptions,
+  RiskDisplayMode,
   SavedCustomScenario,
   ScenarioPreset,
   SimulationConfig,
+  UncertaintyRegime,
+  WhatIfCatalogMatch,
+  WhatIfResolution,
 } from './types/economy';
 import {
   decodeSimulationFromHash,
@@ -54,6 +67,10 @@ export function App() {
   const [selectedChokepointId, setSelectedChokepointId] = useState<string | null>(null);
 
   const [simConfig, setSimConfig] = useState<SimulationConfig>(initialSim.config);
+  const [mcOptions, setMcOptions] = useState<MonteCarloOptions>(DEFAULT_MC_OPTIONS);
+  const [riskDisplayMode, setRiskDisplayMode] = useState<RiskDisplayMode>('median');
+  const [livePriorSignals, setLivePriorSignals] = useState<LivePriorSignal[] | null>(null);
+  const [lastWhatIf, setLastWhatIf] = useState<WhatIfResolution | null>(null);
   const [savedScenarios, setSavedScenarios] = useState<SavedCustomScenario[]>(() =>
     loadSavedScenarios()
   );
@@ -64,6 +81,12 @@ export function App() {
   const simulation = useMemo(
     () => runSimulation(WORLD_ECONOMY_DATA, simConfig),
     [simConfig]
+  );
+
+  const { probabilistic, isComputing: isComputingMc } = useProbabilisticSimulation(
+    simConfig,
+    mcOptions,
+    livePriorSignals
   );
 
   const supplyGraph = useMemo(
@@ -88,6 +111,7 @@ export function App() {
   }, [isPlayingTimeline, shockActive]);
 
   const handleApplyPreset = (preset: ScenarioPreset) => {
+    setLivePriorSignals(null);
     setSimConfig({
       chokepointShocks: { ...preset.config.chokepointShocks },
       resourceShocks: { ...preset.config.resourceShocks },
@@ -160,6 +184,9 @@ export function App() {
   };
 
   const handleResetSimulation = () => {
+    setLivePriorSignals(null);
+    setLastWhatIf(null);
+    setRiskDisplayMode('median');
     setSimConfig(EMPTY_SIMULATION);
     setIsPlayingTimeline(false);
     if (lens === 'shock') setLens('stability');
@@ -168,7 +195,106 @@ export function App() {
     }
   };
 
+  const handleApplyWhatIf = (resolution: WhatIfResolution, stackMode: boolean) => {
+    setLivePriorSignals(null);
+    setLastWhatIf(resolution);
+    setSimConfig((prev) =>
+      stackMode
+        ? mergeWhatIfIntoConfig(prev, resolution.config)
+        : {
+            chokepointShocks: { ...resolution.config.chokepointShocks },
+            resourceShocks: { ...resolution.config.resourceShocks },
+            techShifts: { ...resolution.config.techShifts },
+            countryShocks: resolution.config.countryShocks.map((c) => ({ ...c })),
+            customEvents: (resolution.config.customEvents ?? []).map((e) => ({ ...e })),
+            durationMonths: resolution.config.durationMonths,
+            activePresetId: resolution.matchedPresetId,
+          }
+    );
+    setLens('shock');
+    setIsPlayingTimeline(false);
+  };
+
+  const handleSelectWhatIfMatch = (match: WhatIfCatalogMatch, stackMode: boolean) => {
+    setLivePriorSignals(null);
+    if (match.kind === 'preset') {
+      const preset = SCENARIO_PRESETS.find((p) => p.id === match.id);
+      if (preset) {
+        if (stackMode) {
+          setSimConfig((prev) => mergeWhatIfIntoConfig(prev, preset.config));
+        } else {
+          handleApplyPreset(preset);
+        }
+      }
+      return;
+    }
+    if (match.kind === 'saved') {
+      const saved = savedScenarios.find((s) => s.id === match.id);
+      if (saved) {
+        if (stackMode) {
+          setSimConfig((prev) => mergeWhatIfIntoConfig(prev, saved.config));
+        } else {
+          handleLoadSavedScenario(saved);
+        }
+      }
+      return;
+    }
+    const baseCfg: Omit<SimulationConfig, 'activePresetId'> = {
+      chokepointShocks: match.kind === 'chokepoint' ? { [match.id]: 80 } : {},
+      resourceShocks: match.kind === 'resource' ? { [match.id]: 55 } : {},
+      techShifts: match.kind === 'tech' ? { [match.id]: 80 } : {},
+      countryShocks: [],
+      customEvents: [],
+      durationMonths: match.kind === 'tech' ? 12 : 6,
+    };
+    setSimConfig((prev) =>
+      stackMode ? mergeWhatIfIntoConfig(prev, baseCfg) : { ...baseCfg, activePresetId: null }
+    );
+    setLens('shock');
+    setIsPlayingTimeline(false);
+  };
+
+  const handleChangeMcRegime = (uncertaintyRegime: UncertaintyRegime) => {
+    setMcOptions((prev) => ({ ...prev, uncertaintyRegime }));
+  };
+
+  const handleToggleReflexive = () => {
+    setMcOptions((prev) => ({ ...prev, enableReflexiveFeedback: !prev.enableReflexiveFeedback }));
+  };
+
+  const handleRunLivePriors = (signals: LivePriorSignal[]) => {
+    if (signals.length === 0) return;
+    const { expectedConfig } = runLivePriorMonteCarlo(WORLD_ECONOMY_DATA, signals, {
+      ...mcOptions,
+      iterations: 60,
+    });
+    setLivePriorSignals(signals);
+    setSimConfig(expectedConfig);
+    setLens('shock');
+    setIsPlayingTimeline(false);
+  };
+
+  const handleClearLivePriors = () => {
+    setLivePriorSignals(null);
+  };
+
+  const handleApplyBreakingConfig = (cfg: Omit<SimulationConfig, 'activePresetId'>) => {
+    setLivePriorSignals(null);
+    setSimConfig({
+      chokepointShocks: { ...cfg.chokepointShocks },
+      resourceShocks: { ...cfg.resourceShocks },
+      techShifts: { ...cfg.techShifts },
+      countryShocks: cfg.countryShocks.map((c) => ({ ...c })),
+      customEvents: (cfg.customEvents ?? []).map((e) => ({ ...e })),
+      durationMonths: cfg.durationMonths,
+      activePresetId: null,
+    });
+    setLens('shock');
+    setIsPlayingTimeline(false);
+  };
+
   const handleSetChokepointShock = (cpId: string, severity: number) => {
+    setLivePriorSignals(null);
     setSimConfig((prev) => ({
       ...prev,
       activePresetId: null,
@@ -178,6 +304,7 @@ export function App() {
   };
 
   const handleSetResourceShock = (resId: string, deficit: number) => {
+    setLivePriorSignals(null);
     setSimConfig((prev) => ({
       ...prev,
       activePresetId: null,
@@ -187,6 +314,7 @@ export function App() {
   };
 
   const handleSetTechShift = (shiftId: string, intensity: number) => {
+    setLivePriorSignals(null);
     setSimConfig((prev) => ({
       ...prev,
       activePresetId: null,
@@ -196,6 +324,7 @@ export function App() {
   };
 
   const handleAddOrUpdateCountryShock = (shock: CountryShockOverride) => {
+    setLivePriorSignals(null);
     setSimConfig((prev) => ({
       ...prev,
       activePresetId: null,
@@ -211,6 +340,7 @@ export function App() {
     iso3: string,
     type: CountryShockOverride['type']
   ) => {
+    setLivePriorSignals(null);
     setSimConfig((prev) => {
       const existing = prev.countryShocks.find((s) => s.iso3 === iso3);
       const nextShocks =
@@ -226,6 +356,7 @@ export function App() {
   };
 
   const handleRemoveCountryShock = (iso3: string) => {
+    setLivePriorSignals(null);
     setSimConfig((prev) => ({
       ...prev,
       activePresetId: null,
@@ -234,6 +365,7 @@ export function App() {
   };
 
   const handleAddCustomEvent = (event: CustomEventRule) => {
+    setLivePriorSignals(null);
     setSimConfig((prev) => ({
       ...prev,
       activePresetId: null,
@@ -243,6 +375,7 @@ export function App() {
   };
 
   const handleUpdateCustomEventSeverity = (id: string, severity: number) => {
+    setLivePriorSignals(null);
     setSimConfig((prev) => ({
       ...prev,
       activePresetId: null,
@@ -253,6 +386,7 @@ export function App() {
   };
 
   const handleRemoveCustomEvent = (id: string) => {
+    setLivePriorSignals(null);
     setSimConfig((prev) => ({
       ...prev,
       activePresetId: null,
@@ -261,14 +395,23 @@ export function App() {
   };
 
   const handleApplyNewsShock = (shock: SuggestedNewsShock) => {
+    setLivePriorSignals(null);
     if (shock.kind === 'chokepoint') {
       handleSetChokepointShock(shock.targetId, 70);
       setLens('shock');
     } else if (shock.kind === 'resource') {
-      handleSetResourceShock(shock.targetId, 45);
+      const normalized =
+        shock.targetId === 'semiconductors'
+          ? 'advanced_semiconductors'
+          : shock.targetId === 'grains'
+            ? 'staple_grains'
+            : shock.targetId;
+      handleSetResourceShock(normalized, 45);
       setLens('shock');
     } else if (shock.kind === 'tech') {
-      handleSetTechShift(shock.targetId, 65);
+      const normalized =
+        shock.targetId === 'trade_war_sanctions' ? 'sanctions_trade_war' : shock.targetId;
+      handleSetTechShift(normalized, 65);
       setLens('shock');
     } else if (shock.kind === 'country_war') {
       handleToggleCountryShock(shock.targetId, 'war_conflict');
@@ -346,7 +489,9 @@ export function App() {
           {shockActive ? (
             <>
               <div className="kpi-chip">
-                <span className="kpi-label">Δ World GDP</span>
+                <span className="kpi-label">
+                  Δ World GDP{probabilistic.iterations > 0 ? ' (P10–P90)' : ''}
+                </span>
                 <span
                   className={`kpi-value ${
                     simulation.worldGdpDeltaPct > 0.1
@@ -357,6 +502,11 @@ export function App() {
                   }`}
                 >
                   {formatPct(simulation.worldGdpDeltaPct, 2, true)}
+                  {probabilistic.iterations > 0 && (
+                    <span style={{ fontSize: 10, color: '#9bb0c2', marginLeft: 5, fontWeight: 400 }}>
+                      [{formatPct(probabilistic.worldGdp.p10, 1, true)}..{formatPct(probabilistic.worldGdp.p90, 1, true)}]
+                    </span>
+                  )}
                 </span>
               </div>
               <div className="kpi-chip">
@@ -424,6 +574,16 @@ export function App() {
             onToggleChokepoints={() => setShowChokepoints((v) => !v)}
             simConfig={simConfig}
             simulation={simulation}
+            probabilistic={probabilistic}
+            mcOptions={mcOptions}
+            isComputingMc={isComputingMc}
+            onChangeMcRegime={handleChangeMcRegime}
+            onToggleReflexive={handleToggleReflexive}
+            onClearLivePriors={handleClearLivePriors}
+            lastWhatIf={lastWhatIf}
+            onApplyWhatIf={handleApplyWhatIf}
+            onSelectWhatIfMatch={handleSelectWhatIfMatch}
+            onDismissWhatIf={() => setLastWhatIf(null)}
             savedScenarios={savedScenarios}
             onApplyPreset={handleApplyPreset}
             onLoadSavedScenario={handleLoadSavedScenario}
@@ -446,6 +606,9 @@ export function App() {
             selectedCountryIso3={selectedCountryIso3}
             selectedChokepointId={selectedChokepointId}
             simulation={simulation}
+            probabilistic={probabilistic}
+            riskDisplayMode={riskDisplayMode}
+            onChangeRiskDisplayMode={setRiskDisplayMode}
             simConfig={simConfig}
             isPlayingTimeline={isPlayingTimeline}
             onTogglePlayTimeline={() => setIsPlayingTimeline((v) => !v)}
@@ -458,6 +621,7 @@ export function App() {
             selectedCountryIso3={selectedCountryIso3}
             selectedChokepointId={selectedChokepointId}
             simulation={simulation}
+            probabilistic={probabilistic}
             simConfig={simConfig}
             supplyGraph={supplyGraph}
             graphAnalytics={graphAnalytics}
@@ -467,6 +631,8 @@ export function App() {
             onToggleCountryShock={handleToggleCountryShock}
             onSetChokepointShock={handleSetChokepointShock}
             onApplyNewsShock={handleApplyNewsShock}
+            onRunLivePriors={handleRunLivePriors}
+            onApplyBreakingConfig={handleApplyBreakingConfig}
           />
         </div>
       )}
@@ -475,6 +641,16 @@ export function App() {
         <FrontierLabView
           simConfig={simConfig}
           simulation={simulation}
+          probabilistic={probabilistic}
+          mcOptions={mcOptions}
+          isComputingMc={isComputingMc}
+          onChangeMcRegime={handleChangeMcRegime}
+          onToggleReflexive={handleToggleReflexive}
+          onClearLivePriors={handleClearLivePriors}
+          lastWhatIf={lastWhatIf}
+          onApplyWhatIf={handleApplyWhatIf}
+          onSelectWhatIfMatch={handleSelectWhatIfMatch}
+          onDismissWhatIf={() => setLastWhatIf(null)}
           activeSynergies={simulation.activeSynergies}
           supplyGraph={supplyGraph}
           graphAnalytics={graphAnalytics}

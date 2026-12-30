@@ -24,13 +24,20 @@ import { hasActiveShock } from '../engine/simulator';
 import type {
   GlobalSimulationResult,
   MapLens,
+  MonteCarloOptions,
+  ProbabilisticSimulationResult,
   SavedCustomScenario,
   ScenarioPreset,
   SimulationConfig,
+  UncertaintyRegime,
+  WhatIfCatalogMatch,
+  WhatIfResolution,
 } from '../types/economy';
 import { encodeSimulationToHash } from '../utils/customScenarios';
 import { downloadSimulationSummaryCard } from '../utils/exportSummaryCard';
 import { formatBillionsUsd, formatPct } from '../utils/format';
+import { ProbabilisticRiskCard } from './ProbabilisticRiskCard';
+import { WhatIfOmnibar } from './WhatIfOmnibar';
 
 interface ControlDockProps {
   lens: MapLens;
@@ -41,6 +48,16 @@ interface ControlDockProps {
   onToggleChokepoints: () => void;
   simConfig: SimulationConfig;
   simulation: GlobalSimulationResult;
+  probabilistic: ProbabilisticSimulationResult;
+  mcOptions: MonteCarloOptions;
+  isComputingMc: boolean;
+  onChangeMcRegime: (regime: UncertaintyRegime) => void;
+  onToggleReflexive: () => void;
+  onClearLivePriors: () => void;
+  lastWhatIf: WhatIfResolution | null;
+  onApplyWhatIf: (resolution: WhatIfResolution, stackMode: boolean) => void;
+  onSelectWhatIfMatch: (match: WhatIfCatalogMatch, stackMode: boolean) => void;
+  onDismissWhatIf: () => void;
   savedScenarios: SavedCustomScenario[];
   onApplyPreset: (preset: ScenarioPreset) => void;
   onLoadSavedScenario: (scenario: SavedCustomScenario) => void;
@@ -82,6 +99,16 @@ export const ControlDock: React.FC<ControlDockProps> = ({
   onToggleChokepoints,
   simConfig,
   simulation,
+  probabilistic,
+  mcOptions,
+  isComputingMc,
+  onChangeMcRegime,
+  onToggleReflexive,
+  onClearLivePriors,
+  lastWhatIf,
+  onApplyWhatIf,
+  onSelectWhatIfMatch,
+  onDismissWhatIf,
   savedScenarios,
   onApplyPreset,
   onLoadSavedScenario,
@@ -229,6 +256,17 @@ export const ControlDock: React.FC<ControlDockProps> = ({
             </button>
           )}
         </div>
+
+        <WhatIfOmnibar
+          savedScenarios={savedScenarios}
+          hasActiveSimulation={shockActive}
+          lastResolution={lastWhatIf}
+          compact={true}
+          onApplyResolution={onApplyWhatIf}
+          onSelectCatalogMatch={onSelectWhatIfMatch}
+          onDismissResolution={onDismissWhatIf}
+          onOpenLab={onOpenLab}
+        />
 
         <select
           id="scenario-select"
@@ -501,6 +539,17 @@ export const ControlDock: React.FC<ControlDockProps> = ({
               </div>
             </div>
           </div>
+
+          <ProbabilisticRiskCard
+            probabilistic={probabilistic}
+            mcOptions={mcOptions}
+            isComputing={isComputingMc}
+            durationMonths={simConfig.durationMonths}
+            compact={true}
+            onChangeRegime={onChangeMcRegime}
+            onToggleReflexive={onToggleReflexive}
+            onClearLivePriors={onClearLivePriors}
+          />
 
           {simulation.activeSynergies.length > 0 && (
             <div className="synergy-mini-box">

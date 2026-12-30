@@ -30,16 +30,26 @@ import { TECH_SHIFTS } from '../data/reference/techShifts';
 import { hasActiveShock } from '../engine/simulator';
 import type {
   GlobalSimulationResult,
+  MonteCarloOptions,
+  ProbabilisticSimulationResult,
   ScenarioPreset,
   SimulationConfig,
+  UncertaintyRegime,
 } from '../types/economy';
 import { encodeSimulationToHash } from '../utils/customScenarios';
 import { downloadSimulationSummaryCard } from '../utils/exportSummaryCard';
 import { formatBillionsUsd, formatPct } from '../utils/format';
+import { ProbabilisticRiskCard } from './ProbabilisticRiskCard';
 
 interface SimulationImpactPanelProps {
   simConfig: SimulationConfig;
   simulation: GlobalSimulationResult;
+  probabilistic: ProbabilisticSimulationResult;
+  mcOptions: MonteCarloOptions;
+  isComputingMc: boolean;
+  onChangeMcRegime: (regime: UncertaintyRegime) => void;
+  onToggleReflexive: () => void;
+  onClearLivePriors: () => void;
   isPlayingTimeline: boolean;
   onTogglePlayTimeline: () => void;
   onChangeDuration: (months: number) => void;
@@ -115,6 +125,12 @@ function buildWorldNarrative(
 export const SimulationImpactPanel: React.FC<SimulationImpactPanelProps> = ({
   simConfig,
   simulation,
+  probabilistic,
+  mcOptions,
+  isComputingMc,
+  onChangeMcRegime,
+  onToggleReflexive,
+  onClearLivePriors,
   isPlayingTimeline,
   onTogglePlayTimeline,
   onChangeDuration,
@@ -644,6 +660,17 @@ export const SimulationImpactPanel: React.FC<SimulationImpactPanelProps> = ({
               </div>
             </div>
           </div>
+
+          <ProbabilisticRiskCard
+            probabilistic={probabilistic}
+            mcOptions={mcOptions}
+            isComputing={isComputingMc}
+            durationMonths={simConfig.durationMonths}
+            compact={false}
+            onChangeRegime={onChangeMcRegime}
+            onToggleReflexive={onToggleReflexive}
+            onClearLivePriors={onClearLivePriors}
+          />
 
           {/* 24-Month Horizon & Trajectory Sparkline */}
           <div className="lab-impact-block">

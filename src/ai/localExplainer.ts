@@ -16,6 +16,7 @@ import type {
   CountryProfile,
   CountrySimulationImpact,
   GlobalSimulationResult,
+  ProbabilisticSimulationResult,
   SimulationConfig,
 } from '../types/economy';
 import { formatPct, formatUsdCompact, sectorDisplayName, stabilityLabel } from '../utils/format';
@@ -32,6 +33,7 @@ export type BrowserFamily = 'chrome' | 'edge' | 'firefox' | 'safari' | 'mobile' 
 
 export interface CountryExplainerContext {
   simulation?: GlobalSimulationResult;
+  probabilistic?: ProbabilisticSimulationResult;
   graphScore?: NodeCentralityScore;
   contagionPaths?: ContagionPath[];
   graphAnalytics?: GlobalGraphAnalytics;
@@ -380,6 +382,28 @@ export function buildCountryFactPacket(
     }
   }
 
+  const cRisk = context?.probabilistic?.countryRisk[country.iso3];
+  if (cRisk) {
+    lines.push(
+      `Epistemic Data Confidence: ${cRisk.confidence.score}/100 (${cRisk.confidence.label}). ${cRisk.confidence.note}`
+    );
+    if (active && context?.probabilistic && context.probabilistic.iterations > 0) {
+      lines.push(
+        `Monte Carlo Risk Ensemble (${context.probabilistic.iterations} runs, ${context.probabilistic.uncertaintyRegime} tails${context.probabilistic.enableReflexiveFeedback ? ', reflexive policy loop ON' : ''}): GDP P10..P90 ${formatPct(cRisk.gdp.p10, 2, true)} to ${formatPct(cRisk.gdp.p90, 2, true)} (median ${formatPct(cRisk.gdp.p50, 2, true)}, worst-10% CVaR ${formatPct(cRisk.gdp.cvar10, 2, true)}); CPI P10..P90 ${cRisk.inflation.p10 > 0 ? '+' : ''}${cRisk.inflation.p10.toFixed(1)} to ${cRisk.inflation.p90 > 0 ? '+' : ''}${cRisk.inflation.p90.toFixed(1)} pp.`
+      );
+      lines.push(
+        `Threshold Breach Odds: Severe stress ${cRisk.probSevereStress}%, FX cover <3.5mo breach ${cRisk.probImportCoverBreach}%, recession hit (<= -2% GDP) ${cRisk.probRecessionHit}%.`
+      );
+      if (cRisk.topUncertaintyDrivers.length > 0) {
+        lines.push(
+          `Top Uncertainty Variance Drivers: ${cRisk.topUncertaintyDrivers
+            .map((d) => `${d.label} (${d.sharePct}%)`)
+            .join(', ')}.`
+        );
+      }
+    }
+  }
+
   return lines.join('\n');
 }
 
@@ -390,7 +414,8 @@ export function buildDeterministicExplanation(
   country: CountryProfile,
   impact: CountrySimulationImpact | undefined,
   simConfig: SimulationConfig,
-  lens: ExplainerLens
+  lens: ExplainerLens,
+  probabilistic?: ProbabilisticSimulationResult
 ): { headline: string; paragraphs: string[] } {
   const m = country.metrics;
   const active = hasActiveShock(simConfig);
@@ -406,6 +431,8 @@ export function buildDeterministicExplanation(
   const cover = (active && impact ? impact.postShockImportCoverMonths : country.importCoverMonths) ?? null;
   const pop65 = m.pop65PlusPct ?? 10;
   const mfg = m.manufacturingPctGdp ?? 13;
+  const cRisk = probabilistic?.countryRisk[country.iso3];
+  const hasMc = Boolean(active && probabilistic && probabilistic.iterations > 0 && cRisk);
 
   // --- LENS 1: PLAIN ENGLISH ---
   if (lens === 'plain') {
@@ -428,11 +455,16 @@ export function buildDeterministicExplanation(
               : `Its foreign-currency reserves cover roughly ${cover} months of imports—an adequate middle-ground buffer.`
           : `Its external stability hinges on keeping export earnings aligned with essential fuel and food imports.`;
 
+      const confSuffix =
+        cRisk && cRisk.confidence.label !== 'High'
+          ? ` Data confidence is ${cRisk.confidence.label.toLowerCase()} (${cRisk.confidence.score}/100) because ${cRisk.confidence.missingCoreIndicators} core indicators are unreported.`
+          : '';
+
       return {
         headline: `How ${country.name}'s economy stays afloat`,
         paragraphs: [
           `${country.name} (${formatUsdCompact(m.gdpUsd)} GDP) ${backbone}. Its top export pillars are ${country.keyExportsSummary.slice(0, 2).join(' and ').toLowerCase()}, while it relies on global trade for ${country.keyImportsSummary.slice(0, 2).join(' and ').toLowerCase()}.`,
-          `${bufferLine} Overall baseline stability sits at ${score}/100 (${stabilityLabel(score).label}).`,
+          `${bufferLine} Overall baseline stability sits at ${score}/100 (${stabilityLabel(score).label}).${confSuffix}`,
         ],
       };
     }
@@ -443,6 +475,11 @@ export function buildDeterministicExplanation(
         : gdpDelta <= -1.5
           ? `contracts by roughly ${formatPct(gdpDelta, 1, true)}`
           : `sees a modest shift (${formatPct(gdpDelta, 1, true)} GDP)`;
+
+    const mcRangeLine =
+      hasMc && cRisk
+        ? ` Across ${probabilistic!.iterations} Monte Carlo paths, the 80% range runs ${formatPct(cRisk.gdp.p10, 1, true)} to ${formatPct(cRisk.gdp.p90, 1, true)} (worst-10% tail ${formatPct(cRisk.gdp.cvar10, 1, true)}, ${cRisk.probSevereStress}% odds of severe stress).`
+        : '';
 
     const priceLine =
       cpiDelta >= 1.5
@@ -458,7 +495,7 @@ export function buildDeterministicExplanation(
     return {
       headline: `Why ${country.name} shifts under this scenario`,
       paragraphs: [
-        `Over ${simConfig.durationMonths} months, ${country.name} ${direction}. ${driverLine}`,
+        `Over ${simConfig.durationMonths} months, ${country.name} ${direction}.${mcRangeLine} ${driverLine}`,
         `${priceLine} Its stability index moves from ${country.stabilityScore} to ${score}/100.`,
       ],
     };
@@ -475,6 +512,11 @@ export function buildDeterministicExplanation(
           ? `Falling energy, food, or service costs (${cpiDelta.toFixed(1)} pp CPI) act like a broad tax cut for working households, freeing disposable income.`
           : `Baseline consumer inflation (${formatPct(m.inflationPct, 1)}) and income levels (${formatUsdCompact(m.gdpPerCapitaUsd)} per person) set how much cushion families have against price swings.`;
 
+    const tailCpiNote =
+      hasMc && cRisk && cRisk.inflation.p90 >= 2.2
+        ? ` In a 1-in-10 upside inflation tail, price pressure reaches +${cRisk.inflation.p90.toFixed(1)} pp.`
+        : '';
+
     const jobLine =
       active && gdpDelta <= -2.5
         ? mfg >= 16
@@ -490,7 +532,7 @@ export function buildDeterministicExplanation(
 
     return {
       headline: `What everyday households experience in ${country.name}`,
-      paragraphs: [groceryPressure, jobLine],
+      paragraphs: [`${groceryPressure}${tailCpiNote}`, jobLine],
     };
   }
 
@@ -535,15 +577,15 @@ export function getSuggestedQuestions(
 
   if (active) {
     return [
+      `What is the worst-case tail risk and confidence for ${country.name}?`,
       `Compare ${country.name} and ${peer} under this scenario`,
-      `Which chokepoints or multi-hop routes expose ${country.name}?`,
       `How does this hit everyday bills, borrowing rates, and jobs in ${country.name}?`,
     ];
   }
   return [
     `Which chokepoints or supply links could break ${country.name} fastest?`,
     `Compare ${country.name} and ${peer}'s economic resilience`,
-    `What political or debt leverage shapes ${country.name}'s policy options?`,
+    `How reliable is the underlying economic data for ${country.name}?`,
   ];
 }
 
@@ -630,6 +672,22 @@ function buildDeterministicCountryAnswer(params: {
       context?.simulation,
       context?.graphAnalytics
     );
+  }
+
+  // 1B. Probabilistic risk, Monte Carlo tail risk, confidence & uncertainty drivers
+  if (/uncertain|confiden|monte carlo|tail|worst|cvar|p10|p90|probab|reliab|range|spread|odds|reflexiv|data quality/.test(q)) {
+    const cRisk = context?.probabilistic?.countryRisk[country.iso3];
+    if (cRisk && active && context?.probabilistic && context.probabilistic.iterations > 0) {
+      const topVar = cRisk.topUncertaintyDrivers[0];
+      return [
+        `Across ${context.probabilistic.iterations} Monte Carlo runs (${context.probabilistic.uncertaintyRegime} tails), ${country.name}'s GDP shift spans ${formatPct(cRisk.gdp.p10, 2, true)} to ${formatPct(cRisk.gdp.p90, 2, true)} (median ${formatPct(cRisk.gdp.p50, 2, true)}), with a worst-10% tail (CVaR) of ${formatPct(cRisk.gdp.cvar10, 2, true)}.`,
+        `Breach odds: ${cRisk.probSevereStress}% probability of severe/critical stress and ${cRisk.probImportCoverBreach}% odds of FX reserves dropping below 3.5 months.`,
+        `Data confidence sits at ${cRisk.confidence.score}/100 (${cRisk.confidence.label}—${cRisk.confidence.note})${topVar ? `, and the #1 variance driver is ${topVar.label.toLowerCase()} (${topVar.sharePct}% of spread).` : '.'}`,
+      ].join(' ');
+    }
+    if (cRisk) {
+      return `Data confidence for ${country.name} is ${cRisk.confidence.score}/100 (${cRisk.confidence.label}). ${cRisk.confidence.note} Activate a scenario or Live Market Odds to sample P10–P90 outcome intervals and tail risk.`;
+    }
   }
 
   // 2. Chokepoints, trade routes, graph PageRank & multi-hop contagion
@@ -901,8 +959,8 @@ export async function answerCountryQuestion(params: {
         : 'Use plain, jargon-free English accessible to a non-economist.';
 
   const systemPrompt = [
-    'You are a concise, neutral political-economy analyst embedded inside MERIDIAN, a world economic atlas.',
-    'Answer in 3 to 4 crisp sentences using ONLY the verified facts below. Cite exact numbers when comparing countries or explaining cause-and-effect. Never invent statistics, dates, or events.',
+    'You are a concise, neutral political-economy & risk analyst embedded inside MERIDIAN, a world economic atlas.',
+    'Answer in 3 to 4 crisp sentences using ONLY the verified facts below. When Monte Carlo P10–P90 ranges, tail risk (CVaR), or data confidence gaps are present, cite ranges honestly instead of pretending point estimates are exact. Never invent statistics, dates, or events.',
     lensGuide,
     '',
     'VERIFIED LIVE DATA:',
@@ -943,7 +1001,8 @@ export function buildGlobalFactPacket(
   simulation: GlobalSimulationResult,
   simConfig: SimulationConfig,
   graphAnalytics: GlobalGraphAnalytics,
-  mentionedCountries: CountryProfile[] = []
+  mentionedCountries: CountryProfile[] = [],
+  probabilistic?: ProbabilisticSimulationResult
 ): string {
   const active = hasActiveShock(simConfig);
   const lines = [
@@ -971,6 +1030,29 @@ export function buildGlobalFactPacket(
       `Active Scenario (${simConfig.durationMonths} months): World GDP ${formatPct(simulation.worldGdpDeltaPct, 2, true)} (${simulation.worldGdpLossBillionUsd > 0 ? `-$${Math.round(simulation.worldGdpLossBillionUsd)}B` : `+$${Math.round(Math.abs(simulation.worldGdpLossBillionUsd))}B`}), Global CPI ${simulation.globalInflationSpikePct > 0 ? '+' : ''}${simulation.globalInflationSpikePct.toFixed(1)} pp, Trade at Risk $${Math.round(simulation.globalTradeAtRiskBillionUsd)}B, Severe Stress Nations: ${simulation.countriesInSevereStress}, Booming Nations: ${simulation.countriesBooming}.`
     );
     lines.push(`Historical Yardstick: ${bench.summary}`);
+    if (probabilistic && probabilistic.iterations > 0) {
+      lines.push(
+        `Monte Carlo Global Ensemble (${probabilistic.iterations} runs, ${probabilistic.uncertaintyRegime} tails${probabilistic.isLivePriorMode ? ', driven by Live Polymarket Odds' : ''}): World GDP P10..P90 ${formatPct(probabilistic.worldGdp.p10, 2, true)} to ${formatPct(probabilistic.worldGdp.p90, 2, true)} (median ${formatPct(probabilistic.worldGdp.p50, 2, true)}, worst-10% CVaR ${formatPct(probabilistic.worldGdp.cvar10, 2, true)}); Global CPI P10..P90 ${probabilistic.worldInflation.p10 > 0 ? '+' : ''}${probabilistic.worldInflation.p10.toFixed(1)} to ${probabilistic.worldInflation.p90 > 0 ? '+' : ''}${probabilistic.worldInflation.p90.toFixed(1)} pp.`
+      );
+      lines.push(
+        `Regime Probabilities: Global recession (<= -1% GDP) ${probabilistic.probGlobalRecession}%, Stagflation ${probabilistic.probGlobalStagflation}%, Net Expansion ${probabilistic.probGlobalExpansion}%. Epistemic tier: ${probabilistic.epistemicTier}.`
+      );
+      if (probabilistic.uncertaintyDrivers.length > 0) {
+        lines.push(
+          `Top Global Variance Drivers: ${probabilistic.uncertaintyDrivers
+            .slice(0, 3)
+            .map((d) => `${d.label} (${d.sharePct}%)`)
+            .join(', ')}.`
+        );
+      }
+      if (probabilistic.reflexiveEvents.length > 0) {
+        lines.push(
+          `Reflexive Policy Triggers: ${probabilistic.reflexiveEvents
+            .map((e) => `${e.label} (${e.triggerRatePct}% of runs)`)
+            .join('; ')}.`
+        );
+      }
+    }
     if (simulation.sectorGlobalImpacts.length > 0) {
       lines.push(
         `Global Sector Shifts: ${simulation.sectorGlobalImpacts
@@ -1004,11 +1086,13 @@ export function buildDeterministicGlobalBrief(
   simulation: GlobalSimulationResult,
   simConfig: SimulationConfig,
   graphAnalytics: GlobalGraphAnalytics,
-  lens: ExplainerLens
+  lens: ExplainerLens,
+  probabilistic?: ProbabilisticSimulationResult
 ): { headline: string; paragraphs: string[] } {
   const active = hasActiveShock(simConfig);
   const topCp = graphAnalytics.topChokepoints[0];
   const topHub = graphAnalytics.hiddenLeverageHubs[0];
+  const hasMc = Boolean(active && probabilistic && probabilistic.iterations > 0);
 
   if (!active) {
     if (lens === 'socioeconomic') {
@@ -1064,13 +1148,17 @@ export function buildDeterministicGlobalBrief(
         : cpi <= -0.6
           ? `Global inflation cools by ${cpi.toFixed(1)} pp, delivering broad cost-of-living relief as cheaper energy, tech, or logistics lower household bills.`
           : `Global price pressure shifts modestly (${cpi > 0 ? '+' : ''}${cpi.toFixed(1)} pp CPI), concentrating pain in directly exposed import markets.`;
+    const stagLine =
+      hasMc && probabilistic && probabilistic.probGlobalStagflation >= 15
+        ? ` Monte Carlo runs flag a ${probabilistic.probGlobalStagflation}% probability of global stagflation.`
+        : '';
     const sectorDesc =
       worstSector && bestSector
         ? `Across industries, ${worstSector.sector} takes the heaviest job/output hit (${formatPct(worstSector.deltaPct, 1, true)}) while ${bestSector.sector} leads (${formatPct(bestSector.deltaPct, 1, true)}).`
         : `${simulation.countriesInSevereStress} economies enter severe macro stress over the ${simConfig.durationMonths}-month horizon.`;
     return {
       headline: 'Global cost of living & industry jobs under this scenario',
-      paragraphs: [priceDesc, sectorDesc],
+      paragraphs: [`${priceDesc}${stagLine}`, sectorDesc],
     };
   }
 
@@ -1080,19 +1168,28 @@ export function buildDeterministicGlobalBrief(
       simulation.activeSynergies.length > 0
         ? ` Compounding interaction: ${simulation.activeSynergies[0]}.`
         : '';
+    const refEvent = hasMc ? probabilistic?.reflexiveEvents[0] : null;
+    const refLine = refEvent
+      ? ` Reflexive policy risk: ${refEvent.label.toLowerCase()} triggers in ${refEvent.triggerRatePct}% of runs.`
+      : '';
     return {
       headline: 'Geopolitical winners, losers & supply leverage',
       paragraphs: [
-        `Roughly $${tradeRisk}B in annual trade flows are disrupted, putting ${simulation.countriesInSevereStress} nations under severe stress while ${simulation.countriesBooming} economies gain output.${synLine}`,
+        `Roughly $${tradeRisk}B in annual trade flows are disrupted, putting ${simulation.countriesInSevereStress} nations under severe stress while ${simulation.countriesBooming} economies gain output.${synLine}${refLine}`,
         `${worstName ? `${worstName} (${formatPct(worst.gdpDeltaPct, 1, true)}) faces acute fiscal and diplomatic pressure` : 'Import-reliant economies face acute strain'}${bestName ? `, whereas ${bestName} (${formatPct(best.gdpDeltaPct, 1, true)}) gains relative strategic leverage.` : '.'}`,
       ],
     };
   }
 
+  const mcRangeNote =
+    hasMc && probabilistic
+      ? ` Across ${probabilistic.iterations} Monte Carlo paths, the 80% range runs ${formatPct(probabilistic.worldGdp.p10, 2, true)} to ${formatPct(probabilistic.worldGdp.p90, 2, true)} (worst-10% tail ${formatPct(probabilistic.worldGdp.cvar10, 2, true)}).`
+      : '';
+
   return {
     headline: 'Why the world economy shifts under this scenario',
     paragraphs: [
-      `Over ${simConfig.durationMonths} months, world GDP shifts ${formatPct(simulation.worldGdpDeltaPct, 2, true)} with global inflation at ${simulation.globalInflationSpikePct > 0 ? '+' : ''}${simulation.globalInflationSpikePct.toFixed(1)} pp. ${bench.summary}`,
+      `Over ${simConfig.durationMonths} months, world GDP shifts ${formatPct(simulation.worldGdpDeltaPct, 2, true)} with global inflation at ${simulation.globalInflationSpikePct > 0 ? '+' : ''}${simulation.globalInflationSpikePct.toFixed(1)} pp.${mcRangeNote} ${bench.summary}`,
       `${worstName ? `Hardest hit: ${worstName} (${formatPct(worst.gdpDeltaPct, 1, true)})` : ''}${worstName && bestName ? ' · ' : ''}${bestName ? `Top gainer: ${bestName} (${formatPct(best.gdpDeltaPct, 1, true)})` : ''}.${simulation.activeSynergies.length > 0 ? ` Synergy: ${simulation.activeSynergies[0]}.` : ''}`,
     ],
   };
@@ -1110,9 +1207,9 @@ export function getGlobalSuggestedQuestions(
         ? `Why does this hit ${worstName} harder than the US?`
         : 'Compare the US and China under this scenario';
     return [
+      'What is the worst-case tail risk and what drives uncertainty?',
       comparePrompt,
       'How big is this compared to 1973, 2008, or 2020?',
-      'Which industries and everyday costs get hit hardest?',
     ];
   }
   return [
@@ -1128,8 +1225,9 @@ function buildDeterministicGlobalAnswer(params: {
   simConfig: SimulationConfig;
   graphAnalytics: GlobalGraphAnalytics;
   lens: ExplainerLens;
+  probabilistic?: ProbabilisticSimulationResult;
 }): string {
-  const { question, simulation, simConfig, graphAnalytics } = params;
+  const { question, simulation, simConfig, graphAnalytics, probabilistic } = params;
   const q = question.toLowerCase();
   const active = hasActiveShock(simConfig);
 
@@ -1154,10 +1252,25 @@ function buildDeterministicGlobalAnswer(params: {
       lens: params.lens,
       context: {
         simulation,
+        probabilistic,
         graphAnalytics,
         graphScore: graphAnalytics.nodeScores[countryNodeId(target.iso3)],
       },
     });
+  }
+
+  // 1B. Probabilistic tail risk, Monte Carlo uncertainty & reflexive feedback
+  if (/uncertain|confiden|monte carlo|tail|worst|cvar|p10|p90|probab|range|spread|odds|reflexiv|stagflat|recession/.test(q)) {
+    if (active && probabilistic && probabilistic.iterations > 0) {
+      const topDriver = probabilistic.uncertaintyDrivers[0];
+      const topRef = probabilistic.reflexiveEvents[0];
+      return [
+        `Across ${probabilistic.iterations} Monte Carlo paths (${probabilistic.uncertaintyRegime} tails), world GDP spans ${formatPct(probabilistic.worldGdp.p10, 2, true)} to ${formatPct(probabilistic.worldGdp.p90, 2, true)} (median ${formatPct(probabilistic.worldGdp.p50, 2, true)}), with a worst-10% tail (CVaR) of ${formatPct(probabilistic.worldGdp.cvar10, 2, true)}.`,
+        `Global recession odds sit at ${probabilistic.probGlobalRecession}% and stagflation odds at ${probabilistic.probGlobalStagflation}%.`,
+        `${topDriver ? `The #1 uncertainty driver is ${topDriver.label.toLowerCase()} (${topDriver.sharePct}% of variance)` : probabilistic.epistemicHorizonNote}${topRef ? `, while ${topRef.label.toLowerCase()} activates in ${topRef.triggerRatePct}% of runs.` : '.'}`,
+      ].join(' ');
+    }
+    return `Activate any scenario or click "Run Live Odds Monte Carlo" inside Live Market Odds to sample P10–P90 intervals, worst-10% tail risk (CVaR), and reflexive policy feedback across all 214 economies.`;
   }
 
   // 2. Historical comparison
@@ -1229,6 +1342,7 @@ export async function answerGlobalQuestion(params: {
   simConfig: SimulationConfig;
   graphAnalytics: GlobalGraphAnalytics;
   lens: ExplainerLens;
+  probabilistic?: ProbabilisticSimulationResult;
   allowDownload?: boolean;
   skipBrowserAi?: boolean;
   onDownloadProgress?: (pct: number) => void;
@@ -1241,6 +1355,7 @@ export async function answerGlobalQuestion(params: {
     simConfig,
     graphAnalytics,
     lens,
+    probabilistic,
     allowDownload = false,
     skipBrowserAi = false,
     onDownloadProgress,
@@ -1249,7 +1364,13 @@ export async function answerGlobalQuestion(params: {
   } = params;
 
   const mentioned = findMentionedCountries(question, WORLD_ECONOMY_DATA.countries);
-  const factPacket = buildGlobalFactPacket(simulation, simConfig, graphAnalytics, mentioned);
+  const factPacket = buildGlobalFactPacket(
+    simulation,
+    simConfig,
+    graphAnalytics,
+    mentioned,
+    probabilistic
+  );
   const lensGuide =
     lens === 'socioeconomic'
       ? 'Focus on everyday household bills, inflation, borrowing rates, and industry jobs worldwide.'
@@ -1258,8 +1379,8 @@ export async function answerGlobalQuestion(params: {
         : 'Use plain, jargon-free English accessible to a non-economist.';
 
   const systemPrompt = [
-    'You are a concise, neutral global macro & political-economy analyst embedded inside MERIDIAN, a world economic atlas.',
-    'Answer in 3 to 4 crisp sentences using ONLY the verified facts below. Cite exact percentages, dollar figures, and historical benchmarks. Never invent statistics, dates, or events.',
+    'You are a concise, neutral global macro & probabilistic-risk analyst embedded inside MERIDIAN, a world economic atlas.',
+    'Answer in 3 to 4 crisp sentences using ONLY the verified facts below. When Monte Carlo P10–P90 intervals, CVaR tail risk, or reflexive policy triggers are present, communicate ranges honestly instead of false point certainty. Never invent statistics, dates, or events.',
     lensGuide,
     '',
     'VERIFIED LIVE GLOBAL DATA:',
@@ -1286,6 +1407,7 @@ export async function answerGlobalQuestion(params: {
     simConfig,
     graphAnalytics,
     lens,
+    probabilistic,
   });
   onStreamChunk?.(text);
   return { text, engine: 'deterministic' };
