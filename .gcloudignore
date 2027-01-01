@@ -1,5 +1,6 @@
 # Keep dist/, server.mjs, package.json, and node_modules/ for Cloud Run --no-build
 .git/
+.github/
 .gitignore
 .env*
 .venv/

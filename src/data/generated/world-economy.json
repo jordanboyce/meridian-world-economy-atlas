@@ -1,6 +1,6 @@
 {
   "provenance": {
-    "generatedAt": "2026-12-28T16:51:43.187Z",
+    "generatedAt": "2027-01-01T23:28:19.940Z",
     "sources": [
       {
         "name": "World Bank Open Data API v2",
@@ -891,97 +891,97 @@
       ],
       "keyImportsSummary": [
         "Industrial Machinery & Reactors",
-        "Vehicles & Automotive",
-        "Mineral Fuels, Oil & Gas"
+        "Mineral Fuels, Oil & Gas",
+        "Vehicles & Automotive"
       ],
       "comtradeCommodities": [
         {
           "hsCode": "84",
           "label": "Industrial Machinery & Reactors",
           "category": "manufacturing",
-          "exportsUsd": 89868821403.369,
-          "importsUsd": 98632500203.25,
-          "year": 2024
+          "exportsUsd": 86571563367.686,
+          "importsUsd": 97260662515.864,
+          "year": 2023
         },
         {
           "hsCode": "87",
           "label": "Vehicles & Automotive",
           "category": "manufacturing",
-          "exportsUsd": 48218710603.166,
-          "importsUsd": 88428081073.99,
-          "year": 2024
+          "exportsUsd": 50323592757.629,
+          "importsUsd": 90369060726.273,
+          "year": 2023
         },
         {
           "hsCode": "27",
           "label": "Mineral Fuels, Oil & Gas",
           "category": "energy",
-          "exportsUsd": 41205553649.22,
-          "importsUsd": 81078321437.238,
-          "year": 2024
+          "exportsUsd": 42674466288.311,
+          "importsUsd": 92443663274.543,
+          "year": 2023
         },
         {
           "hsCode": "85",
           "label": "Electrical Machinery & Semiconductors",
           "category": "semiconductors",
-          "exportsUsd": 29993736999.987,
-          "importsUsd": 71637317880.273,
-          "year": 2024
+          "exportsUsd": 28470808388.332,
+          "importsUsd": 73999316944.082,
+          "year": 2023
         },
         {
           "hsCode": "30",
           "label": "Pharmaceuticals",
           "category": "pharma",
-          "exportsUsd": 27506705145.76,
-          "importsUsd": 29763973258.435,
-          "year": 2024
+          "exportsUsd": 27503954663.87,
+          "importsUsd": 27348400605.44,
+          "year": 2023
         },
         {
           "hsCode": "72",
           "label": "Iron & Steel",
           "category": "minerals",
-          "exportsUsd": 7242450894.349,
-          "importsUsd": 6935749108.243,
-          "year": 2024
+          "exportsUsd": 7837131529.924,
+          "importsUsd": 6670309803.287,
+          "year": 2023
         },
         {
           "hsCode": "28",
           "label": "Inorganic Chemicals & Rare Earths",
           "category": "minerals",
-          "exportsUsd": 4619776808.014,
-          "importsUsd": 4966063447.079,
-          "year": 2024
+          "exportsUsd": 3609074254.807,
+          "importsUsd": 4174136738.363,
+          "year": 2023
         },
         {
           "hsCode": "74",
           "label": "Copper & Articles",
           "category": "minerals",
-          "exportsUsd": 2447115489.21,
-          "importsUsd": 2112913751.573,
-          "year": 2024
+          "exportsUsd": 2116093212.652,
+          "importsUsd": 2079757064.646,
+          "year": 2023
         },
         {
           "hsCode": "10",
           "label": "Cereals & Staple Grains",
           "category": "food",
-          "exportsUsd": 343855226.793,
-          "importsUsd": 2495070626.263,
-          "year": 2024
+          "exportsUsd": 808977877.774,
+          "importsUsd": 2163931378.591,
+          "year": 2023
         },
         {
           "hsCode": "26",
           "label": "Metal Ores & Critical Minerals",
           "category": "minerals",
-          "exportsUsd": 230090054.85,
-          "importsUsd": 1995491988.29,
-          "year": 2024
+          "exportsUsd": 153864830.005,
+          "importsUsd": 2690788807.646,
+          "year": 2023
         },
         {
           "hsCode": "31",
           "label": "Fertilizers (Potash/NPK)",
           "category": "fertilizers",
-          "exportsUsd": 388610139.822,
-          "importsUsd": 1222022086.965,
-          "year": 2024
+          "exportsUsd": 468388659.837,
+          "importsUsd": 1389797743.358,
+          "year": 2023
         }
       ],
       "chokepointExposure": {
@@ -1067,89 +1067,89 @@
           "hsCode": "27",
           "label": "Mineral Fuels, Oil & Gas",
           "category": "energy",
-          "exportsUsd": 74267309683.406,
-          "importsUsd": 217944546880.299,
-          "year": 2024
+          "exportsUsd": 89330986218.743,
+          "importsUsd": 220593798333.951,
+          "year": 2023
         },
         {
           "hsCode": "85",
           "label": "Electrical Machinery & Semiconductors",
           "category": "semiconductors",
-          "exportsUsd": 39364869708.314,
-          "importsUsd": 83465272175.012,
-          "year": 2024
+          "exportsUsd": 32318234645.992,
+          "importsUsd": 76063435331.401,
+          "year": 2023
         },
         {
           "hsCode": "84",
           "label": "Industrial Machinery & Reactors",
           "category": "manufacturing",
-          "exportsUsd": 32012365953.47,
-          "importsUsd": 60756777228.291,
-          "year": 2024
-        },
-        {
-          "hsCode": "87",
-          "label": "Vehicles & Automotive",
-          "category": "manufacturing",
-          "exportsUsd": 21747054064.625,
-          "importsUsd": 7782537079.875,
-          "year": 2024
+          "exportsUsd": 29306400055.387,
+          "importsUsd": 57057198392.193,
+          "year": 2023
         },
         {
           "hsCode": "72",
           "label": "Iron & Steel",
           "category": "minerals",
-          "exportsUsd": 10180710066.879,
-          "importsUsd": 17416773995.117,
-          "year": 2024
+          "exportsUsd": 11812868087.362,
+          "importsUsd": 18915292622.99,
+          "year": 2023
+        },
+        {
+          "hsCode": "87",
+          "label": "Vehicles & Automotive",
+          "category": "manufacturing",
+          "exportsUsd": 20817262004.255,
+          "importsUsd": 7682231464.385,
+          "year": 2023
         },
         {
           "hsCode": "30",
           "label": "Pharmaceuticals",
           "category": "pharma",
-          "exportsUsd": 22983620185.194,
-          "importsUsd": 2797481201.604,
-          "year": 2024
+          "exportsUsd": 21300721941.724,
+          "importsUsd": 2602354853.94,
+          "year": 2023
         },
         {
           "hsCode": "28",
           "label": "Inorganic Chemicals & Rare Earths",
           "category": "minerals",
-          "exportsUsd": 3564055920.739,
-          "importsUsd": 9599130651.413,
-          "year": 2024
-        },
-        {
-          "hsCode": "74",
-          "label": "Copper & Articles",
-          "category": "minerals",
-          "exportsUsd": 2096578237.629,
-          "importsUsd": 10330217582.426,
-          "year": 2024
+          "exportsUsd": 3244821215.306,
+          "importsUsd": 9983224311.675,
+          "year": 2023
         },
         {
           "hsCode": "10",
           "label": "Cereals & Staple Grains",
           "category": "food",
-          "exportsUsd": 11925635219.926,
-          "importsUsd": 329348506.347,
-          "year": 2024
+          "exportsUsd": 11281621458.258,
+          "importsUsd": 141134024.648,
+          "year": 2023
         },
         {
-          "hsCode": "26",
-          "label": "Metal Ores & Critical Minerals",
+          "hsCode": "74",
+          "label": "Copper & Articles",
           "category": "minerals",
-          "exportsUsd": 2980871600.937,
-          "importsUsd": 6844982366.235,
-          "year": 2024
+          "exportsUsd": 2265101392.719,
+          "importsUsd": 9073567919.849,
+          "year": 2023
         },
         {
           "hsCode": "31",
           "label": "Fertilizers (Potash/NPK)",
           "category": "fertilizers",
-          "exportsUsd": 170202626.849,
-          "importsUsd": 7709020032.69,
-          "year": 2024
+          "exportsUsd": 123186400.83,
+          "importsUsd": 10422927418.121,
+          "year": 2023
+        },
+        {
+          "hsCode": "26",
+          "label": "Metal Ores & Critical Minerals",
+          "category": "minerals",
+          "exportsUsd": 3984330405.922,
+          "importsUsd": 5885803928.254,
+          "year": 2023
         }
       ],
       "chokepointExposure": {
@@ -1243,89 +1243,89 @@
           "hsCode": "84",
           "label": "Industrial Machinery & Reactors",
           "category": "manufacturing",
-          "exportsUsd": 73965262796.547,
-          "importsUsd": 90394689500.289,
-          "year": 2024
-        },
-        {
-          "hsCode": "87",
-          "label": "Vehicles & Automotive",
-          "category": "manufacturing",
-          "exportsUsd": 55597979748.343,
-          "importsUsd": 80341684773.754,
-          "year": 2024
+          "exportsUsd": 74706563027.058,
+          "importsUsd": 91423811548.199,
+          "year": 2023
         },
         {
           "hsCode": "27",
           "label": "Mineral Fuels, Oil & Gas",
           "category": "energy",
-          "exportsUsd": 28482714563.5,
-          "importsUsd": 95683442128.818,
-          "year": 2024
+          "exportsUsd": 33854778450.057,
+          "importsUsd": 116251292438.954,
+          "year": 2023
+        },
+        {
+          "hsCode": "87",
+          "label": "Vehicles & Automotive",
+          "category": "manufacturing",
+          "exportsUsd": 61023089490.445,
+          "importsUsd": 88339693939.243,
+          "year": 2023
         },
         {
           "hsCode": "85",
           "label": "Electrical Machinery & Semiconductors",
           "category": "semiconductors",
-          "exportsUsd": 47210079309.467,
-          "importsUsd": 67091687963.55,
-          "year": 2024
+          "exportsUsd": 50311995692.165,
+          "importsUsd": 70714588254.296,
+          "year": 2023
         },
         {
           "hsCode": "30",
           "label": "Pharmaceuticals",
           "category": "pharma",
-          "exportsUsd": 38770805089.152,
-          "importsUsd": 33070488569.112,
-          "year": 2024
+          "exportsUsd": 38367750061.281,
+          "importsUsd": 36607397772.438,
+          "year": 2023
         },
         {
           "hsCode": "72",
           "label": "Iron & Steel",
           "category": "minerals",
-          "exportsUsd": 14327452117.644,
-          "importsUsd": 12673368580.204,
-          "year": 2024
+          "exportsUsd": 15806665030.497,
+          "importsUsd": 14438561092.828,
+          "year": 2023
         },
         {
           "hsCode": "28",
           "label": "Inorganic Chemicals & Rare Earths",
           "category": "minerals",
-          "exportsUsd": 6515397016.487,
-          "importsUsd": 6283373330.141,
-          "year": 2024
-        },
-        {
-          "hsCode": "74",
-          "label": "Copper & Articles",
-          "category": "minerals",
-          "exportsUsd": 4229829773.3,
-          "importsUsd": 4964906525.021,
-          "year": 2024
+          "exportsUsd": 5343852922.75,
+          "importsUsd": 6535259211.886,
+          "year": 2023
         },
         {
           "hsCode": "10",
           "label": "Cereals & Staple Grains",
           "category": "food",
-          "exportsUsd": 7173513336.387,
-          "importsUsd": 1146205885.638,
-          "year": 2024
+          "exportsUsd": 8320669209.133,
+          "importsUsd": 1225071942.302,
+          "year": 2023
+        },
+        {
+          "hsCode": "74",
+          "label": "Copper & Articles",
+          "category": "minerals",
+          "exportsUsd": 3916457360.771,
+          "importsUsd": 4883625586.848,
+          "year": 2023
         },
         {
           "hsCode": "31",
           "label": "Fertilizers (Potash/NPK)",
           "category": "fertilizers",
-          "exportsUsd": 504449963.95,
-          "importsUsd": 2620265483.686,
-          "year": 2024
+          "exportsUsd": 548848982.892,
+          "importsUsd": 2874133612.463,
+          "year": 2023
         },
         {
           "hsCode": "26",
           "label": "Metal Ores & Critical Minerals",
           "category": "minerals",
-          "exportsUsd": 334882778.79,
-          "importsUsd": 1844475339.487,
-          "year": 2024
+          "exportsUsd": 326083358.552,
+          "importsUsd": 1894342042.514,
+          "year": 2023
         }
       ],
       "chokepointExposure": {
@@ -1938,96 +1938,96 @@
       "keyImportsSummary": [
         "Mineral Fuels, Oil & Gas",
         "Vehicles & Automotive",
-        "Industrial Machinery & Reactors"
+        "Electrical Machinery & Semiconductors"
       ],
       "comtradeCommodities": [
         {
           "hsCode": "87",
           "label": "Vehicles & Automotive",
           "category": "manufacturing",
-          "exportsUsd": 59962548563.846,
-          "importsUsd": 47517264034.483,
-          "year": 2024
+          "exportsUsd": 65333940466.375,
+          "importsUsd": 49599427838.243,
+          "year": 2023
         },
         {
           "hsCode": "27",
           "label": "Mineral Fuels, Oil & Gas",
           "category": "energy",
-          "exportsUsd": 22792695930.385,
-          "importsUsd": 60181647966.72,
-          "year": 2024
+          "exportsUsd": 27988725641.98,
+          "importsUsd": 68247637124.504,
+          "year": 2023
         },
         {
           "hsCode": "84",
           "label": "Industrial Machinery & Reactors",
           "category": "manufacturing",
-          "exportsUsd": 28174473718.178,
-          "importsUsd": 40006182852.456,
-          "year": 2024
+          "exportsUsd": 28571758603.661,
+          "importsUsd": 39909506136.565,
+          "year": 2023
         },
         {
           "hsCode": "85",
           "label": "Electrical Machinery & Semiconductors",
           "category": "semiconductors",
-          "exportsUsd": 21629861167.622,
-          "importsUsd": 39187650167.669,
-          "year": 2024
+          "exportsUsd": 22072898693.093,
+          "importsUsd": 41582233005.848,
+          "year": 2023
         },
         {
           "hsCode": "30",
           "label": "Pharmaceuticals",
           "category": "pharma",
-          "exportsUsd": 18183233086.824,
-          "importsUsd": 22719644764.551,
-          "year": 2024
+          "exportsUsd": 21860694238.147,
+          "importsUsd": 22431620037.92,
+          "year": 2023
         },
         {
           "hsCode": "72",
           "label": "Iron & Steel",
           "category": "minerals",
-          "exportsUsd": 7551093121.558,
-          "importsUsd": 11262623471.975,
-          "year": 2024
-        },
-        {
-          "hsCode": "74",
-          "label": "Copper & Articles",
-          "category": "minerals",
-          "exportsUsd": 4397092660.104,
-          "importsUsd": 3471225085.209,
-          "year": 2024
-        },
-        {
-          "hsCode": "26",
-          "label": "Metal Ores & Critical Minerals",
-          "category": "minerals",
-          "exportsUsd": 1620520866.447,
-          "importsUsd": 4879417909.194,
-          "year": 2024
+          "exportsUsd": 8821367039.697,
+          "importsUsd": 12379474473.515,
+          "year": 2023
         },
         {
           "hsCode": "10",
           "label": "Cereals & Staple Grains",
           "category": "food",
-          "exportsUsd": 488681827.621,
-          "importsUsd": 4882806620.232,
-          "year": 2024
+          "exportsUsd": 453745090.599,
+          "importsUsd": 6874036749.232,
+          "year": 2023
+        },
+        {
+          "hsCode": "74",
+          "label": "Copper & Articles",
+          "category": "minerals",
+          "exportsUsd": 4112828034.204,
+          "importsUsd": 2919859841.665,
+          "year": 2023
+        },
+        {
+          "hsCode": "26",
+          "label": "Metal Ores & Critical Minerals",
+          "category": "minerals",
+          "exportsUsd": 1554262142.508,
+          "importsUsd": 4689359670.758,
+          "year": 2023
         },
         {
           "hsCode": "28",
           "label": "Inorganic Chemicals & Rare Earths",
           "category": "minerals",
-          "exportsUsd": 1806256536.239,
-          "importsUsd": 3162934663.058,
-          "year": 2024
+          "exportsUsd": 1701589997.673,
+          "importsUsd": 2851004833.206,
+          "year": 2023
         },
         {
           "hsCode": "31",
           "label": "Fertilizers (Potash/NPK)",
           "category": "fertilizers",
-          "exportsUsd": 1553005391.222,
-          "importsUsd": 1251377943.496,
-          "year": 2024
+          "exportsUsd": 1557484730.244,
+          "importsUsd": 1367773043.462,
+          "year": 2023
         }
       ],
       "chokepointExposure": {
@@ -2641,89 +2641,89 @@
           "hsCode": "27",
           "label": "Mineral Fuels, Oil & Gas",
           "category": "energy",
-          "exportsUsd": 16551434986,
-          "importsUsd": 65589736402,
-          "year": 2024
+          "exportsUsd": 16389206844,
+          "importsUsd": 69113810547,
+          "year": 2023
         },
         {
           "hsCode": "84",
           "label": "Industrial Machinery & Reactors",
           "category": "manufacturing",
-          "exportsUsd": 25552948192,
-          "importsUsd": 39557553498,
-          "year": 2024
+          "exportsUsd": 25262261707,
+          "importsUsd": 40967491074,
+          "year": 2023
         },
         {
           "hsCode": "87",
           "label": "Vehicles & Automotive",
           "category": "manufacturing",
-          "exportsUsd": 32437400281,
-          "importsUsd": 31670056969,
-          "year": 2024
+          "exportsUsd": 30829182199,
+          "importsUsd": 32260862251,
+          "year": 2023
         },
         {
           "hsCode": "85",
           "label": "Electrical Machinery & Semiconductors",
           "category": "semiconductors",
-          "exportsUsd": 16447574250,
-          "importsUsd": 27223054503,
-          "year": 2024
+          "exportsUsd": 15453920756,
+          "importsUsd": 27947644328,
+          "year": 2023
         },
         {
           "hsCode": "72",
           "label": "Iron & Steel",
           "category": "minerals",
-          "exportsUsd": 10182170120,
-          "importsUsd": 23658703959,
-          "year": 2024
+          "exportsUsd": 8860174429,
+          "importsUsd": 24160165124,
+          "year": 2023
         },
         {
           "hsCode": "74",
           "label": "Copper & Articles",
           "category": "minerals",
-          "exportsUsd": 2933620248,
-          "importsUsd": 6013007932,
-          "year": 2024
+          "exportsUsd": 2497777477,
+          "importsUsd": 5651899902,
+          "year": 2023
         },
         {
           "hsCode": "30",
           "label": "Pharmaceuticals",
           "category": "pharma",
-          "exportsUsd": 2265803300,
-          "importsUsd": 5429296986,
-          "year": 2024
-        },
-        {
-          "hsCode": "28",
-          "label": "Inorganic Chemicals & Rare Earths",
-          "category": "minerals",
-          "exportsUsd": 2992711817,
-          "importsUsd": 2390595986,
-          "year": 2024
+          "exportsUsd": 2199316257,
+          "importsUsd": 4986408309,
+          "year": 2023
         },
         {
           "hsCode": "10",
           "label": "Cereals & Staple Grains",
           "category": "food",
-          "exportsUsd": 1144787532,
-          "importsUsd": 2712447538,
-          "year": 2024
+          "exportsUsd": 1733189035,
+          "importsUsd": 5075797250,
+          "year": 2023
+        },
+        {
+          "hsCode": "28",
+          "label": "Inorganic Chemicals & Rare Earths",
+          "category": "minerals",
+          "exportsUsd": 2901593632,
+          "importsUsd": 2509482221,
+          "year": 2023
         },
         {
           "hsCode": "26",
           "label": "Metal Ores & Critical Minerals",
           "category": "minerals",
-          "exportsUsd": 2367187588,
-          "importsUsd": 1381153789,
-          "year": 2024
+          "exportsUsd": 2028080151,
+          "importsUsd": 1284973551,
+          "year": 2023
         },
         {
           "hsCode": "31",
           "label": "Fertilizers (Potash/NPK)",
           "category": "fertilizers",
-          "exportsUsd": 533473855,
-          "importsUsd": 1715923866,
-          "year": 2024
+          "exportsUsd": 511589195,
+          "importsUsd": 2387376719,
+          "year": 2023
         }
       ],
       "chokepointExposure": {
@@ -2966,97 +2966,97 @@
       ],
       "keyImportsSummary": [
         "Mineral Fuels, Oil & Gas",
-        "Industrial Machinery & Reactors",
-        "Electrical Machinery & Semiconductors"
+        "Electrical Machinery & Semiconductors",
+        "Industrial Machinery & Reactors"
       ],
       "comtradeCommodities": [
         {
           "hsCode": "27",
           "label": "Mineral Fuels, Oil & Gas",
           "category": "energy",
-          "exportsUsd": 104252623363.89,
-          "importsUsd": 111141009528.765,
-          "year": 2024
+          "exportsUsd": 131244411479.171,
+          "importsUsd": 138868261483.253,
+          "year": 2023
         },
         {
           "hsCode": "84",
           "label": "Industrial Machinery & Reactors",
           "category": "manufacturing",
-          "exportsUsd": 96340912648.948,
-          "importsUsd": 70983636442.607,
-          "year": 2024
+          "exportsUsd": 97124310232.021,
+          "importsUsd": 70184535153.699,
+          "year": 2023
         },
         {
           "hsCode": "85",
           "label": "Electrical Machinery & Semiconductors",
           "category": "semiconductors",
-          "exportsUsd": 61461827006.482,
-          "importsUsd": 66260352735.829,
-          "year": 2024
+          "exportsUsd": 63802613364.288,
+          "importsUsd": 74654196885.709,
+          "year": 2023
         },
         {
           "hsCode": "87",
           "label": "Vehicles & Automotive",
           "category": "manufacturing",
-          "exportsUsd": 24228606274.328,
-          "importsUsd": 34503510825.261,
-          "year": 2024
+          "exportsUsd": 29607117787.899,
+          "importsUsd": 34471371574.841,
+          "year": 2023
         },
         {
           "hsCode": "30",
           "label": "Pharmaceuticals",
           "category": "pharma",
-          "exportsUsd": 28109975866.841,
-          "importsUsd": 19191470972.894,
-          "year": 2024
+          "exportsUsd": 25402592708.331,
+          "importsUsd": 20915932583.581,
+          "year": 2023
         },
         {
           "hsCode": "72",
           "label": "Iron & Steel",
           "category": "minerals",
-          "exportsUsd": 11451436062.544,
-          "importsUsd": 9099790470.666,
-          "year": 2024
+          "exportsUsd": 12088383800.15,
+          "importsUsd": 10230438441.615,
+          "year": 2023
         },
         {
           "hsCode": "28",
           "label": "Inorganic Chemicals & Rare Earths",
           "category": "minerals",
-          "exportsUsd": 6982199903.178,
-          "importsUsd": 4801252973.11,
-          "year": 2024
-        },
-        {
-          "hsCode": "26",
-          "label": "Metal Ores & Critical Minerals",
-          "category": "minerals",
-          "exportsUsd": 1434887265.585,
-          "importsUsd": 2701007703.105,
-          "year": 2024
+          "exportsUsd": 6058920389.906,
+          "importsUsd": 4663743694.42,
+          "year": 2023
         },
         {
           "hsCode": "10",
           "label": "Cereals & Staple Grains",
           "category": "food",
-          "exportsUsd": 665457449.209,
-          "importsUsd": 3174284631.437,
-          "year": 2024
+          "exportsUsd": 663856177.889,
+          "importsUsd": 4025366154.247,
+          "year": 2023
+        },
+        {
+          "hsCode": "26",
+          "label": "Metal Ores & Critical Minerals",
+          "category": "minerals",
+          "exportsUsd": 1619237800.561,
+          "importsUsd": 2923152309.622,
+          "year": 2023
         },
         {
           "hsCode": "74",
           "label": "Copper & Articles",
           "category": "minerals",
-          "exportsUsd": 1894845992.552,
-          "importsUsd": 1881621408.439,
-          "year": 2024
+          "exportsUsd": 2158656504.711,
+          "importsUsd": 2061664866.118,
+          "year": 2023
         },
         {
           "hsCode": "31",
           "label": "Fertilizers (Potash/NPK)",
           "category": "fertilizers",
-          "exportsUsd": 2381315689.506,
-          "importsUsd": 828598461.906,
-          "year": 2024
+          "exportsUsd": 2488016180.049,
+          "importsUsd": 834041129.354,
+          "year": 2023
         }
       ],
       "chokepointExposure": {
@@ -3476,8 +3476,8 @@
         "Vehicles & Automotive"
       ],
       "keyImportsSummary": [
-        "Industrial Machinery & Reactors",
         "Electrical Machinery & Semiconductors",
+        "Industrial Machinery & Reactors",
         "Vehicles & Automotive"
       ],
       "comtradeCommodities": [
@@ -3485,89 +3485,89 @@
           "hsCode": "84",
           "label": "Industrial Machinery & Reactors",
           "category": "manufacturing",
-          "exportsUsd": 50439755708,
-          "importsUsd": 46797079453,
-          "year": 2024
+          "exportsUsd": 50136932608,
+          "importsUsd": 45533590271,
+          "year": 2023
         },
         {
           "hsCode": "85",
           "label": "Electrical Machinery & Semiconductors",
           "category": "semiconductors",
-          "exportsUsd": 43978139725,
-          "importsUsd": 45390897696,
-          "year": 2024
+          "exportsUsd": 49155850128,
+          "importsUsd": 46041984685,
+          "year": 2023
         },
         {
           "hsCode": "87",
           "label": "Vehicles & Automotive",
           "category": "manufacturing",
-          "exportsUsd": 41164358321,
-          "importsUsd": 40035713206,
-          "year": 2024
+          "exportsUsd": 41321486353,
+          "importsUsd": 36328695845,
+          "year": 2023
         },
         {
           "hsCode": "27",
           "label": "Mineral Fuels, Oil & Gas",
           "category": "energy",
-          "exportsUsd": 9823123112,
-          "importsUsd": 28829545503,
-          "year": 2024
-        },
-        {
-          "hsCode": "30",
-          "label": "Pharmaceuticals",
-          "category": "pharma",
-          "exportsUsd": 6972076052,
-          "importsUsd": 14270458095,
-          "year": 2024
+          "exportsUsd": 11653423079,
+          "importsUsd": 33080300020,
+          "year": 2023
         },
         {
           "hsCode": "72",
           "label": "Iron & Steel",
           "category": "minerals",
-          "exportsUsd": 5759393255,
-          "importsUsd": 12177822702,
-          "year": 2024
+          "exportsUsd": 6551369717,
+          "importsUsd": 13275366854,
+          "year": 2023
+        },
+        {
+          "hsCode": "30",
+          "label": "Pharmaceuticals",
+          "category": "pharma",
+          "exportsUsd": 6327258145,
+          "importsUsd": 11329017440,
+          "year": 2023
         },
         {
           "hsCode": "74",
           "label": "Copper & Articles",
           "category": "minerals",
-          "exportsUsd": 5841796146,
-          "importsUsd": 2960499356,
-          "year": 2024
+          "exportsUsd": 5504329642,
+          "importsUsd": 2903698901,
+          "year": 2023
         },
         {
           "hsCode": "28",
           "label": "Inorganic Chemicals & Rare Earths",
           "category": "minerals",
-          "exportsUsd": 1458303029,
-          "importsUsd": 3644073441,
-          "year": 2024
+          "exportsUsd": 1886853165,
+          "importsUsd": 5895966384,
+          "year": 2023
         },
         {
           "hsCode": "10",
           "label": "Cereals & Staple Grains",
           "category": "food",
-          "exportsUsd": 2487494108,
-          "importsUsd": 623134650,
-          "year": 2024
+          "exportsUsd": 3860234806,
+          "importsUsd": 802450163,
+          "year": 2023
         },
         {
           "hsCode": "31",
           "label": "Fertilizers (Potash/NPK)",
           "category": "fertilizers",
-          "exportsUsd": 1117235014,
-          "importsUsd": 1647252050,
-          "year": 2024
+          "exportsUsd": 1138430926,
+          "importsUsd": 1485475564,
+          "year": 2023
         },
         {
           "hsCode": "26",
           "label": "Metal Ores & Critical Minerals",
           "category": "minerals",
-          "exportsUsd": 112295688,
-          "importsUsd": 1450550402,
-          "year": 2024
+          "exportsUsd": 86306867,
+          "importsUsd": 1425648746,
+          "year": 2023
         }
       ],
       "chokepointExposure": {
@@ -4575,89 +4575,89 @@
           "hsCode": "27",
           "label": "Mineral Fuels, Oil & Gas",
           "category": "energy",
-          "exportsUsd": 110285979584.143,
-          "importsUsd": 6611014651.123,
-          "year": 2024
+          "exportsUsd": 121138460639.376,
+          "importsUsd": 8219071056.404,
+          "year": 2023
         },
         {
           "hsCode": "84",
           "label": "Industrial Machinery & Reactors",
           "category": "manufacturing",
-          "exportsUsd": 5789283310.66,
-          "importsUsd": 15050082300.016,
-          "year": 2024
-        },
-        {
-          "hsCode": "85",
-          "label": "Electrical Machinery & Semiconductors",
-          "category": "semiconductors",
-          "exportsUsd": 3816205275.813,
-          "importsUsd": 9416467507.952,
-          "year": 2024
+          "exportsUsd": 5094467181.28,
+          "importsUsd": 12988124041.694,
+          "year": 2023
         },
         {
           "hsCode": "87",
           "label": "Vehicles & Automotive",
           "category": "manufacturing",
-          "exportsUsd": 1375424869.498,
-          "importsUsd": 10046120914.323,
-          "year": 2024
+          "exportsUsd": 1655660078.355,
+          "importsUsd": 10921975232.575,
+          "year": 2023
+        },
+        {
+          "hsCode": "85",
+          "label": "Electrical Machinery & Semiconductors",
+          "category": "semiconductors",
+          "exportsUsd": 3179090509.121,
+          "importsUsd": 9341645203.943,
+          "year": 2023
         },
         {
           "hsCode": "30",
           "label": "Pharmaceuticals",
           "category": "pharma",
-          "exportsUsd": 944981463.19,
-          "importsUsd": 3038336826.727,
-          "year": 2024
+          "exportsUsd": 783300099.379,
+          "importsUsd": 2581039287.49,
+          "year": 2023
         },
         {
           "hsCode": "28",
           "label": "Inorganic Chemicals & Rare Earths",
           "category": "minerals",
-          "exportsUsd": 670404377.941,
-          "importsUsd": 2213559908.49,
-          "year": 2024
+          "exportsUsd": 924379488.808,
+          "importsUsd": 1980060205.911,
+          "year": 2023
         },
         {
           "hsCode": "72",
           "label": "Iron & Steel",
           "category": "minerals",
-          "exportsUsd": 1396969876.374,
-          "importsUsd": 917737187.773,
-          "year": 2024
+          "exportsUsd": 1469531023.465,
+          "importsUsd": 924126328.717,
+          "year": 2023
         },
         {
           "hsCode": "26",
           "label": "Metal Ores & Critical Minerals",
           "category": "minerals",
-          "exportsUsd": 304791538.113,
-          "importsUsd": 778639902.801,
-          "year": 2024
+          "exportsUsd": 241647919.987,
+          "importsUsd": 628640689.231,
+          "year": 2023
         },
         {
           "hsCode": "74",
           "label": "Copper & Articles",
           "category": "minerals",
-          "exportsUsd": 401657898.908,
-          "importsUsd": 465572841.386,
-          "year": 2024
+          "exportsUsd": 382750584.083,
+          "importsUsd": 460267815.085,
+          "year": 2023
         },
         {
           "hsCode": "10",
           "label": "Cereals & Staple Grains",
           "category": "food",
-          "exportsUsd": 837414.166,
-          "importsUsd": 231584344.06,
-          "year": 2024
+          "exportsUsd": 887003.796,
+          "importsUsd": 183838418.705,
+          "year": 2023
         },
         {
           "hsCode": "31",
           "label": "Fertilizers (Potash/NPK)",
           "category": "fertilizers",
-          "exportsUsd": 34161289.271,
-          "importsUsd": 106783987.873,
-          "year": 2024
+          "exportsUsd": 24189909.756,
+          "importsUsd": 112950986.828,
+          "year": 2023
         }
       ],
       "chokepointExposure": {
@@ -5275,89 +5275,89 @@
           "hsCode": "27",
           "label": "Mineral Fuels, Oil & Gas",
           "category": "energy",
-          "exportsUsd": 10563549125.293,
-          "importsUsd": 19598299367.787,
-          "year": 2024
+          "exportsUsd": 11855076704.893,
+          "importsUsd": 22459628528.372,
+          "year": 2023
         },
         {
           "hsCode": "87",
           "label": "Vehicles & Automotive",
           "category": "manufacturing",
-          "exportsUsd": 12560694615.243,
-          "importsUsd": 7134635195.004,
-          "year": 2024
+          "exportsUsd": 12723940212.512,
+          "importsUsd": 8373932240.297,
+          "year": 2023
         },
         {
           "hsCode": "84",
           "label": "Industrial Machinery & Reactors",
           "category": "manufacturing",
-          "exportsUsd": 5660368063.979,
-          "importsUsd": 12903452739.978,
-          "year": 2024
+          "exportsUsd": 6292592869.657,
+          "importsUsd": 12869330999.888,
+          "year": 2023
         },
         {
           "hsCode": "26",
           "label": "Metal Ores & Critical Minerals",
           "category": "minerals",
-          "exportsUsd": 17199487887.665,
-          "importsUsd": 48967339.289,
-          "year": 2024
+          "exportsUsd": 16272430782.946,
+          "importsUsd": 47898633.079,
+          "year": 2023
         },
         {
           "hsCode": "85",
           "label": "Electrical Machinery & Semiconductors",
           "category": "semiconductors",
-          "exportsUsd": 2300380222.835,
-          "importsUsd": 9856920338.837,
-          "year": 2024
+          "exportsUsd": 1999494902.48,
+          "importsUsd": 12327121583.109,
+          "year": 2023
         },
         {
           "hsCode": "72",
           "label": "Iron & Steel",
           "category": "minerals",
-          "exportsUsd": 5767469840.749,
-          "importsUsd": 1706325993.664,
-          "year": 2024
+          "exportsUsd": 6486118902.645,
+          "importsUsd": 1591020947.979,
+          "year": 2023
         },
         {
           "hsCode": "30",
           "label": "Pharmaceuticals",
           "category": "pharma",
-          "exportsUsd": 537863211.89,
-          "importsUsd": 2423265732.636,
-          "year": 2024
-        },
-        {
-          "hsCode": "28",
-          "label": "Inorganic Chemicals & Rare Earths",
-          "category": "minerals",
-          "exportsUsd": 1135202117.606,
-          "importsUsd": 1587013866.333,
-          "year": 2024
+          "exportsUsd": 451356450.66,
+          "importsUsd": 2414251551.231,
+          "year": 2023
         },
         {
           "hsCode": "10",
           "label": "Cereals & Staple Grains",
           "category": "food",
-          "exportsUsd": 1166341382.089,
-          "importsUsd": 1389508388.027,
-          "year": 2024
+          "exportsUsd": 1507893795.113,
+          "importsUsd": 1338049694.29,
+          "year": 2023
+        },
+        {
+          "hsCode": "28",
+          "label": "Inorganic Chemicals & Rare Earths",
+          "category": "minerals",
+          "exportsUsd": 1283336602.779,
+          "importsUsd": 1529853109.589,
+          "year": 2023
         },
         {
           "hsCode": "74",
           "label": "Copper & Articles",
           "category": "minerals",
-          "exportsUsd": 1070461751.308,
-          "importsUsd": 841473960.37,
-          "year": 2024
+          "exportsUsd": 1026825804.282,
+          "importsUsd": 900700930.008,
+          "year": 2023
         },
         {
           "hsCode": "31",
           "label": "Fertilizers (Potash/NPK)",
           "category": "fertilizers",
-          "exportsUsd": 475138654.564,
-          "importsUsd": 911970537.38,
-          "year": 2024
+          "exportsUsd": 476895618.083,
+          "importsUsd": 823413880.394,
+          "year": 2023
         }
       ],
       "chokepointExposure": {
@@ -19063,7 +19063,7 @@
         "advanced_semiconductors"
       ],
       "dataSource": "comtrade",
-      "year": 2024
+      "year": 2023
     },
     {
       "id": "chn-usa-mfg",
@@ -19349,7 +19349,7 @@
         "natural_gas"
       ],
       "dataSource": "comtrade",
-      "year": 2024
+      "year": 2023
     },
     {
       "id": "aus-chn-iron",
@@ -19565,7 +19565,7 @@
       ],
       "resourceIds": [],
       "dataSource": "comtrade",
-      "year": 2024
+      "year": 2023
     },
     {
       "id": "vnm-usa-elec",
