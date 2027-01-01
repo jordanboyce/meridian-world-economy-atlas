@@ -156,8 +156,11 @@ export const SourcesView: React.FC = () => {
             <p style={{ margin: '0 0 10px' }}>
               <strong style={{ color: '#eef0ea' }}>2. Epistemic Uncertainty Principle &amp; Data Confidence:</strong> Forecast cones widen across longer time horizons and across speculative/frontier drivers compared to physical chokepoints. Countries with missing World Bank/IMF indicators or modeled trade corridors receive explicit epistemic perturbation noise and a visible 0–100 Data Confidence score (hatched on the map when Low).
             </p>
-            <p style={{ margin: 0 }}>
+            <p style={{ margin: '0 0 10px' }}>
               <strong style={{ color: '#eef0ea' }}>3. Reflexive Observer-Effect Loop &amp; Live Market Odds:</strong> Optional endogenous feedback models preemptive war-risk insurance surges, central-bank rate hikes under high CPI, strategic reserve releases, and retaliatory food export curbs. Inside <em>Live Market Odds</em>, live Polymarket probabilities can also drive a correlated Bernoulli joint-risk ensemble directly.
+            </p>
+            <p style={{ margin: 0 }}>
+              <strong style={{ color: '#eef0ea' }}>4. Financial Markets &amp; Commodities PRA (Yahoo Finance):</strong> Live spot quotes and 3-month realized annualized volatility for 18 cross-asset benchmarks—plus any user-entered stock, ETF, or commodity ticker—are pulled via MERIDIAN’s cached <code>/api/markets</code> Yahoo Finance proxy (10-minute TTL, zero API keys) and mapped through correlated multi-factor Monte Carlo paths (GDP, CPI, reflexive policy rates, country exposure, and direct chokepoint/resource shocks).
             </p>
           </div>
         </section>

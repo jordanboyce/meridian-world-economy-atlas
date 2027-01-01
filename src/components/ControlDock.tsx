@@ -14,6 +14,7 @@ import {
   ShieldAlert,
   SlidersHorizontal,
   Sparkles,
+  TrendingUp,
   X,
 } from 'lucide-react';
 import { COUNTRY_BY_ISO3, WORLD_ECONOMY_DATA } from '../data/dataset';
@@ -24,6 +25,7 @@ import { hasActiveShock } from '../engine/simulator';
 import type {
   GlobalSimulationResult,
   MapLens,
+  MarketSimulationResult,
   MonteCarloOptions,
   ProbabilisticSimulationResult,
   SavedCustomScenario,
@@ -49,6 +51,7 @@ interface ControlDockProps {
   simConfig: SimulationConfig;
   simulation: GlobalSimulationResult;
   probabilistic: ProbabilisticSimulationResult;
+  marketSim: MarketSimulationResult;
   mcOptions: MonteCarloOptions;
   isComputingMc: boolean;
   onChangeMcRegime: (regime: UncertaintyRegime) => void;
@@ -69,6 +72,7 @@ interface ControlDockProps {
   onRemoveCountryShock: (iso3: string) => void;
   onRemoveCustomEvent: (id: string) => void;
   onOpenLab: () => void;
+  onOpenMarkets: () => void;
   onSelectCountry: (iso3: string) => void;
 }
 
@@ -100,6 +104,7 @@ export const ControlDock: React.FC<ControlDockProps> = ({
   simConfig,
   simulation,
   probabilistic,
+  marketSim,
   mcOptions,
   isComputingMc,
   onChangeMcRegime,
@@ -120,6 +125,7 @@ export const ControlDock: React.FC<ControlDockProps> = ({
   onRemoveCountryShock,
   onRemoveCustomEvent,
   onOpenLab,
+  onOpenMarkets,
   onSelectCountry,
 }) => {
   const [showSaveBar, setShowSaveBar] = useState(false);
@@ -550,6 +556,46 @@ export const ControlDock: React.FC<ControlDockProps> = ({
             onToggleReflexive={onToggleReflexive}
             onClearLivePriors={onClearLivePriors}
           />
+
+          {marketSim.forecasts.length > 0 && (
+            <div className="dock-market-card" id="dock-market-preview">
+              <div className="slider-label-row" style={{ marginBottom: 6 }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10.5, fontWeight: 600, color: '#eef0ea' }}>
+                  <TrendingUp size={11} color="#4cc9b0" /> Markets &amp; Commodities (P50)
+                </span>
+                <button
+                  type="button"
+                  className="dock-market-link"
+                  onClick={onOpenMarkets}
+                >
+                  Open PRA →
+                </button>
+              </div>
+              <div className="dock-market-grid">
+                {(['^GSPC', 'CL=F', 'GC=F', 'SOXX'] as const).map((sym) => {
+                  const f = marketSim.forecasts.find((item) => item.quote.symbol === sym);
+                  if (!f) return null;
+                  const isUp = f.returnDist.p50 >= 0;
+                  return (
+                    <button
+                      key={sym}
+                      type="button"
+                      className="dock-market-tile"
+                      onClick={onOpenMarkets}
+                    >
+                      <span className="dock-market-name">{f.quote.shortName}</span>
+                      <span className="mono" style={{ fontSize: 11.5, fontWeight: 600, color: isUp ? '#38c48d' : '#e0524c' }}>
+                        {formatPct(f.returnDist.p50, 1, true)}
+                      </span>
+                      <span className="mono" style={{ fontSize: 9.5, color: '#657c91' }}>
+                        P10 {formatPct(f.returnDist.p10, 0, true)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {simulation.activeSynergies.length > 0 && (
             <div className="synergy-mini-box">

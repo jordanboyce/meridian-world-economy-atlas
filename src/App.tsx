@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Database, Globe2, SlidersHorizontal } from 'lucide-react';
+import { Database, Globe2, SlidersHorizontal, TrendingUp } from 'lucide-react';
 import { ControlDock } from './components/ControlDock';
 import { FrontierLabView } from './components/FrontierLabView';
 import { InspectorDrawer } from './components/InspectorDrawer';
 import type { SuggestedNewsShock } from './components/LiveNewsPanel';
+import { MarketsView } from './components/MarketsView';
 import { SourcesView } from './components/SourcesView';
 import { WorldMap } from './components/WorldMap';
 import {
@@ -16,9 +17,11 @@ import {
   buildSupplyGraph,
   computeGlobalGraphAnalytics,
 } from './engine/graphAnalytics';
+import { runMarketProbabilisticSimulation } from './engine/marketSimulator';
 import { runLivePriorMonteCarlo } from './engine/probabilistic';
 import { EMPTY_SIMULATION, hasActiveShock, runSimulation } from './engine/simulator';
 import { mergeWhatIfIntoConfig } from './engine/whatIfRouter';
+import { useLiveMarkets } from './hooks/useLiveMarkets';
 import {
   DEFAULT_MC_OPTIONS,
   useProbabilisticSimulation,
@@ -44,7 +47,7 @@ import {
 } from './utils/customScenarios';
 import { formatPct, formatUsdCompact } from './utils/format';
 
-type AppTab = 'atlas' | 'lab' | 'sources';
+type AppTab = 'atlas' | 'lab' | 'markets' | 'sources';
 
 function readInitialSimulation(): { config: SimulationConfig; fromShare: boolean } {
   if (typeof window !== 'undefined' && window.location.hash) {
@@ -87,6 +90,20 @@ export function App() {
     simConfig,
     mcOptions,
     livePriorSignals
+  );
+
+  const liveMarkets = useLiveMarkets();
+
+  const marketSim = useMemo(
+    () =>
+      runMarketProbabilisticSimulation(
+        liveMarkets.quotes,
+        simConfig,
+        simulation,
+        probabilistic,
+        mcOptions
+      ),
+    [liveMarkets.quotes, simConfig, simulation, probabilistic, mcOptions]
   );
 
   const supplyGraph = useMemo(
@@ -553,6 +570,14 @@ export function App() {
             <SlidersHorizontal size={14} /> Lab
           </button>
           <button
+            id="tab-markets"
+            type="button"
+            className={`view-tab-btn ${activeTab === 'markets' ? 'active' : ''}`}
+            onClick={() => setActiveTab('markets')}
+          >
+            <TrendingUp size={14} /> Markets
+          </button>
+          <button
             id="tab-sources"
             type="button"
             className={`view-tab-btn ${activeTab === 'sources' ? 'active' : ''}`}
@@ -575,6 +600,7 @@ export function App() {
             simConfig={simConfig}
             simulation={simulation}
             probabilistic={probabilistic}
+            marketSim={marketSim}
             mcOptions={mcOptions}
             isComputingMc={isComputingMc}
             onChangeMcRegime={handleChangeMcRegime}
@@ -595,6 +621,7 @@ export function App() {
             onRemoveCountryShock={handleRemoveCountryShock}
             onRemoveCustomEvent={handleRemoveCustomEvent}
             onOpenLab={() => setActiveTab('lab')}
+            onOpenMarkets={() => setActiveTab('markets')}
             onSelectCountry={handleSelectCountry}
           />
 
@@ -686,6 +713,36 @@ export function App() {
             if (hasActiveShock(simConfig)) setLens('shock');
             setActiveTab('atlas');
           }}
+        />
+      )}
+
+      {activeTab === 'markets' && (
+        <MarketsView
+          simConfig={simConfig}
+          simulation={simulation}
+          marketSim={marketSim}
+          mcOptions={mcOptions}
+          isLoadingQuotes={liveMarkets.isLoading}
+          isAddingSymbol={liveMarkets.isAddingSymbol}
+          lookupError={liveMarkets.lookupError}
+          fetchedAt={liveMarkets.fetchedAt}
+          liveCount={liveMarkets.liveCount}
+          totalCount={liveMarkets.benchmarks.length}
+          lastWhatIf={lastWhatIf}
+          savedScenarios={savedScenarios}
+          onAddSymbol={liveMarkets.addSymbol}
+          onRemoveCustomSymbol={liveMarkets.removeCustomSymbol}
+          onRefreshMarkets={liveMarkets.refresh}
+          onClearLookupError={liveMarkets.clearLookupError}
+          onChangeMcRegime={handleChangeMcRegime}
+          onToggleReflexive={handleToggleReflexive}
+          onChangeDuration={(m) => setSimConfig((prev) => ({ ...prev, durationMonths: m }))}
+          onApplyPreset={handleApplyPreset}
+          onResetSimulation={handleResetSimulation}
+          onApplyWhatIf={handleApplyWhatIf}
+          onSelectWhatIfMatch={handleSelectWhatIfMatch}
+          onDismissWhatIf={() => setLastWhatIf(null)}
+          onOpenMap={() => setActiveTab('atlas')}
         />
       )}
 

@@ -512,4 +512,99 @@ export interface WhatIfResolution {
   usedOnDeviceAi: boolean;
 }
 
+export type MarketAssetClass = 'equity' | 'sector' | 'commodity' | 'rates_fx';
+
+export interface MarketQuote {
+  symbol: string;
+  name: string;
+  shortName: string;
+  assetClass: MarketAssetClass;
+  unit: string;
+  currency: string;
+  exchange: string;
+  sector: string;
+  industry: string;
+  isYield: boolean;
+  isCustom: boolean;
+  isLive: boolean;
+  price: number;
+  change1dPct: number;
+  change1mPct: number;
+  annualizedVolPct: number;
+  sparkline: number[];
+  marketTime: string;
+}
+
+export interface MarketDriverContribution {
+  label: string;
+  impactPct: number;
+}
+
+export interface MarketHorizonPoint {
+  month: number;
+  p10Price: number;
+  p25Price: number;
+  p50Price: number;
+  p75Price: number;
+  p90Price: number;
+  p50ReturnPct: number;
+}
+
+export interface AssetProbabilisticForecast {
+  quote: MarketQuote;
+  /** Projected return distribution in % (or percentage-point yield change for yields) */
+  returnDist: DistributionSummary;
+  /** Projected price distribution in asset's native unit (or % yield level for ^TNX) */
+  priceDist: DistributionSummary;
+  /** For yields like ^TNX, median shift in basis points (e.g. +45 bps) */
+  yieldChangeBpsP50?: number;
+  yieldChangeBpsP10?: number;
+  yieldChangeBpsP90?: number;
+  /** Probability (0..100%) of a >=10% drawdown (or >=50bps yield spike for yields) */
+  probDrawdown10Pct: number;
+  /** Probability (0..100%) of a >=10% rally (or >=50bps yield drop for yields) */
+  probRally10Pct: number;
+  /** Effective volatility used in Monte Carlo (realized Yahoo vol * regime stress factor) */
+  stressedVolPct: number;
+  /** Macro vs idiosyncratic mapping profile label */
+  factorProfileLabel: string;
+  topDrivers: MarketDriverContribution[];
+  horizonFan: MarketHorizonPoint[];
+}
+
+export interface PortfolioAllocation {
+  symbol: string;
+  weightPct: number;
+}
+
+export interface PortfolioStressResult {
+  allocations: PortfolioAllocation[];
+  returnDist: DistributionSummary;
+  probDrawdown10Pct: number;
+  probDrawdown20Pct: number;
+  probGain10Pct: number;
+  stressedVolPct: number;
+  worstContributor: { symbol: string; shortName: string; weightedImpactPct: number } | null;
+  bestContributor: { symbol: string; shortName: string; weightedImpactPct: number } | null;
+}
+
+export interface MarketSimulationResult {
+  hasActiveScenario: boolean;
+  iterations: number;
+  durationMonths: number;
+  uncertaintyRegime: UncertaintyRegime;
+  enableReflexiveFeedback: boolean;
+  /** Cross-asset regime classification */
+  marketRegimeLabel: string;
+  marketRegimeTone: 'bullish' | 'defensive' | 'stagflation' | 'mixed' | 'neutral';
+  /** Implied VIX-style volatility stress multiplier (1.0 = calm baseline) */
+  volatilityRegimeMultiplier: number;
+  /** Reflexive policy-rate shift estimate in basis points */
+  impliedPolicyRateShiftBps: number;
+  forecasts: AssetProbabilisticForecast[];
+  topBeneficiaries: AssetProbabilisticForecast[];
+  mostExposed: AssetProbabilisticForecast[];
+}
+
+
 
