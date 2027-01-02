@@ -1,10 +1,11 @@
 // Zero-dependency cached live market & commodity proxy for MERIDIAN (/api/markets).
-// Pulls public Yahoo Finance v8 batch spark & chart endpoints + v1 ticker metadata
-// with 10-minute in-memory caching, realized volatility computation, and graceful fallbacks.
+// Pulls public Yahoo Finance v8 1-year daily spark/chart series + v1 ticker metadata
+// with 10-minute caching, 3M/1Y realized volatility, and empirical 1Y betas & correlations
+// against S&P 500 (^GSPC), Crude Oil (CL=F), Gold (GC=F), 10Y Yield (^TNX), and DXY.
 
 const BENCHMARK_TTL_MS = 10 * 60 * 1000;
 const SYMBOL_TTL_MS = 10 * 60 * 1000;
-const FETCH_TIMEOUT_MS = 6000;
+const FETCH_TIMEOUT_MS = 6500;
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36';
 const YAHOO_HOSTS = ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com'];
 
@@ -236,6 +237,7 @@ export const BENCHMARK_ASSETS = [
 ];
 
 let benchmarkCache = null;
+let anchorReturnMaps = new Map(); // symbol -> Map('YYYY-MM-DD', dailyReturn)
 const symbolCache = new Map();
 
 async function fetchYahooJson(pathAndQuery) {
@@ -290,6 +292,85 @@ function computeAnnualizedVolPct(closes, fallbackVolPct) {
   return Number(Math.max(4, Math.min(140, annualized)).toFixed(1));
 }
 
+function buildDailyReturnMap(timestamps, rawCloses, isYield) {
+  const map = new Map();
+  if (!Array.isArray(timestamps) || !Array.isArray(rawCloses)) return map;
+  let prevClose = null;
+  for (let i = 0; i < Math.min(timestamps.length, rawCloses.length); i++) {
+    const ts = timestamps[i];
+    const c = rawCloses[i];
+    if (typeof ts !== 'number' || typeof c !== 'number' || !Number.isFinite(c) || c <= 0) continue;
+    const dayKey = new Date(ts * 1000).toISOString().slice(0, 10);
+    if (prevClose !== null && prevClose > 0) {
+      const ret = isYield ? c - prevClose : Math.log(c / prevClose);
+      if (Number.isFinite(ret)) map.set(dayKey, ret);
+    }
+    prevClose = c;
+  }
+  return map;
+}
+
+function computePairStats(assetMap, benchMap) {
+  if (!assetMap || !benchMap || assetMap.size < 25 || benchMap.size < 25) {
+    return { corr: null, beta: null, overlap: 0 };
+  }
+  const xs = [];
+  const ys = [];
+  for (const [day, aRet] of assetMap.entries()) {
+    const bRet = benchMap.get(day);
+    if (typeof bRet === 'number') {
+      xs.push(bRet);
+      ys.push(aRet);
+    }
+  }
+  const n = xs.length;
+  if (n < 25) return { corr: null, beta: null, overlap: n };
+
+  const meanX = xs.reduce((s, v) => s + v, 0) / n;
+  const meanY = ys.reduce((s, v) => s + v, 0) / n;
+  let cov = 0;
+  let varX = 0;
+  let varY = 0;
+  for (let i = 0; i < n; i++) {
+    const dx = xs[i] - meanX;
+    const dy = ys[i] - meanY;
+    cov += dx * dy;
+    varX += dx * dx;
+    varY += dy * dy;
+  }
+  if (varX <= 1e-12 || varY <= 1e-12) return { corr: 0, beta: 0, overlap: n };
+  const corr = Math.max(-1, Math.min(1, cov / Math.sqrt(varX * varY)));
+  const beta = Math.max(-4, Math.min(4.5, cov / varX));
+  return {
+    corr: Number(corr.toFixed(2)),
+    beta: Number(beta.toFixed(2)),
+    overlap: n,
+  };
+}
+
+function buildEmpiricalMetrics(assetReturnMap, closes, fallbackVolPct) {
+  const vol1yPct = computeAnnualizedVolPct(closes, fallbackVolPct);
+  const vol3mPct = computeAnnualizedVolPct(closes.slice(-65), vol1yPct);
+
+  const spxStats = computePairStats(assetReturnMap, anchorReturnMaps.get('^GSPC'));
+  const oilStats = computePairStats(assetReturnMap, anchorReturnMaps.get('CL=F'));
+  const goldStats = computePairStats(assetReturnMap, anchorReturnMaps.get('GC=F'));
+  const tnxStats = computePairStats(assetReturnMap, anchorReturnMaps.get('^TNX'));
+  const dxyStats = computePairStats(assetReturnMap, anchorReturnMaps.get('DX-Y.NYB'));
+
+  return {
+    sampleDays: Math.max(assetReturnMap.size, spxStats.overlap),
+    vol3mPct,
+    vol1yPct,
+    betaToSpx: spxStats.beta,
+    corrToSpx: spxStats.corr,
+    corrToOil: oilStats.corr,
+    corrToGold: goldStats.corr,
+    corrToYield10y: tnxStats.corr,
+    corrToDxy: dxyStats.corr,
+  };
+}
+
 function inferAssetClass(quoteType, symbol, sector, industry) {
   const sym = String(symbol || '').toUpperCase();
   const qt = String(quoteType || '').toUpperCase();
@@ -311,8 +392,9 @@ function inferAssetClass(quoteType, symbol, sector, industry) {
   return 'equity';
 }
 
-function parseSparkRow(row, fallbackVolPct) {
+function parseSparkRow(row, fallbackVolPct, isYield) {
   const rawCloses = Array.isArray(row?.close) ? row.close : [];
+  const timestamps = Array.isArray(row?.timestamp) ? row.timestamp : [];
   const closes = rawCloses.filter((v) => typeof v === 'number' && Number.isFinite(v) && v > 0);
   if (closes.length === 0) return null;
 
@@ -326,15 +408,17 @@ function parseSparkRow(row, fallbackVolPct) {
 
   const monthBaseIdx = Math.max(0, closes.length - 22);
   const monthBase = closes[monthBaseIdx] || prevClose || price;
-  const timestamps = Array.isArray(row?.timestamp) ? row.timestamp : [];
   const lastTs = timestamps.length > 0 ? timestamps[timestamps.length - 1] : null;
+  const returnMap = buildDailyReturnMap(timestamps, rawCloses, isYield);
 
   return {
     price: roundPrice(price),
     prevClose: roundPrice(prevClose),
     change1dPct: prevClose > 0 ? Number((((price - prevClose) / prevClose) * 100).toFixed(2)) : 0,
     change1mPct: monthBase > 0 ? Number((((price - monthBase) / monthBase) * 100).toFixed(2)) : 0,
-    annualizedVolPct: computeAnnualizedVolPct(closes, fallbackVolPct),
+    closes,
+    returnMap,
+    annualizedVolPct: computeAnnualizedVolPct(closes.slice(-65), fallbackVolPct),
     sparkline: closes.slice(-22).map((v) => Number(v.toFixed(4))),
     marketTime:
       typeof lastTs === 'number' && lastTs > 0
@@ -343,15 +427,16 @@ function parseSparkRow(row, fallbackVolPct) {
   };
 }
 
-async function fetchYahooChartSingle(symbol) {
+async function fetchYahooChartSingle(symbol, isYield) {
   const data = await fetchYahooJson(
-    `/v8/finance/chart/${encodeURIComponent(symbol)}?range=3mo&interval=1d`
+    `/v8/finance/chart/${encodeURIComponent(symbol)}?range=1y&interval=1d`
   );
   const result = data?.chart?.result?.[0];
   if (!result || !result.meta) {
     throw new Error(`No Yahoo chart result for ${symbol}`);
   }
   const meta = result.meta;
+  const timestamps = Array.isArray(result.timestamp) ? result.timestamp : [];
   const rawCloses = result.indicators?.quote?.[0]?.close || [];
   const closes = rawCloses.filter((v) => typeof v === 'number' && Number.isFinite(v) && v > 0);
   const price =
@@ -374,6 +459,7 @@ async function fetchYahooChartSingle(symbol) {
 
   const monthBaseIdx = Math.max(0, closes.length - 22);
   const monthBase = closes[monthBaseIdx] || prevClose || price;
+  const returnMap = buildDailyReturnMap(timestamps, rawCloses, isYield);
 
   return {
     symbol: meta.symbol || symbol,
@@ -386,7 +472,9 @@ async function fetchYahooChartSingle(symbol) {
     prevClose: roundPrice(prevClose),
     change1dPct: prevClose > 0 ? Number((((price - prevClose) / prevClose) * 100).toFixed(2)) : 0,
     change1mPct: monthBase > 0 ? Number((((price - monthBase) / monthBase) * 100).toFixed(2)) : 0,
-    annualizedVolPct: computeAnnualizedVolPct(closes, 22),
+    closes,
+    returnMap,
+    annualizedVolPct: computeAnnualizedVolPct(closes.slice(-65), 22),
     sparkline: closes.slice(-22).map((v) => Number(v.toFixed(4))),
     marketTime: meta.regularMarketTime
       ? new Date(meta.regularMarketTime * 1000).toISOString()
@@ -428,17 +516,36 @@ export async function getLiveMarkets() {
   try {
     const symbolsParam = BENCHMARK_ASSETS.map((a) => a.symbol).join(',');
     sparkData = await fetchYahooJson(
-      `/v8/finance/spark?symbols=${encodeURIComponent(symbolsParam)}&range=3mo&interval=1d`
+      `/v8/finance/spark?symbols=${encodeURIComponent(symbolsParam)}&range=1y&interval=1d`
     );
   } catch {
     sparkData = null;
   }
 
+  // First pass: parse all rows & populate anchor return maps (^GSPC, CL=F, GC=F, ^TNX, DX-Y.NYB)
+  const parsedBySymbol = new Map();
+  const nextAnchors = new Map();
+  for (const asset of BENCHMARK_ASSETS) {
+    const parsed = sparkData
+      ? parseSparkRow(sparkData[asset.symbol], asset.fallbackVolPct, Boolean(asset.isYield))
+      : null;
+    if (parsed) {
+      parsedBySymbol.set(asset.symbol, parsed);
+      if (['^GSPC', 'CL=F', 'GC=F', '^TNX', 'DX-Y.NYB'].includes(asset.symbol)) {
+        nextAnchors.set(asset.symbol, parsed.returnMap);
+      }
+    }
+  }
+  if (nextAnchors.size > 0) {
+    anchorReturnMaps = nextAnchors;
+  }
+
   let liveCount = 0;
   const quotes = BENCHMARK_ASSETS.map((asset) => {
-    const parsed = sparkData ? parseSparkRow(sparkData[asset.symbol], asset.fallbackVolPct) : null;
+    const parsed = parsedBySymbol.get(asset.symbol);
     if (parsed) {
       liveCount++;
+      const empirical = buildEmpiricalMetrics(parsed.returnMap, parsed.closes, asset.fallbackVolPct);
       return {
         symbol: asset.symbol,
         name: asset.name,
@@ -455,9 +562,10 @@ export async function getLiveMarkets() {
         price: parsed.price,
         change1dPct: parsed.change1dPct,
         change1mPct: parsed.change1mPct,
-        annualizedVolPct: parsed.annualizedVolPct,
+        annualizedVolPct: empirical.vol3mPct,
         sparkline: parsed.sparkline,
         marketTime: parsed.marketTime,
+        empirical,
       };
     }
 
@@ -485,7 +593,7 @@ export async function getLiveMarkets() {
 
   const payload = {
     fetchedAt: new Date().toISOString(),
-    source: 'Yahoo Finance (v8 batch spark API)',
+    source: 'Yahoo Finance (v8 1Y daily batch spark API)',
     liveCount,
     totalCount: quotes.length,
     quotes,
@@ -503,6 +611,11 @@ export async function lookupMarketSymbol(rawQuery) {
     return { error: 'Please enter a ticker symbol (e.g. NVDA, TSM, XOM, GLD, LMT).', quote: null };
   }
 
+  // Ensure anchor return maps are populated so custom tickers get real empirical 1Y betas & correlations
+  if (anchorReturnMaps.size === 0) {
+    await getLiveMarkets().catch(() => undefined);
+  }
+
   const cacheKey = cleaned.toUpperCase();
   const cached = symbolCache.get(cacheKey);
   if (cached && Date.now() - cached.ts < SYMBOL_TTL_MS) {
@@ -515,14 +628,16 @@ export async function lookupMarketSymbol(rawQuery) {
   const benchmarkMatch = BENCHMARK_ASSETS.find(
     (b) => b.symbol.toUpperCase() === candidateSymbol.toUpperCase()
   );
+  const isYield = Boolean(benchmarkMatch?.isYield || /^\^(TNX|TYX|FVX|IRX)$/i.test(candidateSymbol));
 
   try {
-    const chart = await fetchYahooChartSingle(candidateSymbol);
+    const chart = await fetchYahooChartSingle(candidateSymbol, isYield);
     const quoteType = searchMeta?.quoteType || chart.instrumentType || '';
     const sector = benchmarkMatch?.sector || searchMeta?.sector || quoteType || 'Equity';
     const industry = benchmarkMatch?.industry || searchMeta?.industry || '';
     const assetClass =
       benchmarkMatch?.assetClass || inferAssetClass(quoteType, chart.symbol, sector, industry);
+    const empirical = buildEmpiricalMetrics(chart.returnMap, chart.closes, chart.annualizedVolPct);
 
     const quote = {
       symbol: chart.symbol,
@@ -534,15 +649,16 @@ export async function lookupMarketSymbol(rawQuery) {
       exchange: searchMeta?.exchange || chart.exchange || '',
       sector,
       industry,
-      isYield: Boolean(benchmarkMatch?.isYield || /^\^(TNX|TYX|FVX|IRX)$/i.test(chart.symbol)),
+      isYield,
       isCustom: !benchmarkMatch,
       isLive: true,
       price: chart.price,
       change1dPct: chart.change1dPct,
       change1mPct: chart.change1mPct,
-      annualizedVolPct: chart.annualizedVolPct,
+      annualizedVolPct: empirical.vol3mPct,
       sparkline: chart.sparkline,
       marketTime: chart.marketTime,
+      empirical,
     };
 
     symbolCache.set(cacheKey, { ts: Date.now(), quote });

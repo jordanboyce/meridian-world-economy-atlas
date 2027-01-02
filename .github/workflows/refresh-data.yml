@@ -1,0 +1,65 @@
+name: Refresh Economic Data
+
+on:
+  schedule:
+    # Weekly on Mondays at 06:00 UTC
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Fetch & verify live World Bank, IMF & UN Comtrade datasets
+        run: npm run fetch-data
+
+      - name: Run integrity, unit tests & production build
+        run: |
+          npm run lint
+          npm test
+          npm run build
+
+      - name: Check for dataset updates
+        id: diff
+        run: |
+          if git diff --quiet src/data/generated/world-economy.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open or update refresh PR
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BRANCH="data/weekly-refresh"
+          git config user.name "meridian-data-bot[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add src/data/generated/world-economy.json
+          git commit -m "Refresh World Bank, IMF WEO, and UN Comtrade dataset"
+          git push --force origin "$BRANCH"
+          if ! gh pr list --head "$BRANCH" --state open --json number --jq 'length' | grep -q '^1$'; then
+            gh pr create \
+              --title "Weekly Economic Data Refresh (World Bank / IMF / UN Comtrade)" \
+              --body "Automated refresh via \`npm run fetch-data\`. All integrity gates, WB-vs-IMF reconciliation checks, lint, unit tests, and build passed." \
+              --base main \
+              --head "$BRANCH"
+          fi

@@ -17,7 +17,10 @@ import {
   buildSupplyGraph,
   computeGlobalGraphAnalytics,
 } from './engine/graphAnalytics';
-import { runMarketProbabilisticSimulation } from './engine/marketSimulator';
+import {
+  type MarketAssumptionOverrides,
+  runMarketProbabilisticSimulation,
+} from './engine/marketSimulator';
 import { runLivePriorMonteCarlo } from './engine/probabilistic';
 import { EMPTY_SIMULATION, hasActiveShock, runSimulation } from './engine/simulator';
 import { mergeWhatIfIntoConfig } from './engine/whatIfRouter';
@@ -71,6 +74,10 @@ export function App() {
 
   const [simConfig, setSimConfig] = useState<SimulationConfig>(initialSim.config);
   const [mcOptions, setMcOptions] = useState<MonteCarloOptions>(DEFAULT_MC_OPTIONS);
+  const [marketOverrides, setMarketOverrides] = useState<MarketAssumptionOverrides>({
+    empiricalBetaScale: 1.0,
+    structuralShockScale: 1.0,
+  });
   const [riskDisplayMode, setRiskDisplayMode] = useState<RiskDisplayMode>('median');
   const [livePriorSignals, setLivePriorSignals] = useState<LivePriorSignal[] | null>(null);
   const [lastWhatIf, setLastWhatIf] = useState<WhatIfResolution | null>(null);
@@ -101,9 +108,10 @@ export function App() {
         simConfig,
         simulation,
         probabilistic,
-        mcOptions
+        mcOptions,
+        marketOverrides
       ),
-    [liveMarkets.quotes, simConfig, simulation, probabilistic, mcOptions]
+    [liveMarkets.quotes, simConfig, simulation, probabilistic, mcOptions, marketOverrides]
   );
 
   const supplyGraph = useMemo(
@@ -722,6 +730,8 @@ export function App() {
           simulation={simulation}
           marketSim={marketSim}
           mcOptions={mcOptions}
+          marketOverrides={marketOverrides}
+          onChangeMarketOverrides={setMarketOverrides}
           isLoadingQuotes={liveMarkets.isLoading}
           isAddingSymbol={liveMarkets.isAddingSymbol}
           lookupError={liveMarkets.lookupError}
@@ -746,7 +756,18 @@ export function App() {
         />
       )}
 
-      {activeTab === 'sources' && <SourcesView />}
+      {activeTab === 'sources' && (
+        <SourcesView
+          simulation={simulation}
+          probabilistic={probabilistic}
+          onApplyBacktestConfig={(cfg) => {
+            setLivePriorSignals(null);
+            setSimConfig({ ...cfg, activePresetId: null });
+            setLens('shock');
+            setActiveTab('markets');
+          }}
+        />
+      )}
     </div>
   );
 }

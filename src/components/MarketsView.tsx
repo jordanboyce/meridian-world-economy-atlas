@@ -2,17 +2,23 @@ import React, { useMemo, useState } from 'react';
 import {
   Activity,
   Briefcase,
+  Download,
   Plus,
   RefreshCw,
   RotateCcw,
   ShieldAlert,
+  SlidersHorizontal,
   Sparkles,
   TrendingDown,
   TrendingUp,
   X,
 } from 'lucide-react';
+import { WORLD_ECONOMY_DATA } from '../data/dataset';
 import { SCENARIO_PRESETS } from '../data/reference/scenarios';
-import { runPortfolioStressTest } from '../engine/marketSimulator';
+import {
+  type MarketAssumptionOverrides,
+  runPortfolioStressTest,
+} from '../engine/marketSimulator';
 import type {
   AssetProbabilisticForecast,
   GlobalSimulationResult,
@@ -28,6 +34,10 @@ import type {
   WhatIfCatalogMatch,
   WhatIfResolution,
 } from '../types/economy';
+import {
+  downloadMarketsAuditCsv,
+  downloadMarketsAuditJson,
+} from '../utils/exportAudit';
 import { formatPct } from '../utils/format';
 import { WhatIfOmnibar } from './WhatIfOmnibar';
 
@@ -36,6 +46,8 @@ interface MarketsViewProps {
   simulation: GlobalSimulationResult;
   marketSim: MarketSimulationResult;
   mcOptions: MonteCarloOptions;
+  marketOverrides: MarketAssumptionOverrides;
+  onChangeMarketOverrides: (next: MarketAssumptionOverrides) => void;
   isLoadingQuotes: boolean;
   isAddingSymbol: boolean;
   lookupError: string | null;
@@ -369,6 +381,8 @@ export const MarketsView: React.FC<MarketsViewProps> = ({
   simulation,
   marketSim,
   mcOptions,
+  marketOverrides,
+  onChangeMarketOverrides,
   isLoadingQuotes,
   isAddingSymbol,
   lookupError,
@@ -460,6 +474,9 @@ export const MarketsView: React.FC<MarketsViewProps> = ({
   };
 
   const customCount = marketSim.forecasts.filter((f) => f.quote.isCustom).length;
+  const overridesModified =
+    Math.abs((marketOverrides.empiricalBetaScale ?? 1) - 1) > 0.01 ||
+    Math.abs((marketOverrides.structuralShockScale ?? 1) - 1) > 0.01;
 
   return (
     <main className="page-scroll-view" id="markets-pra-view">
@@ -479,7 +496,7 @@ export const MarketsView: React.FC<MarketsViewProps> = ({
               </span>
             </div>
             <p className="page-lead" style={{ margin: '6px 0 0', fontSize: 12.5 }}>
-              Live spot prices &amp; 3-month realized volatility coupled directly to MERIDIAN’s macro shocks and Monte Carlo Probabilistic Risk Assessment ({marketSim.iterations} correlated paths).
+              Live spot prices &amp; 1-year empirical Yahoo regressions coupled to MERIDIAN’s macro shocks and Monte Carlo PRA ({marketSim.iterations} correlated paths).
             </p>
           </div>
 
@@ -487,11 +504,31 @@ export const MarketsView: React.FC<MarketsViewProps> = ({
             <button
               type="button"
               className="secondary-btn"
+              onClick={() => downloadMarketsAuditCsv(marketSim, simConfig)}
+              disabled={marketSim.forecasts.length === 0}
+              title="Download CSV with live/fallback status, 1Y empirical betas, P10/P50/P90/CVaR, and drivers"
+            >
+              <Download size={12} /> CSV Audit
+            </button>
+            <button
+              type="button"
+              className="secondary-btn"
+              onClick={() =>
+                downloadMarketsAuditJson(marketSim, simConfig, simulation, WORLD_ECONOMY_DATA)
+              }
+              disabled={marketSim.forecasts.length === 0}
+              title="Download full JSON audit bundle including dataset SHA-256 and active scenario parameters"
+            >
+              <Download size={12} /> JSON
+            </button>
+            <button
+              type="button"
+              className="secondary-btn"
               onClick={onRefreshMarkets}
               disabled={isLoadingQuotes}
               title={fetchedAt ? `Last updated ${new Date(fetchedAt).toLocaleTimeString()}` : 'Refresh live Yahoo Finance quotes'}
             >
-              <RefreshCw size={12} /> Refresh Quotes
+              <RefreshCw size={12} /> Refresh
             </button>
             <button type="button" className="secondary-btn" onClick={onOpenMap}>
               Back to Map
@@ -781,6 +818,14 @@ export const MarketsView: React.FC<MarketsViewProps> = ({
                               <div className="markets-sym-line">
                                 <span className="mono markets-sym">{f.quote.symbol}</span>
                                 <span className="markets-short">{f.quote.shortName}</span>
+                                {!f.quote.isLive && (
+                                  <span
+                                    className="markets-fallback-pill mono"
+                                    title="Live Yahoo quote temporarily unavailable; displaying static reference price"
+                                  >
+                                    FALLBACK
+                                  </span>
+                                )}
                                 {f.quote.isCustom && (
                                   <button
                                     type="button"
@@ -797,6 +842,9 @@ export const MarketsView: React.FC<MarketsViewProps> = ({
                               </div>
                               <div className="markets-sub-meta">
                                 {f.quote.sector} · Vol {f.quote.annualizedVolPct.toFixed(0)}%
+                                {f.quote.empirical?.betaToSpx !== null &&
+                                  f.quote.empirical?.betaToSpx !== undefined &&
+                                  ` · β ${f.quote.empirical.betaToSpx.toFixed(2)}`}
                               </div>
                             </div>
                           </div>
@@ -872,9 +920,23 @@ export const MarketsView: React.FC<MarketsViewProps> = ({
               <section className="markets-detail-card" id="selected-asset-pra-card">
                 <div className="markets-detail-head">
                   <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                       <span className="mono" style={{ fontSize: 14, fontWeight: 700, color: '#eef0ea' }}>
                         {selectedForecast.quote.symbol}
+                      </span>
+                      <span
+                        className="mono"
+                        style={{
+                          fontSize: 9.5,
+                          padding: '2px 5px',
+                          borderRadius: 999,
+                          background: selectedForecast.quote.isLive
+                            ? 'rgba(56, 196, 141, 0.14)'
+                            : 'rgba(224, 169, 67, 0.18)',
+                          color: selectedForecast.quote.isLive ? '#38c48d' : '#e0a943',
+                        }}
+                      >
+                        {selectedForecast.quote.isLive ? 'LIVE · YAHOO' : 'FALLBACK · STALE'}
                       </span>
                       <span className="info-tag" style={{ fontSize: 10 }}>
                         {selectedForecast.factorProfileLabel}
@@ -970,7 +1032,7 @@ export const MarketsView: React.FC<MarketsViewProps> = ({
                   </div>
                 </div>
 
-                {/* Top Transmission Drivers */}
+                {/* Top Transmission Drivers with Basis Provenance */}
                 <div style={{ marginTop: 12 }}>
                   <div className="metric-cell-label" style={{ marginBottom: 6 }}>
                     Primary Macro-to-Market Drivers
@@ -978,12 +1040,20 @@ export const MarketsView: React.FC<MarketsViewProps> = ({
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                     {selectedForecast.topDrivers.map((d, idx) => (
                       <div key={idx} className="markets-driver-row">
-                        <span style={{ fontSize: 11.5, color: '#cbd6e0' }}>{d.label}</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 5, minWidth: 0 }}>
+                          {d.basis && (
+                            <span className={`markets-basis-pill basis-${d.basis}`}>
+                              {d.basis === 'empirical' ? 'EMP' : d.basis === 'reflexive' ? 'RFLX' : 'MOD'}
+                            </span>
+                          )}
+                          <span style={{ fontSize: 11.5, color: '#cbd6e0' }}>{d.label}</span>
+                        </div>
                         <span
                           className="mono"
                           style={{
                             fontSize: 11,
                             fontWeight: 600,
+                            flexShrink: 0,
                             color:
                               d.impactPct > 0
                                 ? '#38c48d'
@@ -998,6 +1068,128 @@ export const MarketsView: React.FC<MarketsViewProps> = ({
                     ))}
                   </div>
                 </div>
+
+                {/* Inspect & Override Empirical / Structural Assumptions */}
+                <details className="clean-details" style={{ marginTop: 10 }} open={overridesModified}>
+                  <summary>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                      <SlidersHorizontal size={11} color="#4cc9b0" />
+                      Inspect 1Y Empirical Regressions &amp; Override Assumptions
+                      {overridesModified && (
+                        <span className="mono" style={{ color: '#e0a943', fontSize: 9.5 }}>
+                          (Custom)
+                        </span>
+                      )}
+                    </span>
+                  </summary>
+                  <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {selectedForecast.quote.empirical ? (
+                      <div className="markets-empirical-grid mono">
+                        <div>
+                          <span className="emp-k">1Y Sample</span>
+                          <span className="emp-v">{selectedForecast.quote.empirical.sampleDays}d</span>
+                        </div>
+                        <div>
+                          <span className="emp-k">Vol 3M / 1Y</span>
+                          <span className="emp-v">
+                            {selectedForecast.quote.empirical.vol3mPct}% / {selectedForecast.quote.empirical.vol1yPct}%
+                          </span>
+                        </div>
+                        <div>
+                          <span className="emp-k">SPX β / ρ</span>
+                          <span className="emp-v">
+                            {selectedForecast.quote.empirical.betaToSpx ?? '—'} / {selectedForecast.quote.empirical.corrToSpx ?? '—'}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="emp-k">Oil / Gold ρ</span>
+                          <span className="emp-v">
+                            {selectedForecast.quote.empirical.corrToOil ?? '—'} / {selectedForecast.quote.empirical.corrToGold ?? '—'}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="emp-k">10Y / DXY ρ</span>
+                          <span className="emp-v">
+                            {selectedForecast.quote.empirical.corrToYield10y ?? '—'} / {selectedForecast.quote.empirical.corrToDxy ?? '—'}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="emp-k">Emp / Struct</span>
+                          <span className="emp-v">
+                            {formatShift(selectedForecast, selectedForecast.empiricalBetaComponentPct)} /{' '}
+                            {formatShift(selectedForecast, selectedForecast.structuralOverlayComponentPct)}
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div style={{ fontSize: 10.5, color: '#9bb0c2' }}>
+                        1Y empirical regression unavailable for fallback quote; using structural factor profile.
+                      </div>
+                    )}
+
+                    <div className="markets-override-box">
+                      <div className="slider-label-row" style={{ fontSize: 10.5, color: '#cbd6e0' }}>
+                        <span>Empirical Market-Beta Scale</span>
+                        <span className="mono" style={{ color: '#4cc9b0' }}>
+                          {(marketOverrides.empiricalBetaScale ?? 1).toFixed(2)}×
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0.5}
+                        max={1.8}
+                        step={0.05}
+                        value={marketOverrides.empiricalBetaScale ?? 1}
+                        onChange={(e) =>
+                          onChangeMarketOverrides({
+                            ...marketOverrides,
+                            empiricalBetaScale: Number(e.target.value),
+                          })
+                        }
+                        style={{ width: '100%', accentColor: '#4cc9b0' }}
+                        aria-label="Empirical market beta scale override"
+                      />
+
+                      <div className="slider-label-row" style={{ fontSize: 10.5, color: '#cbd6e0', marginTop: 6 }}>
+                        <span>Structural Shock Overlay Scale</span>
+                        <span className="mono" style={{ color: '#e0a943' }}>
+                          {(marketOverrides.structuralShockScale ?? 1).toFixed(2)}×
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0.5}
+                        max={1.8}
+                        step={0.05}
+                        value={marketOverrides.structuralShockScale ?? 1}
+                        onChange={(e) =>
+                          onChangeMarketOverrides({
+                            ...marketOverrides,
+                            structuralShockScale: Number(e.target.value),
+                          })
+                        }
+                        style={{ width: '100%', accentColor: '#e0a943' }}
+                        aria-label="Structural shock overlay scale override"
+                      />
+
+                      {overridesModified && (
+                        <button
+                          type="button"
+                          className="reset-btn"
+                          style={{ marginTop: 6 }}
+                          onClick={() =>
+                            onChangeMarketOverrides({
+                              empiricalBetaScale: 1.0,
+                              structuralShockScale: 1.0,
+                            })
+                          }
+                        >
+                          <RotateCcw size={10} /> Reset to Calibrated 1.00×
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </details>
               </section>
             )}
 

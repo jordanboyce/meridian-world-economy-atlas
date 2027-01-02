@@ -12,6 +12,7 @@
  * and critical resource profiles, and outputs src/data/generated/world-economy.json.
  */
 
+import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -235,7 +236,7 @@ const TWN_STRUCTURAL_FALLBACK = {
   co2PerCapitaTons: 11.4,
 };
 
-async function fetchJson(url, retries = 3) {
+async function fetchJson(url, retries = 4) {
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
       const res = await fetch(url, {
@@ -247,7 +248,12 @@ async function fetchJson(url, retries = 3) {
       });
       if (!res.ok) {
         if (attempt < retries && (res.status === 429 || res.status >= 500)) {
-          await new Promise((r) => setTimeout(r, 800 * attempt));
+          const retryAfterSec = Number(res.headers.get('retry-after') || 0);
+          const backoffMs =
+            retryAfterSec > 0
+              ? Math.min(12000, retryAfterSec * 1000)
+              : Math.min(12000, 1600 * Math.pow(2, attempt - 1) + Math.floor(Math.random() * 450));
+          await new Promise((r) => setTimeout(r, backoffMs));
           continue;
         }
         throw new Error(`HTTP ${res.status} for ${url}`);
@@ -255,9 +261,30 @@ async function fetchJson(url, retries = 3) {
       return await res.json();
     } catch (err) {
       if (attempt === retries) throw err;
-      await new Promise((r) => setTimeout(r, 900 * attempt));
+      const backoffMs = Math.min(10000, 1200 * Math.pow(2, attempt - 1));
+      await new Promise((r) => setTimeout(r, backoffMs));
     }
   }
+}
+
+async function loadPreviousVerifiedComtrade() {
+  const prevByIso3 = new Map();
+  try {
+    const raw = await fs.readFile(OUTPUT_PATH, 'utf8');
+    const parsed = JSON.parse(raw);
+    for (const c of parsed?.countries || []) {
+      if (Array.isArray(c.comtradeCommodities) && c.comtradeCommodities.length > 0) {
+        const map = new Map();
+        for (const item of c.comtradeCommodities) {
+          if (item?.hsCode) map.set(String(item.hsCode), item);
+        }
+        if (map.size > 0) prevByIso3.set(c.iso3, map);
+      }
+    }
+  } catch {
+    // No previous dataset on disk yet
+  }
+  return prevByIso3;
 }
 
 async function fetchWorldBankCountries() {
@@ -353,13 +380,15 @@ async function fetchImfIndicator(key, code) {
   return { key, code, data: result };
 }
 
-async function fetchComtradeCommodities() {
+async function fetchComtradeCommodities(prevVerifiedByIso3) {
   console.log('→ Fetching live UN Comtrade HS-chapter commodity trade flows...');
   const hsList = Object.keys(HS_CHAPTERS).join(',');
   const byIso3 = new Map();
+  const liveHubs = new Set();
+  const preservedHubs = new Set();
   let totalRecords = 0;
 
-  // Batch reporters in chunks of 5 to respect public preview API limits politely
+  // Batch reporters in chunks of 5 with polite spacing & exponential backoff
   const chunks = [];
   for (let i = 0; i < COMTRADE_REPORTERS.length; i += 5) {
     chunks.push(COMTRADE_REPORTERS.slice(i, i + 5));
@@ -372,7 +401,7 @@ async function fetchComtradeCommodities() {
     for (const period of ['2024', '2023']) {
       try {
         const url = `${COMTRADE_BASE}?reporterCode=${reporterCodes}&period=${period}&cmdCode=${hsList}&flowCode=X,M&partnerCode=0&partner2Code=0&motCode=0&customsCode=C00`;
-        const json = await fetchJson(url, 2);
+        const json = await fetchJson(url, 4);
         if (Array.isArray(json?.data) && json.data.length > 0) {
           records = json.data;
           break;
@@ -391,6 +420,7 @@ async function fetchComtradeCommodities() {
       const val = Number(rec.primaryValue ?? rec.fobvalue ?? rec.cifvalue ?? 0);
       if (!Number.isFinite(val) || val <= 0) continue;
 
+      liveHubs.add(iso3);
       if (!byIso3.has(iso3)) byIso3.set(iso3, new Map());
       const map = byIso3.get(iso3);
       if (!map.has(hs)) {
@@ -407,11 +437,24 @@ async function fetchComtradeCommodities() {
       if (rec.flowCode === 'X') entry.exportsUsd = Math.max(entry.exportsUsd, val);
       if (rec.flowCode === 'M') entry.importsUsd = Math.max(entry.importsUsd, val);
     }
-    await new Promise((r) => setTimeout(r, 1400));
+
+    // Preserve last-known-good Comtrade records for any reporter in this chunk that missed live fetch
+    for (const reporter of chunk) {
+      if (!byIso3.has(reporter.iso3) && prevVerifiedByIso3.has(reporter.iso3)) {
+        const prevMap = prevVerifiedByIso3.get(reporter.iso3);
+        byIso3.set(reporter.iso3, prevMap);
+        preservedHubs.add(reporter.iso3);
+        totalRecords += prevMap.size * 2;
+      }
+    }
+
+    await new Promise((r) => setTimeout(r, 2200));
   }
 
-  console.log(`  ✓ ${totalRecords} live UN Comtrade HS-chapter records fetched across ${byIso3.size} economies`);
-  return { byIso3, totalRecords };
+  console.log(
+    `  ✓ ${totalRecords} UN Comtrade HS-chapter records ready across ${byIso3.size} economies (${liveHubs.size} live, ${preservedHubs.size} preserved verified)`
+  );
+  return { byIso3, totalRecords, liveHubs, preservedHubs };
 }
 
 function clamp(v, min, max) {
@@ -601,8 +644,14 @@ async function main() {
   }
   console.log(`  ✓ IMF WEO series fetched (debt coverage: ${imfResults.debtToGdpPct?.size || 0} countries)`);
 
-  // 3. Fetch UN Comtrade HS chapters
-  const { byIso3: comtradeByIso3, totalRecords: comtradeRecordsFetched } = await fetchComtradeCommodities();
+  // 3. Fetch UN Comtrade HS chapters (preserving last-verified hubs on transient 429)
+  const prevVerifiedComtrade = await loadPreviousVerifiedComtrade();
+  const {
+    byIso3: comtradeByIso3,
+    totalRecords: comtradeRecordsFetched,
+    liveHubs: comtradeLiveHubs,
+    preservedHubs: comtradePreservedHubs,
+  } = await fetchComtradeCommodities(prevVerifiedComtrade);
 
   // Load canonical chokepoint and critical resource reference modules via native Node 22 TS support
   const { MARITIME_CHOKEPOINTS, CHOKEPOINT_COUNTRY_EXPOSURE } = await import(
@@ -632,8 +681,13 @@ async function main() {
     }
   }
 
-  // Assemble all countries
+  // Assemble all countries with cross-source World Bank vs. IMF reconciliation
   const countries = [];
+  let reconciledCountriesCount = 0;
+  let divergentCountriesCount = 0;
+  let singleSourceCountriesCount = 0;
+  const allDivergences = [];
+
   for (const [iso3, meta] of countryRegistry.entries()) {
     const numericPadded = meta.numericId ? String(meta.numericId).padStart(3, '0') : '';
     const getWb = (k) => wbResults[k]?.get(iso3) || null;
@@ -656,6 +710,7 @@ async function main() {
     const imfCa = getImf('currentAccountPctGdp');
     const wbUnemp = getWb('unemploymentPct');
     const imfUnemp = getImf('unemploymentPct');
+    const imfDebt = getImf('debtToGdpPct');
 
     const isTaiwan = iso3 === 'TWN';
 
@@ -668,7 +723,7 @@ async function main() {
       inflationPct: wbCpi?.value ?? imfCpi?.value ?? null,
       inflationSource: wbCpi ? 'worldbank' : imfCpi ? 'imf' : null,
       unemploymentPct: wbUnemp?.value ?? imfUnemp?.value ?? null,
-      debtToGdpPct: getImf('debtToGdpPct')?.value ?? null,
+      debtToGdpPct: imfDebt?.value ?? null,
       currentAccountPctGdp: wbCa?.value ?? imfCa?.value ?? null,
       reservesUsd: getWb('reservesUsd')?.value ?? (isTaiwan ? TWN_STRUCTURAL_FALLBACK.reservesUsd : null),
       tradePctGdp: getWb('tradePctGdp')?.value ?? (isTaiwan ? TWN_STRUCTURAL_FALLBACK.tradePctGdp : null),
@@ -693,6 +748,107 @@ async function main() {
       healthSpendPctGdp: getWb('healthSpendPctGdp')?.value ?? (isTaiwan ? TWN_STRUCTURAL_FALLBACK.healthSpendPctGdp : null),
       arableLandPct: getWb('arableLandPct')?.value ?? (isTaiwan ? TWN_STRUCTURAL_FALLBACK.arableLandPct : null),
       co2PerCapitaTons: getWb('co2PerCapitaTons')?.value ?? (isTaiwan ? TWN_STRUCTURAL_FALLBACK.co2PerCapitaTons : null),
+    };
+
+    // Cross-source WB vs IMF reconciliation
+    const discrepancies = [];
+    let overlapCount = 0;
+
+    if (wbGdp && imfGdp && wbGdp.value > 0 && imfGdp.value > 0) {
+      overlapCount++;
+      const wbB = wbGdp.value / 1e9;
+      const imfB = imfGdp.value;
+      const relPct = Math.abs(wbB - imfB) / Math.max(wbB, imfB) * 100;
+      if (relPct >= 15) {
+        discrepancies.push({
+          metric: 'Nominal GDP',
+          wbValue: Number(wbB.toFixed(1)),
+          wbYear: wbGdp.year,
+          imfValue: Number(imfB.toFixed(1)),
+          imfYear: imfGdp.year,
+          delta: Number(relPct.toFixed(1)),
+          unit: '%',
+        });
+      }
+    }
+    if (wbGrowth && imfGrowth) {
+      overlapCount++;
+      const delta = Math.abs(wbGrowth.value - imfGrowth.value);
+      if (delta >= 2.0) {
+        discrepancies.push({
+          metric: 'Real GDP Growth',
+          wbValue: Number(wbGrowth.value.toFixed(1)),
+          wbYear: wbGrowth.year,
+          imfValue: Number(imfGrowth.value.toFixed(1)),
+          imfYear: imfGrowth.year,
+          delta: Number(delta.toFixed(1)),
+          unit: 'pp',
+        });
+      }
+    }
+    if (wbCpi && imfCpi) {
+      overlapCount++;
+      const delta = Math.abs(wbCpi.value - imfCpi.value);
+      if (delta >= 2.5) {
+        discrepancies.push({
+          metric: 'CPI Inflation',
+          wbValue: Number(wbCpi.value.toFixed(1)),
+          wbYear: wbCpi.year,
+          imfValue: Number(imfCpi.value.toFixed(1)),
+          imfYear: imfCpi.year,
+          delta: Number(delta.toFixed(1)),
+          unit: 'pp',
+        });
+      }
+    }
+    if (wbUnemp && imfUnemp) {
+      overlapCount++;
+      const delta = Math.abs(wbUnemp.value - imfUnemp.value);
+      if (delta >= 2.5) {
+        discrepancies.push({
+          metric: 'Unemployment',
+          wbValue: Number(wbUnemp.value.toFixed(1)),
+          wbYear: wbUnemp.year,
+          imfValue: Number(imfUnemp.value.toFixed(1)),
+          imfYear: imfUnemp.year,
+          delta: Number(delta.toFixed(1)),
+          unit: 'pp',
+        });
+      }
+    }
+
+    const reconciledStatus =
+      overlapCount === 0
+        ? 'single_source'
+        : discrepancies.length > 0
+          ? 'divergent'
+          : 'verified';
+
+    if (reconciledStatus === 'verified') reconciledCountriesCount++;
+    else if (reconciledStatus === 'divergent') divergentCountriesCount++;
+    else singleSourceCountriesCount++;
+
+    for (const d of discrepancies) {
+      allDivergences.push({
+        iso3,
+        countryName: meta.name,
+        ...d,
+      });
+    }
+
+    const sourceAudit = {
+      gdpSource: wbGdp ? 'worldbank' : imfGdp ? 'imf' : null,
+      gdpYear,
+      growthYear: wbGrowth?.year ?? imfGrowth?.year ?? null,
+      inflationYear: wbCpi?.year ?? imfCpi?.year ?? null,
+      debtYear: imfDebt?.year ?? null,
+      reconciledStatus,
+      wbVsImfDiscrepancies: discrepancies,
+      comtradeStatus: comtradeLiveHubs.has(iso3)
+        ? 'live'
+        : comtradePreservedHubs.has(iso3)
+          ? 'preserved_verified'
+          : 'not_hub',
     };
 
     const importCoverMonths =
@@ -752,6 +908,7 @@ async function main() {
       comtradeCommodities,
       chokepointExposure,
       resourceRoles: resourceRolesByCountry.get(iso3) || [],
+      sourceAudit,
     });
   }
 
@@ -777,6 +934,75 @@ async function main() {
   });
 
   const mappedOnAtlas = countries.filter((c) => atlasNumericIds.has(c.numericId)).length;
+  const negativeGdpCount = countries.filter(
+    (c) => c.metrics.gdpUsd !== null && (!Number.isFinite(c.metrics.gdpUsd) || c.metrics.gdpUsd <= 0)
+  ).length;
+  const stabilityOutOfRange = countries.filter(
+    (c) => !Number.isFinite(c.stabilityScore) || c.stabilityScore < 0 || c.stabilityScore > 100
+  ).length;
+  const majorEconomiesPresent = ['USA', 'CHN', 'DEU', 'JPN', 'IND', 'GBR', 'TWN'].every((iso) =>
+    countries.some((c) => c.iso3 === iso && (c.metrics.gdpUsd ?? 0) > 1e11)
+  );
+
+  const integrityChecks = [
+    {
+      id: 'country_coverage',
+      label: 'Global Economy Coverage (≥200 economies)',
+      passed: countries.length >= 200 && mappedOnAtlas >= 165,
+      detail: `${countries.length} economies indexed (${mappedOnAtlas} matched to Natural Earth 110m geometry)`,
+    },
+    {
+      id: 'major_economies',
+      label: 'Major Economic Hubs Validated (USA, CHN, DEU, JPN, IND, GBR, TWN)',
+      passed: majorEconomiesPresent,
+      detail: majorEconomiesPresent ? 'All 7 anchor hubs have positive verified GDP' : 'Missing anchor hub GDP',
+    },
+    {
+      id: 'numeric_sanity',
+      label: 'Numeric Integrity (Zero NaN / Negative GDP / Out-of-Range Scores)',
+      passed: negativeGdpCount === 0 && stabilityOutOfRange === 0,
+      detail: `${negativeGdpCount} invalid GDP records · ${stabilityOutOfRange} out-of-range stability scores`,
+    },
+    {
+      id: 'comtrade_hubs',
+      label: 'UN Comtrade Commodity Hub Continuity (≥24 trade hubs)',
+      passed: comtradeByIso3.size >= 24 && comtradeRecordsFetched >= 450,
+      detail: `${comtradeByIso3.size} hubs (${comtradeLiveHubs.size} live, ${comtradePreservedHubs.size} preserved verified) · ${comtradeRecordsFetched} records`,
+    },
+    {
+      id: 'wb_imf_reconciliation',
+      label: 'Cross-Source World Bank vs. IMF WEO Reconciliation',
+      passed: reconciledCountriesCount + divergentCountriesCount >= 160,
+      detail: `${reconciledCountriesCount} closely reconciled · ${divergentCountriesCount} flagged divergences · ${singleSourceCountriesCount} single-source`,
+    },
+  ];
+
+  const failedCritical = integrityChecks.filter((ch) => !ch.passed);
+  if (failedCritical.length > 0) {
+    console.error('\n✗ Dataset integrity gate failed:');
+    for (const f of failedCritical) {
+      console.error(`  - ${f.label}: ${f.detail}`);
+    }
+    process.exit(1);
+  }
+
+  // Deterministic SHA-256 fingerprint of core country & corridor data
+  const sha256 = crypto
+    .createHash('sha256')
+    .update(JSON.stringify({ countries, corridors }))
+    .digest('hex')
+    .slice(0, 16);
+
+  const topDivergences = [...allDivergences]
+    .sort((a, b) => {
+      const aGdp = countries.find((c) => c.iso3 === a.iso3)?.metrics.gdpUsd ?? 0;
+      const bGdp = countries.find((c) => c.iso3 === b.iso3)?.metrics.gdpUsd ?? 0;
+      // Weight by economic significance * discrepancy magnitude so major anomalies surface first
+      const scoreA = Math.log10(Math.max(1e9, aGdp)) * a.delta;
+      const scoreB = Math.log10(Math.max(1e9, bGdp)) * b.delta;
+      return scoreB - scoreA;
+    })
+    .slice(0, 10);
 
   const dataset = {
     provenance: {
@@ -813,6 +1039,17 @@ async function main() {
       countryCount: countries.length,
       corridorCount: corridors.length,
       comtradeRecordsFetched,
+      integrity: {
+        sha256,
+        checkedAt: new Date().toISOString(),
+        reconciledCountriesCount,
+        divergentCountriesCount,
+        singleSourceCountriesCount,
+        comtradeLiveHubs: comtradeLiveHubs.size,
+        comtradePreservedHubs: comtradePreservedHubs.size,
+        checks: integrityChecks,
+        topDivergences,
+      },
     },
     countries,
     chokepoints: MARITIME_CHOKEPOINTS,
@@ -824,13 +1061,17 @@ async function main() {
   await fs.writeFile(OUTPUT_PATH, JSON.stringify(dataset, null, 2), 'utf8');
 
   const sizeKb = ((await fs.stat(OUTPUT_PATH)).size / 1024).toFixed(1);
-  console.log(`\n✓ Wrote ${OUTPUT_PATH} (${sizeKb} KB)`);
+  console.log(`\n✓ Wrote ${OUTPUT_PATH} (${sizeKb} KB | SHA-256: ${sha256})`);
+  console.log(`  • Integrity checks: ${integrityChecks.length}/${integrityChecks.length} passed`);
+  console.log(
+    `  • WB vs IMF reconciliation: ${reconciledCountriesCount} verified · ${divergentCountriesCount} flagged divergences · ${singleSourceCountriesCount} single-source`
+  );
   console.log(`  • Countries: ${countries.length} (${mappedOnAtlas} mapped directly to world-atlas)`);
   console.log(`  • Top 5 economies by live GDP:`);
   for (const c of countries.slice(0, 5)) {
     const gdpT = ((c.metrics.gdpUsd ?? 0) / 1e12).toFixed(2);
     console.log(
-      `    - ${c.name} (${c.iso3}): $${gdpT}T (${c.metrics.gdpYear}) | Stability ${c.stabilityScore}/100 | Growth ${c.metrics.gdpGrowthPct?.toFixed(1) ?? 'n/a'}% | Debt ${c.metrics.debtToGdpPct?.toFixed(0) ?? 'n/a'}%`
+      `    - ${c.name} (${c.iso3}): $${gdpT}T (${c.metrics.gdpYear}) | Stability ${c.stabilityScore}/100 | Growth ${c.metrics.gdpGrowthPct?.toFixed(1) ?? 'n/a'}% | Debt ${c.metrics.debtToGdpPct?.toFixed(0) ?? 'n/a'}% | Audit: ${c.sourceAudit.reconciledStatus}`
     );
   }
 }

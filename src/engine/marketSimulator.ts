@@ -655,36 +655,87 @@ function roundForAsset(value: number, quote: MarketQuote): number {
   return Number(floored.toFixed(3));
 }
 
+export interface MarketAssumptionOverrides {
+  /** Multiplier on empirical market-beta sensitivity (0.5..1.8, default 1.0) */
+  empiricalBetaScale?: number;
+  /** Multiplier on direct structural shock overlays (0.5..1.8, default 1.0) */
+  structuralShockScale?: number;
+}
+
 function computeDeterministicDriftAndDrivers(
   quote: MarketQuote,
   profile: FactorProfile,
   simConfig: SimulationConfig,
   simulation: GlobalSimulationResult,
-  impliedRateShiftBps: number
-): { expectedShift: number; drivers: MarketDriverContribution[] } {
+  impliedRateShiftBps: number,
+  spxBaselineShiftPct: number,
+  overrides?: MarketAssumptionOverrides
+): {
+  expectedShift: number;
+  empiricalBetaComponentPct: number;
+  structuralOverlayComponentPct: number;
+  drivers: MarketDriverContribution[];
+} {
   const drivers: MarketDriverContribution[] = [];
   const horizonScale = Math.sqrt(Math.max(1, simConfig.durationMonths) / 12);
+  const empScale = clamp(overrides?.empiricalBetaScale ?? 1.0, 0.4, 2.0);
+  const structScale = clamp(overrides?.structuralShockScale ?? 1.0, 0.4, 2.0);
 
-  // 1. World GDP channel
-  const gdpEffect = simulation.worldGdpDeltaPct * profile.gdpBeta;
-  if (Math.abs(gdpEffect) >= (quote.isYield ? 0.04 : 0.6)) {
-    drivers.push({
-      label: `Global GDP (${simulation.worldGdpDeltaPct >= 0 ? '+' : ''}${simulation.worldGdpDeltaPct.toFixed(1)}%)`,
-      impactPct: Number(gdpEffect.toFixed(2)),
-    });
+  const hasEmpirical =
+    quote.isLive &&
+    quote.empirical &&
+    quote.empirical.sampleDays >= 40 &&
+    typeof quote.empirical.betaToSpx === 'number' &&
+    !quote.isYield &&
+    quote.symbol !== '^GSPC';
+
+  // 1. Systematic market / World GDP channel (empirical 1Y Yahoo SPX beta when available)
+  let empiricalBetaComponent = 0;
+  let gdpEffect = 0;
+  if (hasEmpirical && quote.empirical && typeof quote.empirical.betaToSpx === 'number') {
+    const beta = clamp(quote.empirical.betaToSpx, -2.0, 3.0);
+    // Blend 65% empirical 1Y SPX beta transmission + 35% structural GDP beta so regime shifts still register
+    const empPart = spxBaselineShiftPct * beta * 0.65 * empScale;
+    const structGdpPart = simulation.worldGdpDeltaPct * profile.gdpBeta * 0.35 * structScale;
+    empiricalBetaComponent = empPart;
+    gdpEffect = empPart + structGdpPart;
+    if (Math.abs(empPart) >= 0.6) {
+      drivers.push({
+        label: `1Y Empirical SPX Beta (${beta.toFixed(2)}× · ${quote.empirical.sampleDays}d)`,
+        impactPct: Number(empPart.toFixed(2)),
+        basis: 'empirical',
+      });
+    }
+    if (Math.abs(structGdpPart) >= 0.6) {
+      drivers.push({
+        label: `Structural Global GDP (${simulation.worldGdpDeltaPct >= 0 ? '+' : ''}${simulation.worldGdpDeltaPct.toFixed(1)}%)`,
+        impactPct: Number(structGdpPart.toFixed(2)),
+        basis: 'structural',
+      });
+    }
+  } else {
+    gdpEffect = simulation.worldGdpDeltaPct * profile.gdpBeta * structScale;
+    if (Math.abs(gdpEffect) >= (quote.isYield ? 0.04 : 0.6)) {
+      drivers.push({
+        label: `Global GDP (${simulation.worldGdpDeltaPct >= 0 ? '+' : ''}${simulation.worldGdpDeltaPct.toFixed(1)}%)`,
+        impactPct: Number(gdpEffect.toFixed(2)),
+        basis: 'structural',
+      });
+    }
   }
 
   // 2. Global Inflation channel
-  const cpiEffect = simulation.globalInflationSpikePct * profile.cpiBeta;
+  const cpiEffect = simulation.globalInflationSpikePct * profile.cpiBeta * structScale;
   if (Math.abs(cpiEffect) >= (quote.isYield ? 0.04 : 0.6)) {
     drivers.push({
       label: `Global CPI (${simulation.globalInflationSpikePct >= 0 ? '+' : ''}${simulation.globalInflationSpikePct.toFixed(1)}pp)`,
       impactPct: Number(cpiEffect.toFixed(2)),
+      basis: 'structural',
     });
   }
 
   // 3. Reflexive central-bank policy-rate channel
-  const rateEffect = (impliedRateShiftBps / 100) * profile.rateBeta;
+  const rateEffect = (impliedRateShiftBps / 100) * profile.rateBeta * structScale;
   if (Math.abs(rateEffect) >= (quote.isYield ? 0.04 : 0.6)) {
     drivers.push({
       label:
@@ -692,6 +743,7 @@ function computeDeterministicDriftAndDrivers(
           ? `Policy Rate Tightening (+${Math.round(impliedRateShiftBps)} bps)`
           : `Policy Rate Easing (${Math.round(impliedRateShiftBps)} bps)`,
       impactPct: Number(rateEffect.toFixed(2)),
+      basis: 'reflexive',
     });
   }
 
@@ -702,11 +754,12 @@ function computeDeterministicDriftAndDrivers(
     0,
     1.25
   );
-  const riskOffEffect = stressIntensity * profile.riskOffBeta;
+  const riskOffEffect = stressIntensity * profile.riskOffBeta * (hasEmpirical ? 0.6 : 1.0) * structScale;
   if (Math.abs(riskOffEffect) >= (quote.isYield ? 0.05 : 0.8)) {
     drivers.push({
       label: profile.riskOffBeta >= 0 ? 'Safe-Haven & War-Risk Bid' : 'Risk-Off Multiple Compression',
       impactPct: Number(riskOffEffect.toFixed(2)),
+      basis: 'structural',
     });
   }
 
@@ -716,14 +769,14 @@ function computeDeterministicDriftAndDrivers(
     for (const [iso, beta] of Object.entries(profile.countryBetas)) {
       const cImp = simulation.countryImpacts[iso];
       if (!cImp) continue;
-      // Use incremental deviation from world GDP to avoid double-counting global beta
       const idiosyncraticDelta = cImp.gdpDeltaPct - simulation.worldGdpDeltaPct;
-      const contrib = idiosyncraticDelta * beta * 0.55;
+      const contrib = idiosyncraticDelta * beta * 0.55 * structScale;
       countryTotal += contrib;
       if (Math.abs(contrib) >= (quote.isYield ? 0.05 : 0.9)) {
         drivers.push({
           label: `${iso} Economic Exposure (${cImp.gdpDeltaPct >= 0 ? '+' : ''}${cImp.gdpDeltaPct.toFixed(1)}%)`,
           impactPct: Number(contrib.toFixed(2)),
+          basis: 'structural',
         });
       }
     }
@@ -735,12 +788,13 @@ function computeDeterministicDriftAndDrivers(
     for (const [cpId, coef] of Object.entries(profile.chokepointSensitivity)) {
       const sev = (simConfig.chokepointShocks[cpId] ?? 0) / 100;
       if (sev <= 0) continue;
-      const contrib = sev * coef * Math.min(1.2, 0.75 + horizonScale * 0.35);
+      const contrib = sev * coef * Math.min(1.2, 0.75 + horizonScale * 0.35) * structScale;
       directTotal += contrib;
       if (Math.abs(contrib) >= (quote.isYield ? 0.04 : 0.7)) {
         drivers.push({
           label: `${cpId.replace(/_/g, ' ')} Chokepoint (${Math.round(sev * 100)}%)`,
           impactPct: Number(contrib.toFixed(2)),
+          basis: 'structural',
         });
       }
     }
@@ -750,12 +804,13 @@ function computeDeterministicDriftAndDrivers(
     for (const [resId, coef] of Object.entries(profile.resourceSensitivity)) {
       const sev = (simConfig.resourceShocks[resId] ?? 0) / 100;
       if (sev <= 0) continue;
-      const contrib = sev * coef * Math.min(1.25, 0.75 + horizonScale * 0.4);
+      const contrib = sev * coef * Math.min(1.25, 0.75 + horizonScale * 0.4) * structScale;
       directTotal += contrib;
       if (Math.abs(contrib) >= (quote.isYield ? 0.04 : 0.7)) {
         drivers.push({
           label: `${resId.replace(/_/g, ' ')} Crunch (${Math.round(sev * 100)}%)`,
           impactPct: Number(contrib.toFixed(2)),
+          basis: 'structural',
         });
       }
     }
@@ -765,12 +820,13 @@ function computeDeterministicDriftAndDrivers(
     for (const [techId, coef] of Object.entries(profile.techSensitivity)) {
       const sev = (simConfig.techShifts?.[techId] ?? 0) / 100;
       if (sev <= 0) continue;
-      const contrib = sev * coef * Math.min(1.3, 0.65 + horizonScale * 0.5);
+      const contrib = sev * coef * Math.min(1.3, 0.65 + horizonScale * 0.5) * structScale;
       directTotal += contrib;
       if (Math.abs(contrib) >= (quote.isYield ? 0.04 : 0.7)) {
         drivers.push({
           label: `${techId.replace(/_/g, ' ')} (${Math.round(sev * 100)}%)`,
           impactPct: Number(contrib.toFixed(2)),
+          basis: 'structural',
         });
       }
     }
@@ -791,12 +847,18 @@ function computeDeterministicDriftAndDrivers(
         ? 1.8
         : 0.75;
     const contrib =
-      (quote.isYield ? 0.15 : 6.0) * sev * sign * (quote.symbol === 'CL=F' || quote.symbol === 'ZW=F' ? -sign : 1) * sectorBonus;
+      (quote.isYield ? 0.15 : 6.0) *
+      sev *
+      sign *
+      (quote.symbol === 'CL=F' || quote.symbol === 'ZW=F' ? -sign : 1) *
+      sectorBonus *
+      structScale;
     customTotal += contrib;
     if (Math.abs(contrib) >= (quote.isYield ? 0.05 : 0.9)) {
       drivers.push({
         label: `Custom Event: ${ev.name}`,
         impactPct: Number(contrib.toFixed(2)),
+        basis: 'structural',
       });
     }
   }
@@ -806,15 +868,22 @@ function computeDeterministicDriftAndDrivers(
     ? clamp(rawTotal, -3.2, 4.5)
     : clamp(rawTotal, -68, 135);
 
+  const structuralOverlayComponent = expectedShift - empiricalBetaComponent;
+
   const topDrivers = drivers
     .sort((a, b) => Math.abs(b.impactPct) - Math.abs(a.impactPct))
-    .slice(0, 3)
+    .slice(0, 4)
     .map((d) => ({
       ...d,
       label: d.label.replace(/\b\w/g, (m) => m.toUpperCase()),
     }));
 
-  return { expectedShift, drivers: topDrivers };
+  return {
+    expectedShift,
+    empiricalBetaComponentPct: Number(empiricalBetaComponent.toFixed(2)),
+    structuralOverlayComponentPct: Number(structuralOverlayComponent.toFixed(2)),
+    drivers: topDrivers,
+  };
 }
 
 /**
@@ -826,7 +895,8 @@ export function runMarketProbabilisticSimulation(
   simConfig: SimulationConfig,
   simulation: GlobalSimulationResult,
   probabilistic: ProbabilisticSimulationResult,
-  mcOptions: MonteCarloOptions
+  mcOptions: MonteCarloOptions,
+  overrides?: MarketAssumptionOverrides
 ): MarketSimulationResult {
   const shockActive = hasActiveShock(simConfig) || probabilistic.isLivePriorMode;
   const durationMonths = Math.max(1, simConfig.durationMonths || 6);
@@ -842,6 +912,23 @@ export function runMarketProbabilisticSimulation(
       (mcOptions.enableReflexiveFeedback ? (cbTriggerRate / 100) * 65 : 0)
     : 0;
   const impliedPolicyRateShiftBps = Math.round(clamp(rawRateShiftBps, -250, 350));
+
+  // Compute S&P 500 anchor drift first so empirical SPX betas propagate coherently
+  const spxQuote = quotes.find((q) => q.symbol === '^GSPC');
+  const spxBaselineShiftPct =
+    shockActive && spxQuote
+      ? computeDeterministicDriftAndDrivers(
+          spxQuote,
+          BENCHMARK_PROFILES['^GSPC'],
+          simConfig,
+          simulation,
+          impliedPolicyRateShiftBps,
+          0,
+          overrides
+        ).expectedShift
+      : shockActive
+        ? clamp(simulation.worldGdpDeltaPct * 3.1 - simulation.globalInflationSpikePct * 1.4, -45, 45)
+        : 0;
 
   // Volatility regime amplification (VIX-like stress multiplier)
   const macroStressMagnitude = shockActive
@@ -893,6 +980,7 @@ export function runMarketProbabilisticSimulation(
     r: mcOptions.uncertaintyRegime,
     rf: mcOptions.enableReflexiveFeedback,
     lp: probabilistic.isLivePriorMode,
+    ov: overrides ?? null,
   });
   const sharedRng = createRng(hashSeed(seedKey));
 
@@ -920,17 +1008,31 @@ export function runMarketProbabilisticSimulation(
     const profile = resolveFactorProfile(quote);
     const assetRng = createRng(hashSeed(`${seedKey}::${quote.symbol}`));
 
-    const { expectedShift, drivers } = shockActive
+    const driftResult = shockActive
       ? computeDeterministicDriftAndDrivers(
           quote,
           profile,
           simConfig,
           simulation,
-          impliedPolicyRateShiftBps
+          impliedPolicyRateShiftBps,
+          spxBaselineShiftPct,
+          overrides
         )
-      : { expectedShift: 0, drivers: [] };
+      : {
+          expectedShift: 0,
+          empiricalBetaComponentPct: 0,
+          structuralOverlayComponentPct: 0,
+          drivers: [],
+        };
 
-    const realizedVolPct = clamp(quote.annualizedVolPct || 20, 5, 130);
+    const { expectedShift, empiricalBetaComponentPct, structuralOverlayComponentPct, drivers } =
+      driftResult;
+
+    const realizedVolPct = clamp(
+      quote.empirical ? quote.empirical.vol3mPct * 0.6 + quote.empirical.vol1yPct * 0.4 : quote.annualizedVolPct || 20,
+      5,
+      130
+    );
     const stressedVolPct = Number(
       clamp(realizedVolPct * volatilityRegimeMultiplier, 5, 150).toFixed(1)
     );
@@ -944,8 +1046,18 @@ export function runMarketProbabilisticSimulation(
       ? Math.hypot(gdpSpreadHalf * profile.gdpBeta, cpiSpreadHalf * profile.cpiBeta)
       : Math.hypot(gdpSpreadHalf * profile.gdpBeta * 0.7, cpiSpreadHalf * profile.cpiBeta * 0.7);
 
-    const corr = clamp(profile.commonFactorCorr, 0.15, 0.92);
-    const idioWeight = Math.sqrt(Math.max(0.05, 1 - corr * corr));
+    // Blend live 1Y empirical correlation to S&P 500 with structural correlation when live
+    const usedEmpiricalCalibration = Boolean(
+      quote.isLive && quote.empirical && quote.empirical.sampleDays >= 40 && quote.empirical.corrToSpx !== null
+    );
+    const structuralSignedCorr = profile.commonFactorCorr * profile.commonFactorSign;
+    const blendedSignedCorr =
+      usedEmpiricalCalibration && quote.empirical && quote.empirical.corrToSpx !== null
+        ? clamp(quote.empirical.corrToSpx * 0.7 + structuralSignedCorr * 0.3, -0.92, 0.94)
+        : structuralSignedCorr;
+    const corrAbs = clamp(Math.abs(blendedSignedCorr), 0.12, 0.94);
+    const corrSign = blendedSignedCorr >= 0 ? 1 : -1;
+    const idioWeight = Math.sqrt(Math.max(0.05, 1 - corrAbs * corrAbs));
 
     const returnSamples: number[] = new Array(N);
     const priceSamples: number[] = new Array(N);
@@ -954,10 +1066,10 @@ export function runMarketProbabilisticSimulation(
 
     for (let i = 0; i < N; i++) {
       const idioZ = sampleRegimeZ(assetRng, mcOptions.uncertaintyRegime);
-      const sysZ = commonMarketZ[i] * profile.commonFactorSign;
+      const sysZ = commonMarketZ[i] * corrSign;
       const cpiShockZ = commonCpiZ[i] * (profile.cpiBeta >= 0 ? 1 : -1);
 
-      const combinedZ = corr * (0.78 * sysZ + 0.22 * cpiShockZ) + idioWeight * idioZ;
+      const combinedZ = corrAbs * (0.78 * sysZ + 0.22 * cpiShockZ) + idioWeight * idioZ;
 
       if (quote.isYield) {
         const yieldDelta = clamp(
@@ -968,13 +1080,12 @@ export function runMarketProbabilisticSimulation(
         const projectedYield = clamp(quote.price + yieldDelta, 0.25, 14.0);
         returnSamples[i] = yieldDelta;
         priceSamples[i] = projectedYield;
-        if (yieldDelta >= 0.5) drawdownHits++; // >= +50 bps yield spike (bond selloff)
-        if (yieldDelta <= -0.5) rallyHits++; // >= -50 bps yield drop (bond rally)
+        if (yieldDelta >= 0.5) drawdownHits++;
+        if (yieldDelta <= -0.5) rallyHits++;
       } else {
         const totalVol = Math.hypot(idiosyncraticStd, macroFactorStd);
         const logDrift = Math.log(Math.max(0.15, 1 + expectedShift / 100));
         const sigmaDec = totalVol / 100;
-        // Geometric Brownian / lognormal-with-fat-tails projection ensures prices stay strictly positive
         const logRet = logDrift - 0.35 * sigmaDec * sigmaDec + sigmaDec * combinedZ;
         const pctRet = clamp((Math.exp(logRet) - 1) * 100, -88, 280);
         returnSamples[i] = pctRet;
@@ -997,10 +1108,8 @@ export function runMarketProbabilisticSimulation(
       stdDev: Number(priceDistRaw.stdDev.toFixed(2)),
     };
 
-    // Build 24-month horizon price fan for interactive chart
     const horizonFan: MarketHorizonPoint[] = milestones.map((month) => {
       const mRatio = Math.sqrt(month / durationMonths);
-      // Shocks price in rapidly (front-loaded in financial markets), while vol cone widens with sqrt(t)
       const driftScale =
         month <= durationMonths
           ? Math.pow(month / durationMonths, 0.55)
@@ -1052,13 +1161,18 @@ export function runMarketProbabilisticSimulation(
       probRally10Pct: Math.round((rallyHits / N) * 100),
       stressedVolPct,
       factorProfileLabel: profile.label,
+      effectiveCorrToSpx: Number(blendedSignedCorr.toFixed(2)),
+      usedEmpiricalCalibration,
+      empiricalBetaComponentPct,
+      structuralOverlayComponentPct,
       topDrivers:
         drivers.length > 0
           ? drivers
           : [
               {
-                label: `Baseline Realized Vol (${quote.annualizedVolPct.toFixed(0)}% ann.)`,
+                label: `Baseline Realized Vol (${realizedVolPct.toFixed(0)}% ann.)`,
                 impactPct: 0,
+                basis: 'empirical',
               },
             ],
       horizonFan,

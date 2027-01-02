@@ -460,6 +460,7 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
 
           {(() => {
             const cRisk = probabilistic.countryRisk[selectedCountry.iso3];
+            const audit = selectedCountry.sourceAudit;
             if (!cRisk) return null;
             const confColor =
               cRisk.confidence.label === 'High'
@@ -467,15 +468,71 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
                 : cRisk.confidence.label === 'Moderate'
                   ? '#e0a943'
                   : '#d86b38';
+            const auditBadge =
+              audit?.reconciledStatus === 'verified'
+                ? { text: 'WB/IMF Reconciled', color: '#38c48d' }
+                : audit?.reconciledStatus === 'divergent'
+                  ? { text: `WB/IMF Divergent (${audit.wbVsImfDiscrepancies.length})`, color: '#e0a943' }
+                  : { text: 'Single Source', color: '#9bb0c2' };
             return (
-              <div className="epistemic-conf-bar" title={cRisk.confidence.note}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                  <Activity size={10} color={confColor} />
-                  <span>Data Confidence</span>
-                </span>
-                <span className="mono" style={{ color: confColor, fontWeight: 600 }}>
-                  {cRisk.confidence.score}/100 · {cRisk.confidence.label}
-                </span>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 8 }}>
+                <div className="epistemic-conf-bar" title={cRisk.confidence.note} style={{ marginTop: 0 }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                    <Activity size={10} color={confColor} />
+                    <span>Data Confidence</span>
+                  </span>
+                  <span className="mono" style={{ color: confColor, fontWeight: 600 }}>
+                    {cRisk.confidence.score}/100 · {cRisk.confidence.label}
+                  </span>
+                </div>
+
+                {audit && (
+                  <div className="source-audit-strip">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                      <span className="mono" style={{ fontSize: 10, color: auditBadge.color, fontWeight: 600 }}>
+                        ● {auditBadge.text}
+                      </span>
+                      <span style={{ display: 'inline-flex', gap: 8, fontSize: 10 }}>
+                        <a
+                          href={`https://data.worldbank.org/country/${selectedCountry.iso3}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="audit-verify-link"
+                        >
+                          World Bank ↗
+                        </a>
+                        <a
+                          href={`https://www.imf.org/external/datamapper/profile/${selectedCountry.iso3}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="audit-verify-link"
+                        >
+                          IMF WEO ↗
+                        </a>
+                      </span>
+                    </div>
+                    <div className="mono" style={{ fontSize: 9.5, color: '#657c91', marginTop: 3 }}>
+                      Observed yrs · GDP {audit.gdpYear ?? 'n/a'} · Growth {audit.growthYear ?? 'n/a'} · CPI {audit.inflationYear ?? 'n/a'} · Debt {audit.debtYear ?? 'n/a'}
+                    </div>
+                    {audit.wbVsImfDiscrepancies.length > 0 && (
+                      <details className="clean-details" style={{ marginTop: 4 }}>
+                        <summary style={{ fontSize: 10, color: '#e0a943' }}>
+                          View WB vs. IMF reporting gap ({audit.wbVsImfDiscrepancies.length})
+                        </summary>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 3, marginTop: 4 }}>
+                          {audit.wbVsImfDiscrepancies.map((d, idx) => (
+                            <div key={idx} className="mono" style={{ fontSize: 9.5, color: '#cbd6e0', lineHeight: 1.4 }}>
+                              {d.metric}: WB {d.wbValue}
+                              {d.unit === '%' ? 'B' : '%'} ({d.wbYear}) vs IMF {d.imfValue}
+                              {d.unit === '%' ? 'B' : '%'} ({d.imfYear}) · Δ {d.delta}
+                              {d.unit}
+                            </div>
+                          ))}
+                        </div>
+                      </details>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })()}

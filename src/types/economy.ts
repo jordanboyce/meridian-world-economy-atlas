@@ -104,6 +104,28 @@ export interface CountryProfile {
     role: 'producer' | 'processor' | 'importer';
     globalSharePct?: number;
   }[];
+  sourceAudit?: CountrySourceAudit;
+}
+
+export interface SourceDiscrepancy {
+  metric: 'Nominal GDP' | 'Real GDP Growth' | 'CPI Inflation' | 'Unemployment';
+  wbValue: number;
+  wbYear: number;
+  imfValue: number;
+  imfYear: number;
+  delta: number;
+  unit: '%' | 'pp';
+}
+
+export interface CountrySourceAudit {
+  gdpSource: 'worldbank' | 'imf' | null;
+  gdpYear: number | null;
+  growthYear: number | null;
+  inflationYear: number | null;
+  debtYear: number | null;
+  reconciledStatus: 'verified' | 'divergent' | 'single_source';
+  wbVsImfDiscrepancies: SourceDiscrepancy[];
+  comtradeStatus: 'live' | 'preserved_verified' | 'not_hub';
 }
 
 export interface MaritimeChokepoint {
@@ -290,6 +312,35 @@ export interface ScenarioPreset {
   config: Omit<SimulationConfig, 'activePresetId'>;
 }
 
+export interface DatasetIntegrityCheck {
+  id: string;
+  label: string;
+  passed: boolean;
+  detail: string;
+}
+
+export interface DatasetIntegrityReport {
+  sha256: string;
+  checkedAt: string;
+  reconciledCountriesCount: number;
+  divergentCountriesCount: number;
+  singleSourceCountriesCount: number;
+  comtradeLiveHubs: number;
+  comtradePreservedHubs: number;
+  checks: DatasetIntegrityCheck[];
+  topDivergences: {
+    iso3: string;
+    countryName: string;
+    metric: SourceDiscrepancy['metric'];
+    wbValue: number;
+    wbYear: number;
+    imfValue: number;
+    imfYear: number;
+    delta: number;
+    unit: '%' | 'pp';
+  }[];
+}
+
 export interface DataProvenance {
   generatedAt: string;
   sources: {
@@ -302,6 +353,7 @@ export interface DataProvenance {
   countryCount: number;
   corridorCount: number;
   comtradeRecordsFetched: number;
+  integrity?: DatasetIntegrityReport;
 }
 
 export interface WorldEconomyDataset {
@@ -514,6 +566,18 @@ export interface WhatIfResolution {
 
 export type MarketAssetClass = 'equity' | 'sector' | 'commodity' | 'rates_fx';
 
+export interface EmpiricalMarketMetrics {
+  sampleDays: number;
+  vol3mPct: number;
+  vol1yPct: number;
+  betaToSpx: number | null;
+  corrToSpx: number | null;
+  corrToOil: number | null;
+  corrToGold: number | null;
+  corrToYield10y: number | null;
+  corrToDxy: number | null;
+}
+
 export interface MarketQuote {
   symbol: string;
   name: string;
@@ -533,11 +597,13 @@ export interface MarketQuote {
   annualizedVolPct: number;
   sparkline: number[];
   marketTime: string;
+  empirical?: EmpiricalMarketMetrics;
 }
 
 export interface MarketDriverContribution {
   label: string;
   impactPct: number;
+  basis?: 'empirical' | 'structural' | 'reflexive';
 }
 
 export interface MarketHorizonPoint {
@@ -568,6 +634,13 @@ export interface AssetProbabilisticForecast {
   stressedVolPct: number;
   /** Macro vs idiosyncratic mapping profile label */
   factorProfileLabel: string;
+  /** Effective common-factor correlation (blended with 1Y Yahoo empirical corr when live) */
+  effectiveCorrToSpx: number;
+  /** Whether live 1Y empirical Yahoo beta/correlation calibrated this asset */
+  usedEmpiricalCalibration: boolean;
+  /** Breakdown of expected shift into empirical market-beta vs structural macro overlay */
+  empiricalBetaComponentPct: number;
+  structuralOverlayComponentPct: number;
   topDrivers: MarketDriverContribution[];
   horizonFan: MarketHorizonPoint[];
 }

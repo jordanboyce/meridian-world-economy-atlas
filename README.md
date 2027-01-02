@@ -21,7 +21,7 @@ Run `npm run fetch-data` anytime to refresh `src/data/generated/world-economy.js
 5. **Zero-Key Cached Live Server Proxies** (`server.mjs`, in-memory TTL):
    - **`/api/news`** (`newsProxy.mjs`, 15m TTL): Live country, chokepoint, and global headlines aggregated from the **GDELT 2.0 DOC API**, **UN ReliefWeb (OCHA)**, and authoritative wire/press RSS feeds, with automatic shock-scenario suggestions.
    - **`/api/pulse`** (`pulseProxy.mjs`, 15m TTL): Live **Polymarket Gamma API** macro/geopolitical crowd probabilities and **USGS** major seismic alerts.
-   - **`/api/markets`** (`marketProxy.mjs`, 10m TTL): Live **Yahoo Finance** spot prices, 30-day sparklines, and 3-month realized annualized volatility across 18 cross-asset benchmarks (equities, sectors, commodities, rates, FX, crypto) plus on-demand custom ticker lookup (`?symbol=NVDA`).
+   - **`/api/markets`** (`marketProxy.mjs`, 10m TTL): Live **Yahoo Finance** 1-year daily closing history (~250 trading days), 3M/1Y realized volatility, and empirical 1Y OLS betas & Pearson correlations (against S&P 500, Crude Oil, Gold, 10Y Yield, and DXY) across 18 cross-asset benchmarks plus on-demand custom ticker lookup (`?symbol=NVDA`).
 
 ## Core Capabilities
 
@@ -33,8 +33,10 @@ Run `npm run fetch-data` anytime to refresh `src/data/generated/world-economy.js
   - Off-thread Web Worker running 220-path Latin Hypercube ensembles across selectable tail regimes (*Tight Gaussian*, *Standard Student-t df=9*, *Fat-Tail df=4*).
   - Computes 80% confidence bands (P10–P90), worst-10% Expected Shortfall (CVaR), threshold breach odds, per-country Data Confidence scores (hatched on the map when low), Red-Team breaking scenarios, optional reflexive policy feedback loops, and live Polymarket joint-risk sampling.
 - **Financial Markets & Commodities PRA Simulator** (`src/engine/marketSimulator.ts`, `src/components/MarketsView.tsx`):
-  - Couples live Yahoo Finance spot prices and realized volatility with MERIDIAN's macro shocks and Monte Carlo PRA across global equity indices, sector ETFs, commodities (Crude Oil, Natural Gas, Gold, Copper, Wheat), US 10Y yields, DXY, Bitcoin, and **any user-added Yahoo Finance ticker** (auto-mapped by sector, industry, and country exposure).
-  - Visualizes combined **30-day live spot → 24-month Monte Carlo price cones (P10–P90, P25–P75, P50, CVaR)**, macro transmission drivers, drawdown/rally probabilities, and a **correlated Portfolio PRA Stress Tester**.
+  - Blends live **1-year empirical Yahoo Finance betas, cross-asset correlations, and 3M/1Y realized volatility** with inspectable, analyst-overridable structural shock overlays across 18 benchmarks and **any user-added Yahoo Finance ticker**.
+  - Flags fallback prices explicitly, tags drivers by basis (`EMP` / `MOD` / `RFLX`), renders combined **30D live spot → 24M Monte Carlo price cones**, runs **correlated Portfolio PRA Stress Tests**, and exports **CSV/JSON Audit Bundles**.
+- **Verifiable Data Truthfulness & Historical Crisis Backtest** (`scripts/fetch-real-data.mjs`, `src/engine/backtest.ts`, `src/components/SourcesView.tsx`):
+  - Enforces 5 automated data integrity gates + SHA-256 dataset fingerprinting, preserves verified UN Comtrade hubs against transient rate limits, cross-reconciles **World Bank vs. IMF WEO** (flagging reporting divergences per country with direct WB/IMF verification links), and publishes a live **Historical Crisis Backtest Scorecard** (2022 Ukraine, 2021 Suez, 2020 COVID, 1979 Oil Shock) plus 214-economy CSV audit export.
 - **Cosine-Similarity What-If Omnibar** (`src/engine/whatIfRouter.ts`, `src/components/WhatIfOmnibar.tsx`):
   - Natural-language scenario launcher that resolves plain-English prompts (e.g., *"What if Hormuz closes and AI power demand spikes?"*) directly into matched presets, forces, chokepoints, or country shocks.
 - **Build Your Own Custom Scenario Studio & Comparisons** (`src/components/CustomScenarioBuilder.tsx`, `src/utils/customScenarios.ts`):
@@ -46,7 +48,7 @@ Run `npm run fetch-data` anytime to refresh `src/data/generated/world-economy.js
 - **Quiet Built-in Browser AI + Grounded Explainer & Global Q&A** (`src/ai/localExplainer.ts`, `src/components/CountryExplainer.tsx`):
   - Country and global **Understand Why** editorial briefs across 3 reading lenses (**Plain English**, **Households**, **Politics**), plus two-country comparisons and follow-up Q&A grounded in live metrics and Monte Carlo tail ranges.
   - Uses **Chrome/Edge Built-in AI (`window.LanguageModel`)** locally on-device when available—zero server cost or API keys—and falls back seamlessly to a deterministic grounded explainer on Firefox, Safari, and mobile.
-- **Minimalist 4-View UI**: **Map** (Natural Earth vector choropleth with diverging contraction-to-boom scale, animated corridors/ripples, confidence hatching, and clickable chokepoints), **Lab** (searchable force/reserve/chokepoint studio with sticky Live World Impact panel), **Markets** (Yahoo Finance & Commodities Monte Carlo PRA + Portfolio Stress Test), and **Sources** (live provenance & methodology).
+- **Minimalist 4-View UI**: **Map** (Natural Earth vector choropleth with diverging contraction-to-boom scale, animated corridors/ripples, confidence hatching, and clickable chokepoints), **Lab** (searchable force/reserve/chokepoint studio with sticky Live World Impact panel), **Markets** (Yahoo Finance & Commodities Monte Carlo PRA + Portfolio Stress Test), and **Sources** (data integrity audit, WB-vs-IMF reconciliation & historical backtest scorecard).
 
 ## Getting Started
 
@@ -54,7 +56,7 @@ Run `npm run fetch-data` anytime to refresh `src/data/generated/world-economy.js
 # Install dependencies
 npm ci
 
-# Refresh live data from World Bank, IMF & UN Comtrade
+# Refresh live data from World Bank, IMF & UN Comtrade (with integrity gates & reconciliation)
 npm run fetch-data
 
 # Start development server (with live /api/news, /api/pulse, and /api/markets proxies)
@@ -63,7 +65,7 @@ npm run dev
 # Lint with oxlint
 npm run lint
 
-# Run all 60 unit tests across 7 test suites
+# Run all 63 unit tests across 8 test suites
 npm test
 
 # Type-check & build production bundle
@@ -76,4 +78,5 @@ npm start
 ## CI & Deployment
 
 - **GitHub Actions CI** (`.github/workflows/ci.yml`): Runs `npm ci`, `npm run lint`, `npm test`, and `npm run build` on pushes and pull requests to `main`.
-- **Cloud Run**: Uses `server.mjs` and `.gcloudignore` to serve `dist/`, `/healthz`, `/api/news`, and `/api/pulse` directly with zero database dependencies.
+- **Scheduled Data Refresh** (`.github/workflows/refresh-data.yml`): Runs `npm run fetch-data` weekly, validates all integrity gates and tests, and opens a PR when World Bank/IMF/Comtrade data updates.
+- **Cloud Run**: Uses `server.mjs` and `.gcloudignore` to serve `dist/`, `/healthz`, `/api/news`, `/api/pulse`, and `/api/markets` directly with zero database dependencies.
